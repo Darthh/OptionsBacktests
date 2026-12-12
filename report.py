@@ -30,6 +30,7 @@ BG, PANEL, BORDER, GRID = "#000000", "#161616", "#2b2b2b", "#262626"
 TEXT, SOFT = "#f2f2f2", "#9a9a9a"
 ACCENT, BLUE, ORANGE, UP, DOWN, WARN = "#22c3ab", "#4fc3e8", "#ff9f0a", "#30cc5a", "#f63538", "#dca94c"
 PALETTE = [ACCENT, BLUE, ORANGE, "#b48ead", "#e0af68", "#d0d0d0", "#f7768e", "#9ece6a", "#7aa2f7"]
+CHART_KILL_R = 125.0  # the scoreboard chart's kill line only (the user's choice, 2026-12-12); bars under it show red
 PERIODS = {"2024": ("2024-01-01", "2024-12-31"), "2025": ("2025-01-01", "2025-12-31"),
            "2026": ("2026-01-01", FULL[1]), "full": FULL}
 
@@ -150,18 +151,18 @@ def _legend(ax, loc="upper left"):
 
 def scoreboard(rows):
     plt, fig, ax = _fig(11, 1.6 + 0.2 * len(rows))
-    _style(ax, f"All {len(rows)} naked 0DTE strategies, R per option slot: 2024 decides (+{KILL_R:g}R or killed), "
+    _style(ax, f"All {len(rows)} naked 0DTE strategies, R per option slot: 2024 decides (+{CHART_KILL_R:g}R or killed), "
                 "then Jan 2024 - Nov 2026")
     y = np.arange(len(rows))[::-1]
-    alive = [r["status"] != "killed" for r in rows]
     slot = lambda st: st["net_r"] / max(1, st.get("max_open") or 1)
+    alive = [r["status"] != "killed" and slot(r["year1"]) >= CHART_KILL_R for r in rows]
     ax.barh(y, [slot(r["year1"]) for r in rows], 0.62, color=[ACCENT if a else "#5a2a2a" for a in alive],
             label="2024 R per option slot (the kill test)")
-    full = [(yy, slot(r["full"])) for yy, r in zip(y, rows) if r.get("full")]
+    full = [(yy, slot(r["full"])) for yy, r, a in zip(y, rows, alive) if a and r.get("full")]
     ax.scatter([f for _, f in full], [yy for yy, _ in full], marker="D", s=46, color=ORANGE, zorder=3,
                label="Jan 2024 - Nov 2026 R per option slot (survivors only)")
-    ax.axvline(KILL_R, color=DOWN, ls="--", lw=1)
-    ax.text(KILL_R - 2, y[0] + 0.45, f"kill line +{KILL_R:g}R", color=DOWN, fontsize=8, ha="right")
+    ax.axvline(CHART_KILL_R, color=DOWN, ls="--", lw=1)
+    ax.text(CHART_KILL_R - 2, y[0] + 0.45, f"kill line +{CHART_KILL_R:g}R", color=DOWN, fontsize=8, ha="right")
     ax.axvline(TARGET_R, color=WARN, ls="--", lw=1)
     ax.text(TARGET_R + 2, y[0] + 0.45, f"goal +{TARGET_R:g}R", color=WARN, fontsize=8)
     ax.axvline(0, color=SOFT, lw=0.8)

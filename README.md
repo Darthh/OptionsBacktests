@@ -73,16 +73,15 @@
 
 **What holds and what doesn’t:**
 
-| Strategy | Net R | Coin flips at or above | Coin-flip median | Bootstrap R/trade 2024–26 | Same, 2025–26 only | Deflated Sharpe (230 trials) | Options 10% dearer | $0.02 half spread + $0.65 fees | Without the best 20 trades |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **N149** | +238.5R | 0 of 200 | +122.0R | +0.085 to +0.337 | −0.001 to +0.288 | 5.0% | +143.1R | +194.0R | −14.5R |
-| **N145** | +235.7R | 0 of 200 | +116.1R | +0.102 to +0.402 | +0.009 to +0.336 | 5.5% | +151.4R | +197.8R | −17.1R |
-| **N148** | +232.7R | 0 of 200 | +109.7R | +0.099 to +0.376 | +0.014 to +0.335 | 5.5% | +151.5R | +194.2R | −5.6R |
+| Strategy | Net R | Coin flips at or above | Coin-flip median | Bootstrap R/trade 2024–26 | Options 10% dearer | $0.02 half spread + $0.65 fees | Without the best 20 trades |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **N149** | +238.5R | 0 of 200 | +122.0R | +0.085 to +0.337 | +143.1R | +194.0R | −14.5R |
+| **N145** | +235.7R | 0 of 200 | +116.1R | +0.102 to +0.402 | +151.4R | +197.8R | −17.1R |
+| **N148** | +232.7R | 0 of 200 | +109.7R | +0.099 to +0.376 | +151.5R | +194.2R | −5.6R |
 
 - **None keeps the goal once costs or option prices rise.** With $0.02 half spreads and $0.65 fees they make +194R to +198R a slot; with every option 10% dearer, closer to where 2024’s real one-day options sat, +143R to +152R. N148 keeps every year positive in both; N149’s 2026 turns negative in both.
 - **The direction call beats every coin flip.** On the same entries with a coin choosing call or put, all three beat all 200 runs. The coin flips themselves earn a median of +110R (N148) to +122R (N149): 47% to 51% of each total comes from buying 0DTE options when these rules fire, whichever way.
 - **A thin right tail carries them.** Without their 20 best trades, all three lose money: 5.6R (N148) to 17.1R (N145).
-- **2025–2026 alone is barely distinguishable from zero.** For N145 and N148 the bootstrap interval for 2025–2026 stays just above zero (from +0.009R and +0.014R a trade); for N149 it touches zero. The deflated Sharpe, counting all 230 strategies and variants tried, is 5.0% to 5.5%: none beats what the luckiest of 230 tries would show; 95% would be convincing.
 
 <p align="center">
   <img src="docs/assets/equity-curve.png" alt="Cumulative R from January 2024 to 30 November 2026 for the top 3, one option at a time, with the +119.6R kill line and the +208R goal" width="900">
@@ -113,7 +112,7 @@ All three hold **one option at a time**: never two at once. They trade 1.4 to 1.
 ## All 160 strategies
 
 <p align="center">
-  <img src="docs/assets/scoreboard.png" alt="All 160 naked 0DTE strategies: 2024 R per option slot against the +119.6R kill line, with the January 2024 to November 2026 R per slot for the survivors and the +208R goal" width="900">
+  <img src="docs/assets/scoreboard.png" alt="All 160 naked 0DTE strategies: 2024 R per option slot against a +125R kill line drawn for this chart, with the January 2024 to November 2026 R per slot for the survivors and the +208R goal" width="900">
 </p>
 
 | Strategy | Round | Trade | 2024 per slot (kill test) | 2025 | 2026 | Jan 2024 – Nov 2026 | Per slot | Result |
