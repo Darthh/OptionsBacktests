@@ -112,7 +112,7 @@ All three hold **one option at a time**: never two at once. They trade 1.4 to 1.
 ## All 160 strategies
 
 <p align="center">
-  <img src="docs/assets/scoreboard.png" alt="All 160 naked 0DTE strategies: 2024 R per option slot against a +125R kill line drawn for this chart, with the January 2024 to November 2026 R per slot for the survivors and the +208R goal" width="900">
+  <img src="docs/assets/scoreboard.png" alt="All 160 naked 0DTE strategies: 2024 R per option slot against a +128R kill line drawn for this chart, with the January 2024 to November 2026 R per slot for the survivors and the +208R goal" width="900">
 </p>
 
 | Strategy | Round | Trade | 2024 per slot (kill test) | 2025 | 2026 | Jan 2024 – Nov 2026 | Per slot | Result |
