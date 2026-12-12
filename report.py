@@ -30,7 +30,7 @@ BG, PANEL, BORDER, GRID = "#000000", "#161616", "#2b2b2b", "#262626"
 TEXT, SOFT = "#f2f2f2", "#9a9a9a"
 ACCENT, BLUE, ORANGE, UP, DOWN, WARN = "#22c3ab", "#4fc3e8", "#ff9f0a", "#30cc5a", "#f63538", "#dca94c"
 PALETTE = [ACCENT, BLUE, ORANGE, "#b48ead", "#e0af68", "#d0d0d0", "#f7768e", "#9ece6a", "#7aa2f7"]
-CHART_KILL_R = 128.0  # the scoreboard chart's kill line only (the user's choice, 2026-12-12); bars under it show red
+CHART_KILL_R = 127.0  # the scoreboard chart's kill line only (the user's choice, 2026-12-12); bars under it show red
 PERIODS = {"2024": ("2024-01-01", "2024-12-31"), "2025": ("2025-01-01", "2025-12-31"),
            "2026": ("2026-01-01", FULL[1]), "full": FULL}
 
