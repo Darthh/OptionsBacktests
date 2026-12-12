@@ -13,7 +13,7 @@
     <div>
       <div class="bt-eyebrow"><span class="bt-pro">Research</span> QQQ · 0DTE naked options · <span id="eyebrow-span">Jan 2024 to Nov 2026</span></div>
       <h1>Which same-day QQQ options earn <span class="target-r">+200R</span> per option slot?</h1>
-      <p><span class="n-tried">27</span> strategies built on NasdaqBacktests’, OptionsBacktests’ and new rules, each trading single 0DTE QQQ options: bought (a call for a long signal, a put for a short one) or sold naked. Round 1’s <span class="n-r1">20</span> were written before any ran, and every strategy must now earn <span class="kill-r">+115R</span> a slot in 2024 or be killed (+25R when round 1 ran). Round 2’s <span class="n-r2">7</span> came out of a logged search of <span class="n-searched">77</span> variants; rounds 3 to 8 wrote 133 more from popular quant rules, position rules and rules for each side. Since round 6 every strategy is measured per option slot (net R ÷ the most options open at once): the goal is <span class="target-r">+200R</span> a slot from January 2024 to November 2026. Since round 7 a strategy that loses money in 2024, 2025 or 2026 is killed, however much it made in total, and the top 5 also ran once on 2020–2023.</p>
+      <p><span class="n-tried">27</span> strategies built on NasdaqBacktests’, OptionsBacktests’ and new rules, each trading single 0DTE QQQ options: bought (a call for a long signal, a put for a short one) or sold naked. Round 1’s <span class="n-r1">20</span> were written before any ran, and every strategy must now earn <span class="kill-r">+115R</span> a slot in 2024 or be killed (+25R when round 1 ran). Round 2’s <span class="n-r2">7</span> came out of a logged search of <span class="n-searched">77</span> variants; rounds 3 to 8 wrote 133 more from popular quant rules, position rules and rules for each side. Since round 6 every strategy is measured per option slot (net R ÷ the most options open at once): the goal is <span class="target-r">+200R</span> a slot from January 2024 to November 2026. Since round 7 a strategy that loses money in 2024, 2025 or 2026 is killed, however much it made in total.</p>
     </div>
     <div class="bt-heading-actions">
       <div class="verdict-pill" id="verdict-pill" aria-live="polite">Loading…</div>
@@ -25,7 +25,7 @@
   <div class="bt-layout">
     <aside class="bt-controls" aria-label="Strategy and data">
       <section class="bt-panel" aria-label="Strategies">
-        <div class="bt-panel-title"><h2>Top 5</h2><span id="pick-sub"></span></div>
+        <div class="bt-panel-title"><h2>Top 3</h2><span id="pick-sub"></span></div>
         <div class="pick-list" id="pick-list" role="listbox" aria-label="Choose a strategy"></div>
       </section>
       <section class="bt-panel" aria-label="Scoreboard">
@@ -53,7 +53,7 @@
         <div class="bt-metrics" id="metrics"></div>
         <section class="bt-panel bt-callout" id="bottom-line"></section>
         <section class="bt-panel">
-          <div class="bt-panel-title"><h2>The top 5</h2><span>click a row to inspect it</span></div>
+          <div class="bt-panel-title"><h2>The top 3</h2><span>click a row to inspect it</span></div>
           <div class="bt-table-wrap"><table id="board"></table></div>
           <p class="bt-help" id="board-help"></p>
         </section>
@@ -61,7 +61,7 @@
           <div class="bt-panel-title"><h2>Equity curve, cumulative R</h2><span id="eq-sub"></span></div>
           <div class="legend" id="eq-legend"></div>
           <div class="bt-chart tall"><canvas id="eq-chart" aria-label="Cumulative R by trade exit date"></canvas></div>
-          <p class="bt-help">Each point is a closed option trade. 2024 decided whether a strategy lived (<span class="kill-r">+115R</span> a slot, the red diamond). The dashed line is the <span class="target-r">+200R</span> goal. The top 5 hold one option at a time, so their R is their R per slot.</p>
+          <p class="bt-help">Each point is a closed option trade. 2024 decided whether a strategy lived (<span class="kill-r">+115R</span> a slot, the red diamond). The dashed line is the <span class="target-r">+200R</span> goal. The top 3 hold one option at a time, so their R is their R per slot.</p>
         </section>
         <div class="grid2">
           <section class="bt-panel">
@@ -69,16 +69,11 @@
             <div class="bt-table-wrap"><table id="periods"></table></div>
           </section>
           <section class="bt-panel">
-            <div class="bt-panel-title"><h2>Net R by year</h2><span>the top 5 side by side</span></div>
+            <div class="bt-panel-title"><h2>Net R by year</h2><span>the top 3 side by side</span></div>
             <div class="legend" id="yr-legend"></div>
             <div class="bt-chart short"><canvas id="yr-chart" aria-label="Net R per calendar year"></canvas></div>
           </section>
         </div>
-        <section class="bt-panel">
-          <div class="bt-panel-title"><h2>Hold-out: 2020–2023</h2><span id="hold-sub"></span></div>
-          <div class="bt-table-wrap"><table id="holdout"></table></div>
-          <p class="bt-help" id="hold-help"></p>
-        </section>
       </div>
 
       <!-- ALL STRATEGIES -->

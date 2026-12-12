@@ -12,7 +12,7 @@
                  Round 7, the user's: both lines 20% lower (+92R and +160R a slot), and each of 2024, 2025 and 2026
                  must end positive: a survivor with one losing year is killed, whatever its total.
                  Round 8, the user's: both lines 30% higher (+119.6R and +208R a slot); the every-year rule stays.
-  The top 5    : the survivors over the goal, then the rest, each by net R per option slot;
+  The top 3    : the survivors over the goal, then the rest, each by net R per option slot;
                  verify.py, holdout.py and report.py go deeper on them.
 
 python run.py            new strategies and earlier survivors; strategies already killed keep their rows (the user's rule
@@ -37,7 +37,7 @@ ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6, ROUND7 = 20, 27, 54, 74, 94, 125
 GOAL_YEARS = (2024, 2025, 2026)  # each must end positive, or the strategy is killed (round 7)
 YEAR1 = ("2024-01-01", "2024-12-31")
 FULL = ("2024-01-01", "2026-11-30")
-TOP = 5
+TOP = 3
 OUT = Path(__file__).parent / "results" / "results.json"
 
 

@@ -1,7 +1,7 @@
 """NakedOptionsBacktests dashboard.  Run:  python app.py   (opens http://127.0.0.1:8767)
 
 Serves the UI in ui/, results/dashboard.json (built by report.py), and one endpoint:
-  GET /api/day   QQQ 5-minute candles, EMA16, noise band and a top-5 strategy's options for one session
+  GET /api/day   QQQ 5-minute candles, EMA16, noise band and a top-3 strategy's options for one session
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def _bands():
 
 def day_payload(key: str, date: str) -> dict:
     if key not in leaders():
-        raise ValueError("key must be one of the top 5 strategies")
+        raise ValueError("key must be one of the top 3 strategies")
     with LOCK:
         d, m, ema = _bands()
         trades = _trades(key)

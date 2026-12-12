@@ -1,8 +1,8 @@
 """Build the dashboard data (results/dashboard.json) and the README charts (docs/assets/*.png).
 Run after run.py, verify.py and realcheck.py:  python report.py
 
-Re-runs the top 5 strategies for their trades; everything else comes from results.json, verify.json,
-realcheck.json, holdout.json, search.jsonl and data/sources.json.
+Re-runs the top 3 strategies for their trades; everything else comes from results.json, verify.json,
+realcheck.json, search.jsonl and data/sources.json.
 """
 from __future__ import annotations
 
@@ -15,7 +15,6 @@ import numpy as np
 import pandas as pd
 
 import engine as E
-from holdout import OUT as HOLDOUT
 from run import FULL, GOAL_R, KILL_R, OUT as RESULTS, TARGET_R, round_of
 from search import logged
 from strategies import STRATEGIES
@@ -84,7 +83,6 @@ def main() -> None:
     meta, rows = res["meta"], res["strategies"]
     ver = {o["key"]: o for o in json.loads(VERIFY.read_text())} if VERIFY.exists() else {}
     real = json.loads(REAL.read_text()) if REAL.exists() else None
-    hold = json.loads(HOLDOUT.read_text()) if HOLDOUT.exists() else None
     search = list(logged().values())
     sources = json.loads((ROOT / "data" / "sources.json").read_text())
     by = {s.key: s for s in STRATEGIES}
@@ -110,11 +108,11 @@ def main() -> None:
                          model=dict(atm_m=E.ATM_M, smile_call=E.SMILE_CALL, smile_put=E.SMILE_PUT,
                                     cap_call=E.SMILE_ZMAX_CALL, cap_put=E.SMILE_ZMAX_PUT, call_z0=E.CALL_Z0,
                                     sticky=E.STICKY, rv_k=E.RV_K, rv_beta=E.RV_BETA)),
-               board=board, strategies=blocks, realcheck=real, holdout=hold, search=search)
+               board=board, strategies=blocks, realcheck=real, search=search)
     DASH.write_text(json.dumps(r2(out), separators=(",", ":"), default=str))
     print(f"{DASH.name}: {DASH.stat().st_size / 1e6:.2f} MB")
     scoreboard(rows)
-    charts(blocks, frames, real, hold)
+    charts(blocks, frames, real)
 
 
 # ---------------------------------------------------------------- charts
@@ -176,10 +174,10 @@ def scoreboard(rows):
     _save(plt, fig, "scoreboard.png")
 
 
-def charts(blocks, frames, real, hold) -> None:
-    # 1. equity curves of the top 5
+def charts(blocks, frames, real) -> None:
+    # 1. equity curves of the top 3
     plt, fig, ax = _fig(11, 5.4)
-    _style(ax, "Cumulative R from January 2024: the top 5")
+    _style(ax, "Cumulative R from January 2024: the top 3")
     for b, col in zip(blocks, PALETTE):
         df = frames[b["key"]]
         tag = "one position" if b["positions"] == 1 else f"up to {b['positions']} open"
@@ -208,23 +206,6 @@ def charts(blocks, frames, real, hold) -> None:
     ax.set_ylabel("net R")
     _legend(ax, "upper right")
     _save(plt, fig, "yearly.png")
-
-    # 2b. the 2020-2023 hold-out
-    if hold:
-        hy = sorted({y for h in hold["strategies"] for y in h["yearly"]})
-        plt, fig, ax = _fig(11, 4.2)
-        _style(ax, "Hold-out: the top 5 on 2020-2023, sessions no test or search saw before the picks were fixed")
-        hs = {h["key"]: h for h in hold["strategies"]}
-        w = 0.8 / len(blocks)
-        for i, (b, col) in enumerate(zip(blocks, PALETTE)):
-            h = hs[b["key"]]
-            ax.bar(np.arange(len(hy)) + (i - (len(blocks) - 1) / 2) * w, [h["yearly"].get(y, 0.0) for y in hy],
-                   w * 0.92, color=col, label=f"{b['key']}: {h['net_r']:+.1f}R")
-        ax.axhline(0, color=SOFT, lw=0.8)
-        ax.set_xticks(np.arange(len(hy)), hy)
-        ax.set_ylabel("net R")
-        _legend(ax, "upper left")
-        _save(plt, fig, "holdout.png")
 
     checked = [b for b in blocks if b["verify"]]
     if not checked:

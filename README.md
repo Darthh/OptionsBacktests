@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/dashboard-verdict.png" alt="NakedOptionsBacktests dashboard: verdict tab with the top 5 naked 0DTE strategies by R per option slot, their yearly results, the equity curve against the +208R goal and the 2020-2023 hold-out" width="900">
+  <img src="docs/assets/dashboard-verdict.png" alt="NakedOptionsBacktests dashboard: verdict tab with the top 3 naked 0DTE strategies by R per option slot, their yearly results and the equity curve against the +208R goal" width="900">
 </p>
 
 <h1 align="center">NakedOptionsBacktests</h1>
 
-<p align="center"><strong>How much can one same-day QQQ option slot earn from January 2024 to November 2026 without a losing year?</strong><br>160 strategies in eight rounds. Round 8 raised the bars by 30%, to +119.6R a slot in 2024 and +208R a slot in all, and still kills any strategy that loses money in 2024, 2025 or 2026. Ten clear them, six of them new: Keltner breakouts that buy a put on every break but a call only with a reason, such as an up day or a wider band. The best, N149, makes +238.5R a slot, and all of the top 5 are positive in every year of the 2020–2023 hold-out. Every popular options-quant filter tried (the variance risk premium, IV rank, the gap, the turn of the month) failed 2024. The top 5 still make nearly all their money on puts, which the real quotes here cannot check, and with $0.02 spreads or options priced 10% dearer none keeps +208R a slot.</p>
+<p align="center"><strong>How much can one same-day QQQ option slot earn from January 2024 to November 2026 without a losing year?</strong><br>160 strategies in eight rounds. Round 8 raised the bars by 30%, to +119.6R a slot in 2024 and +208R a slot in all, and still kills any strategy that loses money in 2024, 2025 or 2026. Ten clear them, six of them new: Keltner breakouts that buy a put on every break but a call only with a reason, such as an up day or a wider band. The best, N149, makes +238.5R a slot. Every popular options-quant filter tried (the variance risk premium, IV rank, the gap, the turn of the month) failed 2024. The top 3 still make nearly all their money on puts, which the real quotes here cannot check, and with $0.02 spreads or options priced 10% dearer none keeps +208R a slot.</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c3ab" alt="MIT license"></a>
@@ -24,7 +24,7 @@
 
 **The bars now.** Everything is measured per option slot. A strategy must earn **+119.6R a slot in 2024** or it is killed and never run on 2025–2026. A survivor that then **loses money in 2025 or 2026 is killed too**, however much it made in total. The goal is **+208R a slot summed over January 2024 to 30 November 2026**, with all three years positive. These are round 7’s +92R and +160R a slot, both 30% higher. One multi-option strategy survives, short of the goal: N109 (two options, +178.7R a slot).
 
-**1R** for a **bought** option is the premium paid, costs included: the most a trade can lose. For a **sold** option it is the loss at the option stop, (stop − 1) × credit plus both sides’ costs; a jump through the stop can lose more. Every strategy in the top 5 buys.
+**1R** for a **bought** option is the premium paid, costs included: the most a trade can lose. For a **sold** option it is the loss at the option stop, (stop − 1) × credit plus both sides’ costs; a jump through the stop can lose more. Every strategy in the top 3 buys.
 
 **Status: research.** QQQ option prices are **modelled** with OptionsBacktests’ calibration (9,544 real OPRA 0DTE quotes), and checked here against single calls bought at real OPRA asks ([the option model](#the-option-model)). The results describe one model on one dataset, after 230 tries. They are not a forecast, a trading recommendation or financial advice.
 
@@ -32,14 +32,13 @@
 
 - [The verdict](#the-verdict)
 - [What it takes to run them](#what-it-takes-to-run-them)
-- [The hold-out: 2020–2023](#the-hold-out-20202023)
 - [All 160 strategies](#all-160-strategies)
 - [Round 8: calls and puts on their own rules](#round-8-calls-and-puts-on-their-own-rules)
 - [Round 7: every year positive](#round-7-every-year-positive)
 - [Round 6: R per option slot](#round-6-r-per-option-slot)
 - [Rounds 3–5: total R from stacking options](#rounds-35-total-r-from-stacking-options)
 - [Round 2: the search](#round-2-the-search)
-- [The top 5, exactly](#the-top-5-exactly)
+- [The top 3, exactly](#the-top-3-exactly)
 - [How a backtest runs](#how-a-backtest-runs)
 - [The option model](#the-option-model)
 - [Fills, costs and measurement](#fills-costs-and-measurement)
@@ -58,21 +57,19 @@
 
 ## The verdict
 
-**Ten strategies clear +208R per option slot with 2024, 2025 and 2026 all positive, six of them new. The top 5 are N149, N145, N148, N142 and N146**, all Keltner breakouts holding one option at a time. Four buy a put on every break and a call only under a rule: with the day (N149, on three channel speeds sharing one slot), on a clear up day (N142), past a wider band (N145), or with the day and out of chop (N146). N148 applies the day and choppiness filters to both sides on the three speeds.
+**Ten strategies clear +208R per option slot with 2024, 2025 and 2026 all positive, six of them new. The top 3 are N149, N145 and N148**, all Keltner breakouts holding one option at a time. Two buy a put on every break and a call only under a rule: with the day (N149, on three channel speeds sharing one slot) or past a wider band (N145). N148 applies the day and choppiness filters to both sides on the three speeds.
 
-| Strategy | 2024 (kill test) | 2025 | 2026 to 30 Nov | **Jan 2024 – Nov 2026** | Open at once | Per option slot | PF | Max DD | Hold-out 2020–2023 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **N149** One slot: three speeds, puts always, calls with the day | +139.0R | +91.5R | +8.0R | **+238.5R** | 1 | +238.5R | 1.49 | 30.0R | +280.9R |
-| **N145** Keltner EMA30: calls at 2.5 ATR, puts at 2 ATR | +136.1R | +83.3R | +16.2R | **+235.7R** | 1 | +235.7R | 1.59 | 23.2R | +274.5R |
-| **N148** One slot: three speeds, each with the day and out of chop | +127.6R | +78.0R | +27.1R | **+232.7R** | 1 | +232.7R | 1.55 | 27.6R | +233.8R |
-| **N142** Keltner EMA30: puts always, calls on clear up days | +137.0R | +76.0R | +15.5R | **+228.4R** | 1 | +228.4R | 1.56 | 24.1R | +285.1R |
-| **N146** Keltner EMA30: puts always, calls with the day and out of chop | +130.7R | +81.2R | +14.8R | **+226.7R** | 1 | +226.7R | 1.52 | 30.2R | +264.8R |
+| Strategy | 2024 (kill test) | 2025 | 2026 to 30 Nov | **Jan 2024 – Nov 2026** | Open at once | Per option slot | PF | Max DD |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **N149** One slot: three speeds, puts always, calls with the day | +139.0R | +91.5R | +8.0R | **+238.5R** | 1 | +238.5R | 1.49 | 30.0R |
+| **N145** Keltner EMA30: calls at 2.5 ATR, puts at 2 ATR | +136.1R | +83.3R | +16.2R | **+235.7R** | 1 | +235.7R | 1.59 | 23.2R |
+| **N148** One slot: three speeds, each with the day and out of chop | +127.6R | +78.0R | +27.1R | **+232.7R** | 1 | +232.7R | 1.55 | 27.6R |
 
 **How to read it:**
-- **One option at a time.** Each of the five holds at most one option. N149 and N148 let three channels (EMA30, EMA40, EMA20) take turns in that one slot; a signal that finds it taken is skipped.
-- **Puts on every break, calls only with a reason.** On Keltner EMA30, calls made +32.7R in 2024 and lost 43.5R in 2025–2026, while puts made money every year. The call rules keep most of 2024’s call profits and cut the later losses: the top 5’s calls lose 20R to 32R in 2025–2026, against 43.5R.
+- **One option at a time.** Each of the three holds at most one option. N149 and N148 let three channels (EMA30, EMA40, EMA20) take turns in that one slot; a signal that finds it taken is skipped.
+- **Puts on every break, calls only with a reason.** On Keltner EMA30, calls made +32.7R in 2024 and lost 43.5R in 2025–2026, while puts made money every year. The call rules keep most of 2024’s call profits and cut the later losses: the top 3’s calls lose 20R to 32R in 2025–2026, against 43.5R.
 - **N148 has the strongest 2026 (+27.1R) and the steadiest stress results.** Every year stays positive in every stress test below except volatility × 1.2.
-- **Picked on this window.** Round 8 was written after seeing round 7’s results by side and year, so 2025–2026 are not a clean test. 2020–2023 is the better one, and there all five are positive in every year.
+- **Picked on this window.** Round 8 was written after seeing round 7’s results by side and year, so 2025–2026 are not a clean test.
 
 **What holds and what doesn’t:**
 
@@ -81,63 +78,37 @@
 | **N149** | +238.5R | 0 of 200 | +122.0R | +0.085 to +0.337 | −0.001 to +0.288 | 5.0% | +143.1R | +194.0R | −14.5R |
 | **N145** | +235.7R | 0 of 200 | +116.1R | +0.102 to +0.402 | +0.009 to +0.336 | 5.5% | +151.4R | +197.8R | −17.1R |
 | **N148** | +232.7R | 0 of 200 | +109.7R | +0.099 to +0.376 | +0.014 to +0.335 | 5.5% | +151.5R | +194.2R | −5.6R |
-| **N142** | +228.4R | 0 of 200 | +104.8R | +0.094 to +0.380 | −0.003 to +0.309 | 4.6% | +144.2R | +189.9R | −13.3R |
-| **N146** | +226.7R | 0 of 200 | +111.9R | +0.088 to +0.358 | −0.000 to +0.307 | 4.2% | +142.1R | +186.2R | −19.4R |
 
-- **None keeps the goal once costs or option prices rise.** With $0.02 half spreads and $0.65 fees they make +186R to +198R a slot; with every option 10% dearer, closer to where 2024’s real one-day options sat, +142R to +152R. N148 keeps every year positive in both; N149’s 2026 turns negative in both.
-- **The direction call beats every coin flip.** On the same entries with a coin choosing call or put, all five beat all 200 runs. The coin flips themselves earn a median of +105R (N142) to +122R (N149): 46% to 51% of each total comes from buying 0DTE options when these rules fire, whichever way.
-- **A thin right tail carries them.** Without their 20 best trades, all five lose money: 5.6R (N148) to 19.4R (N146).
-- **2025–2026 alone is barely distinguishable from zero.** For N145 and N148 the bootstrap interval for 2025–2026 stays just above zero (from +0.009R and +0.014R a trade); for the other three it touches zero. The deflated Sharpe, counting all 230 strategies and variants tried, is 4.2% to 5.5%: none beats what the luckiest of 230 tries would show; 95% would be convincing.
+- **None keeps the goal once costs or option prices rise.** With $0.02 half spreads and $0.65 fees they make +194R to +198R a slot; with every option 10% dearer, closer to where 2024’s real one-day options sat, +143R to +152R. N148 keeps every year positive in both; N149’s 2026 turns negative in both.
+- **The direction call beats every coin flip.** On the same entries with a coin choosing call or put, all three beat all 200 runs. The coin flips themselves earn a median of +110R (N148) to +122R (N149): 47% to 51% of each total comes from buying 0DTE options when these rules fire, whichever way.
+- **A thin right tail carries them.** Without their 20 best trades, all three lose money: 5.6R (N148) to 17.1R (N145).
+- **2025–2026 alone is barely distinguishable from zero.** For N145 and N148 the bootstrap interval for 2025–2026 stays just above zero (from +0.009R and +0.014R a trade); for N149 it touches zero. The deflated Sharpe, counting all 230 strategies and variants tried, is 5.0% to 5.5%: none beats what the luckiest of 230 tries would show; 95% would be convincing.
 
 <p align="center">
-  <img src="docs/assets/equity-curve.png" alt="Cumulative R from January 2024 to 30 November 2026 for the top 5, one option at a time, with the +119.6R kill line and the +208R goal" width="900">
+  <img src="docs/assets/equity-curve.png" alt="Cumulative R from January 2024 to 30 November 2026 for the top 3, one option at a time, with the +119.6R kill line and the +208R goal" width="900">
 </p>
 
-**Most of the money was made by April 2025.** From 1 May 2025 to 30 November 2026, 19 of the 35 months, the top 5 made 14% to 20% of their totals:
+**Most of the money was made by April 2025.** From 1 May 2025 to 30 November 2026, 19 of the 35 months, the top 3 made 16% to 20% of their totals:
 
-| Since 1 May 2025 | N149 | N145 | N148 | N142 | N146 | N21 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Net R | +37.8R | +40.4R | +46.5R | +32.3R | +34.1R | +8.8R |
+| Since 1 May 2025 | N149 | N145 | N148 | N21 |
+| --- | --- | --- | --- | --- |
+| Net R | +37.8R | +40.4R | +46.5R | +8.8R |
 
-**Five strategies, one bet.** Their daily results correlate at 0.95 to 0.98 with each other and 0.91 to 0.95 with N21. Nearly all of the profit is made on **puts**: N149’s puts made +236.1R and its calls +2.4R; N148’s calls made the most, +10.7R. Puts are the part of the option model the real OPRA quotes here cannot check. Each strategy’s 5 best days are 48–49% of its total; 4 April 2024 alone gave each of them +42R to +43R.
+**Three strategies, one bet.** Their daily results correlate at 0.95 to 0.97 with each other and 0.91 to 0.95 with N21. Nearly all of the profit is made on **puts**: N149’s puts made +236.1R and its calls +2.4R; N148’s calls made the most, +10.7R. Puts are the part of the option model the real OPRA quotes here cannot check. Each strategy’s 5 best days are 48% of its total; 4 April 2024 alone gave each of them +42.4R.
 
 ## What it takes to run them
 
-All five hold **one option at a time**: never two at once. They trade 1.4 to 1.6 times a session and buy QQQ options a quarter of an expected move out of the money.
+All three hold **one option at a time**: never two at once. They trade 1.4 to 1.6 times a session and buy QQQ options a quarter of an expected move out of the money.
 
 | Strategy | Options open at once | Trades | Trades a session | Average premium (1R), per contract | Middle 80% of premiums | Largest premium | Average by year: 2024 / 2025 / 2026 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **N149** | 1 | 1,168 | 1.64 | $95 | $45–$161 | $366 | $69 / $92 / $130 |
 | **N145** | 1 | 970 | 1.36 | $94 | $45–$154 | $344 | $69 / $92 / $125 |
 | **N148** | 1 | 1,021 | 1.43 | $96 | $46–$161 | $366 | $69 / $94 / $132 |
-| **N142** | 1 | 1,002 | 1.40 | $96 | $44–$162 | $344 | $70 / $94 / $129 |
-| **N146** | 1 | 1,052 | 1.47 | $94 | $43–$156 | $366 | $68 / $92 / $128 |
 
 - **1R is the premium plus costs**, the most one trade can lose. One contract of N149 risked about $95 on average; at most $366.
 - **Premiums grew with QQQ.** QQQ rose from about $400 to over $600, and the same quarter-move strike cost nearly twice as much in 2026 as in 2024.
 - **The money needed at once is one premium.** With one option at a time, the cash a strategy ties up is a single premium, plus whatever margin and buffer your broker requires for buying options. A run of losses is a different number: the worst drawdowns were 23R (N145) to 30R, about $2,200 to $2,900 a contract at the average premium and about $2,900 to $3,900 at 2026’s.
-
-## The hold-out: 2020–2023
-
-The same rules, strikes, exits and option model on 994 sessions from January 2020 to December 2023. Round 8 never ran on them before its top 5 were fixed. Until round 6 the hold-out started in 2019; round 7 dropped that year at the user’s request.
-
-<p align="center">
-  <img src="docs/assets/holdout.png" alt="Net R by year 2020 to 2023 for the top 5" width="900">
-</p>
-
-| Strategy | 2020 | 2021 | 2022 | 2023 | **2020–2023** | PF | Max DD | Options |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **N149** | +27.7R | +24.3R | +104.1R | +124.8R | **+280.9R** | 1.39 | 24.3R | 1,708 |
-| **N145** | +38.8R | +20.5R | +87.5R | +127.7R | **+274.5R** | 1.47 | 20.9R | 1,391 |
-| **N148** | +30.9R | +24.3R | +84.2R | +94.4R | **+233.8R** | 1.36 | 30.5R | 1,510 |
-| **N142** | +39.7R | +25.1R | +98.3R | +121.9R | **+285.1R** | 1.48 | 21.4R | 1,427 |
-| **N146** | +27.4R | +17.9R | +92.8R | +126.8R | **+264.8R** | 1.41 | 29.4R | 1,540 |
-
-- **All five are positive in every hold-out year,** +233.8R to +285.1R over the four years. N21 made +238.1R on the same sessions: four of the five beat it and N148 about matches it.
-- **2022 and 2023 carry the totals.**
-- **The hold-out drawdowns match 2024–2026’s:** 20.9R to 30.5R, against 23R to 30R.
-- **Dropping 2019 flatters the hold-out.** In round 6, 2019 was the one losing hold-out year for every top-5 strategy (−45R to −68R). Without it, no hold-out year is negative.
-- **Not fully blind.** The hold-outs of N115 and of round 7’s top 5, which these build on, were known when round 8 was written. The round-8 strategies themselves were run on it once, after all 20 had run on 2024–2026.
 
 ## All 160 strategies
 
@@ -350,7 +321,7 @@ The user set round 8’s rules: the kill line and the goal both 30% higher than 
 
 ## Round 7: every year positive
 
-This section shows round 7 under its own bars; round 8 raised them by 30%. The user set round 7’s rules: the kill line and the goal both 20% lower than round 6’s, **+92R a slot in 2024** and **+160R a slot** over January 2024 to November 2026, and **each of 2024, 2025 and 2026 must end positive**: one losing year kills a strategy, however much it made in total. The hold-out drops 2019 and runs 2020–2023.
+This section shows round 7 under its own bars; round 8 raised them by 30%. The user set round 7’s rules: the kill line and the goal both 20% lower than round 6’s, **+92R a slot in 2024** and **+160R a slot** over January 2024 to November 2026, and **each of 2024, 2025 and 2026 must end positive**: one losing year kills a strategy, however much it made in total.
 
 **Rounds 1–6 re-tested.** All 125 earlier strategies ran again under these rules; their 2024 results are unchanged, only the lines moved. 39 pass +92R a slot in 2024, where +115R let 17 through. 23 of the 39 then lose money in 2026 and are killed, among them five of round 6’s seven over +200R a slot: N125 (+231.7R), N124, N121, N123 and N119. Eight clear the new goal: N115, N106, N122, N107, N21, N109, N86 and N50. Eight more survive short of it.
 
@@ -531,22 +502,22 @@ Round 1’s survivors topped out at N04’s +200.4R, with a losing 2026. Round 2
 
 KC1’s +221.6R was a bug: four new families did not apply the 10:00–15:00 entry window. Fixed, the same rule is KC1w, +186.6R, now N21. The buggy rows stay in the log and count as tries.
 
-## The top 5, exactly
+## The top 3, exactly
 
-All five share NasdaqBacktests’ definitions:
+All three share NasdaqBacktests’ definitions:
 - completed 5-minute candles, overnight history in the indicators;
 - entries at the open of the minute after the signal candle closes, from 10:00, the last signal before 15:00;
 - full NYSE sessions only.
 
-All five **buy one option at a time**: a call for a long signal, a put for a short one, each side under its own rule (below), **0.25 expected moves out of the money**, sold at **15:30** at the latest. None has a stop on the option: the premium is the stop.
+All three **buy one option at a time**: a call for a long signal, a put for a short one, each side under its own rule (below), **0.25 expected moves out of the money**, sold at **15:30** at the latest. None has a stop on the option: the premium is the stop.
 
 | Part | Rule |
 | --- | --- |
 | Keltner | EMA(n) ± 2 × ATR14 of 5-minute candles, ATR the simple average of true range. A close above the upper line buys the call, below the lower line the put; a close back through the EMA sells it. Re-armed after a close back inside the channel. N21 uses n = 20. |
 | Shared slot | Several channels take turns in one option slot. A signal that finds the slot taken is skipped; at the same minute, the channel listed first wins. |
 | Calls and puts | Each side has its own rule. A put on every break of the lower line (N148: only with the day and out of chop); a call only when its rule holds. |
-| Day’s direction | The standardised move since the open: ln(close ÷ 09:30 open) over VXN’s expected move to that minute on the variance clock. A call only while it is above 0 (N142: above +0.5); in N148 also a put only while it is below 0. |
-| Choppiness | Dreiss’ Choppiness Index on 14 five-minute candles: 100 × log10(sum of 14 true ranges ÷ (14-candle high − low)) ÷ log10(14). Calls (N146), or every entry (N148), only while it is under 50. |
+| Day’s direction | The standardised move since the open: ln(close ÷ 09:30 open) over VXN’s expected move to that minute on the variance clock. A call only while it is above 0; in N148 also a put only while it is below 0. |
+| Choppiness | Dreiss’ Choppiness Index on 14 five-minute candles: 100 × log10(sum of 14 true ranges ÷ (14-candle high − low)) ÷ log10(14). In N148, every entry only while it is under 50. |
 | Wider band | N145: a call needs a close above EMA30 + 2.5 × ATR14, a put a close below EMA30 − 2 × ATR14; re-armed inside the 2-ATR band. |
 | Strike | Expected move = spot × at-the-money vol × √(variance left to 16:00). Strikes rounded to $1. |
 | Costs | $0.01 half bid/ask plus $0.40 commission and fees per contract, on each side ($0.014 per option per side). |
@@ -556,8 +527,6 @@ All five **buy one option at a time**: a call for a long signal, a put for a sho
 | **N149** | Keltner on EMA30, then EMA40, then EMA20, sharing one slot: puts on every break, calls only with the day. | 0.25 out | 1 |
 | **N145** | Keltner on EMA30: calls past 2.5 × ATR14, puts past 2 × ATR14. | 0.25 out | 1 |
 | **N148** | Keltner on EMA30, then EMA40, then EMA20, sharing one slot; every entry with the day and out of chop. | 0.25 out | 1 |
-| **N142** | Keltner on EMA30: puts on every break, calls only while the day is up more than half a standard deviation. | 0.25 out | 1 |
-| **N146** | Keltner on EMA30: puts on every break, calls only with the day and out of chop. | 0.25 out | 1 |
 
 ## How a backtest runs
 
@@ -571,12 +540,10 @@ flowchart TB
     ENG --> SRCH
     STR["strategies.py<br/>160 strategies, in the order written"] --> RUN["run.py<br/>kill rule +119.6R a slot in 2024 · then to Nov 2026, no losing year"]
     ENG --> RUN
-    RUN --> RES["results/results.json<br/>all 160 · the top 5"]
+    RUN --> RES["results/results.json<br/>all 160 · the top 3"]
     RES --> VER["verify.py<br/>stress · coin flips · bootstrap · DSR"]
-    RES --> HOLD["holdout.py<br/>2020–2023, once"]
     OB -->|"OPRA 0DTE call asks"| RC["realcheck.py<br/>calls at real asks vs the model"]
     VER --> REP["report.py"]
-    HOLD --> REP
     RC --> REP
     REP --> DASH["results/dashboard.json"]
     REP --> PNG["docs/assets/*.png"]
@@ -615,9 +582,9 @@ No free source has intraday QQQ option quotes for 2019–2026, so the engine pri
 | 0.5 moves out (N125) | 564 | +0.146 / +0.150 | +0.016 / −0.067 | 1.12 |
 | 1 move out | 555 | +0.213 / +0.268 | −0.233 / −0.303 | 1.26 |
 
-- **At the top 5’s strikes, the model’s R is within 0.004R a trade of the real R** (0.002R at a quarter move, 0.004R at half). One move out it is kinder by 0.055R.
+- **At the top 3’s strikes, the model’s R is within 0.004R a trade of the real R** (0.002R at a quarter move, 0.004R at half). One move out it is kinder by 0.055R.
 - **The model is not cheap.** It prices calls at or above the real ask (median 1.03× at the money, 1.26× one move out).
-- **What the free data cannot check:** puts (the grid has calls only), which make nearly all of the top 5’s profit; exits before expiry, which is how every top-5 trade ends; and the price level before November 2025. End-of-day one-day options sat at 0.82 × VXN in 2024 and 0.76 in 2026, so the volatility × 1.1 stress is the fair test for 2024.
+- **What the free data cannot check:** puts (the grid has calls only), which make nearly all of the top 3’s profit; exits before expiry, which is how every top-3 trade ends; and the price level before November 2025. End-of-day one-day options sat at 0.82 × VXN in 2024 and 0.76 in 2026, so the volatility × 1.1 stress is the fair test for 2024.
 
 ## Fills, costs and measurement
 
@@ -635,14 +602,13 @@ No free source has intraday QQQ option quotes for 2019–2026, so the engine pri
 
 ## The verification suite
 
-[`verify.py`](verify.py) runs these on the top 5 and writes [`results/verify.json`](results/verify.json); [`holdout.py`](holdout.py) writes [`results/holdout.json`](results/holdout.json):
+[`verify.py`](verify.py) runs these on the top 3 and writes [`results/verify.json`](results/verify.json):
 
 | Test | What it asks |
 | --- | --- |
-| Hold-out | 2020–2023, run once on the top 5 after round 8 had run (2019 was dropped in round 7). |
 | Costs | $0.02 half spreads with $0.65 fees; $0.05 half spreads (a fast market); a $0.005 / $0.10 low-cost broker. |
 | Volatility level | Every option priced at 0.9×, 1.1× and 1.2× the calibrated volatility. |
-| Opening volatility | 09:35 volatility 20% above the 10:00 level (real quotes start at 10:00); the top 5 enter at 10:00 or later, so this changes nothing. |
+| Opening volatility | 09:35 volatility 20% above the 10:00 level (real quotes start at 10:00); the top 3 enter at 10:00 or later, so this changes nothing. |
 | Smile and wings | Flat smile, 1.5× the smile, the one-day put wing (c = 0.06), a flat call wing. |
 | Strike | One step (0.25 expected moves) nearer and further. |
 | Exit time | 15:00 and 15:55 against the base 15:30. |
@@ -655,7 +621,7 @@ No free source has intraday QQQ option quotes for 2019–2026, so the engine pri
 ### By year
 
 <p align="center">
-  <img src="docs/assets/yearly.png" alt="Net R by year 2024, 2025 and 2026 for the top 5" width="900">
+  <img src="docs/assets/yearly.png" alt="Net R by year 2024, 2025 and 2026 for the top 3" width="900">
 </p>
 
 Each strategy earns most in 2024 and a little over half to two thirds of that in 2025. 2026 is the thin year: +8.0R (N149) to +27.1R (N148).
@@ -663,42 +629,42 @@ Each strategy earns most in 2024 and a little over half to two thirds of that in
 ### Under stress
 
 <p align="center">
-  <img src="docs/assets/stress.png" alt="Net R under every stress test for the top 5: green over +208R, teal positive, red a loss" width="900">
+  <img src="docs/assets/stress.png" alt="Net R under every stress test for the top 3: green over +208R, teal positive, red a loss" width="900">
 </p>
 
-| Stress, Jan 2024 – Nov 2026 net R | N149 | N145 | N148 | N142 | N146 |
-| --- | --- | --- | --- | --- | --- |
-| Base (calibrated model) | **+238.5R** | **+235.7R** | **+232.7R** | **+228.4R** | **+226.7R** |
-| $0.02 half spread and $0.65 fees | +194.0R | +197.8R | +194.2R | +189.9R | +186.2R |
-| $0.05 half spread and $0.65 fees (a fast market) | +95.7R | +114.0R | +109.0R | +104.8R | +96.7R |
-| Low-cost broker ($0.005, $0.10) | **+268.2R** | **+261.0R** | **+258.4R** | **+254.1R** | **+253.7R** |
-| Volatility × 0.9 | **+357.9R** | **+330.6R** | **+336.2R** | **+325.5R** | **+325.6R** |
-| Volatility × 1.1 | +143.1R | +151.4R | +151.5R | +144.2R | +142.1R |
-| Volatility × 1.2 | +70.2R | +84.4R | +83.0R | +76.7R | +73.5R |
-| Opening volatility 20% dearer | **+238.5R** | **+235.7R** | **+232.7R** | **+228.4R** | **+226.7R** |
-| Flat smile | **+244.7R** | **+249.1R** | **+244.2R** | **+241.5R** | **+239.7R** |
-| 1.5 × the smile | **+240.7R** | **+235.2R** | **+232.6R** | **+228.2R** | **+226.5R** |
-| One-day put wing (c = 0.06) | **+242.4R** | **+244.0R** | **+240.0R** | **+237.0R** | **+235.1R** |
-| Flat call wing | **+236.0R** | **+233.6R** | **+230.3R** | **+225.5R** | **+223.9R** |
-| Strike 0.25 nearer | +174.2R | +165.3R | +183.5R | +164.3R | +168.4R |
-| Strike 0.25 further | +245.9R | **+242.3R** | **+246.9R** | **+228.2R** | **+234.3R** |
-| Exit 15:00 | +195.2R | +196.2R | +185.8R | +182.8R | +185.8R |
-| Exit 15:55 | +162.4R | +162.3R | +166.1R | +169.3R | +157.8R |
+| Stress, Jan 2024 – Nov 2026 net R | N149 | N145 | N148 |
+| --- | --- | --- | --- |
+| Base (calibrated model) | **+238.5R** | **+235.7R** | **+232.7R** |
+| $0.02 half spread and $0.65 fees | +194.0R | +197.8R | +194.2R |
+| $0.05 half spread and $0.65 fees (a fast market) | +95.7R | +114.0R | +109.0R |
+| Low-cost broker ($0.005, $0.10) | **+268.2R** | **+261.0R** | **+258.4R** |
+| Volatility × 0.9 | **+357.9R** | **+330.6R** | **+336.2R** |
+| Volatility × 1.1 | +143.1R | +151.4R | +151.5R |
+| Volatility × 1.2 | +70.2R | +84.4R | +83.0R |
+| Opening volatility 20% dearer | **+238.5R** | **+235.7R** | **+232.7R** |
+| Flat smile | **+244.7R** | **+249.1R** | **+244.2R** |
+| 1.5 × the smile | **+240.7R** | **+235.2R** | **+232.6R** |
+| One-day put wing (c = 0.06) | **+242.4R** | **+244.0R** | **+240.0R** |
+| Flat call wing | **+236.0R** | **+233.6R** | **+230.3R** |
+| Strike 0.25 nearer | +174.2R | +165.3R | +183.5R |
+| Strike 0.25 further | +245.9R | **+242.3R** | **+246.9R** |
+| Exit 15:00 | +195.2R | +196.2R | +185.8R |
+| Exit 15:55 | +162.4R | +162.3R | +166.1R |
 
 Bold marks a run that still clears +208R a slot with every year positive.
-- **All five hold with a low-cost broker, every smile and wing test, volatility × 0.9 and dearer opening volatility.**
-- **Costs and option prices take all five under the goal.** $0.02 half spreads leave +186R to +198R, options 10% dearer +142R to +152R, $0.05 half spreads +96R to +114R.
+- **All three hold with a low-cost broker, every smile and wing test, volatility × 0.9 and dearer opening volatility.**
+- **Costs and option prices take all three under the goal.** $0.02 half spreads leave +194R to +198R, options 10% dearer +143R to +152R, $0.05 half spreads +96R to +114R.
 - **N148 keeps every year positive in every test but volatility × 1.2;** N149 has a losing year in seven of them.
-- **The strike matters both ways.** Nearer the money all five fall to +164R to +184R. Further out, N145, N148, N142 and N146 hold or rise and stay bold; N149 rises but its 2026 turns negative.
-- **Selling earlier or later costs:** 40R to 47R at 15:00, 59R to 76R at 15:55.
+- **The strike matters both ways.** Nearer the money all three fall to +165R to +184R. Further out, N145 and N148 rise and stay bold; N149 rises but its 2026 turns negative.
+- **Selling earlier or later costs:** 40R to 47R at 15:00, 67R to 76R at 15:55.
 
 ### Luck tests
 
 <p align="center">
-  <img src="docs/assets/random-direction.png" alt="Histograms of 200 coin-flip runs for each of the top 5 with each strategy's result marked" width="900">
+  <img src="docs/assets/random-direction.png" alt="Histograms of 200 coin-flip runs for each of the top 3 with each strategy's result marked" width="900">
 </p>
 
-On the same entries, the direction call adds +116R to N149 (+238.5R against a +122.0R coin-flip median), +120R to N145, +123R to N148, +124R to N142 and +115R to N146. All five beat all 200 coin-flip runs.
+On the same entries, the direction call adds +116R to N149 (+238.5R against a +122.0R coin-flip median), +120R to N145 and +123R to N148. All three beat all 200 coin-flip runs.
 
 ## What moved the results
 
@@ -709,8 +675,8 @@ On the same entries, the direction call adds +116R to N149 (+238.5R against a +1
 5. **R per option slot rose with a slower average, not with more options.** Keltner on EMA30 or EMA40 earned +207R to +217R a slot alone, against +186.6R on EMA20; sharing one slot between the slow and standard channels made up to +231.7R. Every multi-option stack of rounds 3–5 earned less per slot than N21 alone.
 6. **A shared cap on options did not help.** A weaker signal that filled the slot first blocked the breakouts that paid; seven signals in one slot made +82.9R in 2024.
 7. **The setting matters.** EMA30 and EMA40 cleared the goal; EMA50 and EMA60 did not pass the kill line. A strike half a move out raised the totals and turned 2026 negative for every strategy that used it.
-8. **Puts did the work, and puts are the unchecked part of the model.** N115’s puts made +227.9R and its calls −10.9R; the top 5’s calls make −0.2R to +10.7R. The real-money check covers calls only.
-9. **The same few days pay.** Each strategy’s 5 best days are 48–49% of its total; the five correlate at 0.95–0.98.
+8. **Puts did the work, and puts are the unchecked part of the model.** N115’s puts made +227.9R and its calls −10.9R; the top 3’s calls make +2.4R to +10.7R. The real-money check covers calls only.
+9. **The same few days pay.** Each strategy’s 5 best days are 48% of its total; the three correlate at 0.95–0.97.
 10. **Cutting a loser at the average, not at a stop.** Every Keltner strategy sells on the first close back through its average: many small losses, and the options held to 15:30 earn the profit.
 11. **Popular indicators alone did not get there** (round 3), **trailing and time stops did not help** (rounds 3 and 7), and **selling naked 0DTE premium did not pay** (round 1).
 
@@ -728,7 +694,7 @@ Opens `http://127.0.0.1:8767`. The server binds to localhost only, and answers o
 
 | Tab | What it shows |
 | --- | --- |
-| Verdict | Headline metrics for the selected strategy, the bottom line, the top 5 side by side, the equity curve against the goal and kill line, results by period, net R by year, and the 2020–2023 hold-out. |
+| Verdict | Headline metrics for the selected strategy, the bottom line, the top 3 side by side, the equity curve against the goal and kill line, results by period and net R by year. |
 | All 160 | Every strategy’s 2024 result per slot against the kill line, its total if it survived, its round, trade type and source; then every variant round 2 searched, best first. |
 | Robustness | The real-money check, then every stress test with a bar against +208R, by family. |
 | Luck tests | Coin-flip histogram, weekly bootstrap (2024–2026 and 2025–2026 alone), deflated Sharpe, how the strategy trades, and the distribution of R per option. |
@@ -759,7 +725,7 @@ Without downloaded market data, the dashboard shows the committed results; `/api
 
 All of it is built by OptionsBacktests’ `fetch_data.py` and published month by month in [Nasdaq-QQQ-Options-Data](https://github.com/Darthh/Nasdaq-QQQ-Options-Data). The engine reads `../OptionsBacktests/data/` (or the folder in `QQQ_DATA`); only the variance clock, `data/vol_profile.json`, is committed here.
 
-**Untraded sessions:** 10 sessions in the 2024–2026 test span are short in both minute feeds and are not traded (7 Mar, 12 Aug and 26 Aug 2024; 1 Jul, 27 Aug and 26 Sep 2025; 24 Mar, 28 May, 5 Jun and 8 Jun 2026); 714 are tradable. In the 2020–2023 hold-out, 6 are short (9, 12, 16 and 18 Mar 2020; 2 Jun and 7 Aug 2023), leaving 994 tradable sessions. They are listed in [`data/sources.json`](data/sources.json). Four of the March 2020 crash’s biggest days are among them.
+**Untraded sessions:** 10 sessions in the 2024–2026 test span are short in both minute feeds and are not traded (7 Mar, 12 Aug and 26 Aug 2024; 1 Jul, 27 Aug and 26 Sep 2025; 24 Mar, 28 May, 5 Jun and 8 Jun 2026); 714 are tradable. They are listed in [`data/sources.json`](data/sources.json).
 
 ## Repository map
 
@@ -769,15 +735,14 @@ NakedOptionsBacktests/
 ├── strategies.py        all 160 strategies, in the order written, with the idea, source and exact rules of each
 ├── search.py            round 2: every searched variant, by batch -> results/search.jsonl
 ├── run.py               the kill-rule protocol and the ranking -> results/results.json
-├── verify.py            stress and luck tests for the top 5 -> results/verify.json
-├── holdout.py           the top 5 on 2020-2023, once -> results/holdout.json
+├── verify.py            stress and luck tests for the top 3 -> results/verify.json
 ├── realcheck.py         single calls at real OPRA asks vs the model -> results/realcheck.json
 ├── report.py            dashboard data and README charts -> results/dashboard.json, docs/assets/
 ├── app.py               the local dashboard server and its API
 ├── test_engine.py       self-checks: parity, intrinsic value, no strike arbitrage, R bounds, stops, new signals
 ├── ui/                  index.html, app.js, style.css (FearGreedFlow dark), Chart.js, Inter
 ├── data/                vol_profile.json and sources.json; the bars are read from OptionsBacktests' data folder
-├── results/             results.json, search.jsonl, verify.json, holdout.json, realcheck.json, dashboard.json
+├── results/             results.json, search.jsonl, verify.json, realcheck.json, dashboard.json
 └── docs/assets/         charts and dashboard screenshots used here
 ```
 
@@ -809,8 +774,7 @@ git clone https://github.com/Darthh/Nasdaq-QQQ-Options-Data.git ../Nasdaq-QQQ-Op
 python ../Nasdaq-QQQ-Options-Data/rebuild.py
 python test_engine.py     # self-checks
 python run.py --all       # the kill-rule protocol for all 160 strategies (about three minutes)
-python verify.py          # stress and luck tests for the top 5 (about 40 minutes)
-python holdout.py         # the top 5 on 2020-2023
+python verify.py          # stress and luck tests for the top 3 (about 25 minutes)
 python realcheck.py       # single calls at real OPRA asks vs the model
 python report.py          # dashboard data and README charts
 python app.py
@@ -825,10 +789,9 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 | Command | Purpose / effect |
 | --- | --- |
 | `python app.py [--port PORT] [--no-browser]` | Start the dashboard on localhost. By default, try ports 8767 through 8786. |
-| `python run.py [--all \| N115 N125 ...]` | Run the protocol for new strategies and earlier survivors (strategies already killed keep their rows), for every strategy with `--all`, or only the named ones; write every row and the top 5 to `results/results.json`. |
+| `python run.py [--all \| N115 N125 ...]` | Run the protocol for new strategies and earlier survivors (strategies already killed keep their rows), for every strategy with `--all`, or only the named ones; write every row and the top 3 to `results/results.json`. |
 | `python search.py <batch> [...]` | Run round 2’s named batches and append each new variant to `results/search.jsonl`; `--count` prints how many have been tried. |
-| `python verify.py [N115 ...]` | Stress and luck tests (the top 5 by default); entries in `results/verify.json` are replaced by key. |
-| `python holdout.py` | The top 5 on January 2020 – December 2023. |
+| `python verify.py [N115 ...]` | Stress and luck tests (the top 3 by default); entries in `results/verify.json` are replaced by key. |
 | `python realcheck.py` | Single calls at real OPRA asks against the model. |
 | `python report.py` | Rebuild `results/dashboard.json` and the charts in `docs/assets/`. |
 | `python export_site.py --site <web root>` | Write the 17 signals' rules and results (the best of each kind plus the new top strategies of rounds 7 and 8), and a test fixture, for [feargreedflow.com](https://feargreedflow.com/signal-lab)'s Signal lab and GEX 1m chart. |
@@ -842,19 +805,19 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 | Session chart says “No market data yet” | The dashboard is showing committed results; see [Reproduce everything](#reproduce-everything). |
 | `realcheck.py` cannot find the grid | It reads `raw/opra-0dte/0dte_real_opra_v6_grid.csv` in the data folder; `rebuild.py` writes it. |
 | `... is not a full NYSE session in the data` | The date is a weekend, holiday or early close, or falls outside the data. |
-| `key must be one of the top 5 strategies` | `/api/day` only serves the strategies in `results.json`’s top 5. |
+| `key must be one of the top 3 strategies` | `/api/day` only serves the strategies in `results.json`’s top 3. |
 | `403 forbidden` from the dashboard | Open it at `127.0.0.1` or `localhost` on the port it printed; other hostnames are refused. |
 | `a sold option needs stop > 1` | A sold option’s stop defines its 1R; give it one. |
 
 ## Limitations
 
-- **160 strategies and 77 searched variants.** The top 5 come out of 230 tries on one window, and round 8 was written after seeing round 7’s results by side and year. The deflated Sharpe counts them (4–6%); the hold-out is the honest test, and it was not fully blind.
-- **One family carries it.** All five are Keltner breakouts on EMA30 (N148 and N149 also EMA40 and EMA20). Another window could prefer another length.
-- **Puts carry the totals and are not checked.** Calls make −0.2R to +10.7R of each total. The real-money check holds calls only; put prices come from the calibrated put wing through put-call parity, including on the sharpest down days.
+- **160 strategies and 77 searched variants.** The top 3 come out of 230 tries on one window, and round 8 was written after seeing round 7’s results by side and year. The deflated Sharpe counts them (5.0–5.5%).
+- **One family carries it.** All three are Keltner breakouts on EMA30 (N148 and N149 also EMA40 and EMA20). Another window could prefer another length.
+- **Puts carry the totals and are not checked.** Calls make +2.4R to +10.7R of each total. The real-money check holds calls only; put prices come from the calibrated put wing through put-call parity, including on the sharpest down days.
 - **Modelled options.** The intraday calibration covers 96 sessions from November 2025 to June 2026, calls only, from 10:00. Earlier years’ price level and exits before expiry are extrapolated. With $0.02 spreads or options 10% dearer, none keeps +208R a slot.
-- **A thin 2026.** Every year positive is the rule, but four of the five made +8R to +16R in 2026, a few trades’ worth; N148 made +27R. The hold-out no longer includes 2019, the one year round 6’s top 5 all lost.
-- **One bet, not five.** The top 5 win and lose on the same days (daily correlation 0.95–0.98).
-- **A slower stretch.** From May 2025 to November 2026 the top 5 made +32R to +47R each.
+- **A thin 2026.** Every year positive is the rule, but N149 and N145 made +8R and +16R in 2026, a few trades’ worth; N148 made +27R.
+- **One bet, not three.** The top 3 win and lose on the same days (daily correlation 0.95–0.97).
+- **A slower stretch.** From May 2025 to November 2026 the top 3 made +38R to +47R each.
 - **Fills at model mid ± costs.** Real fills on a fast trend day can be worse than a $0.01 half spread; the $0.05 stress is the check.
 - **Equity from a CFD.** Minute bars are NAS100 CFD bid prices scaled to QQQ until 13 November 2026.
 
