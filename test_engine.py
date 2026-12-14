@@ -125,6 +125,17 @@ def test_sided():
         assert (z[day["long"]] > 0).all() and day["long"].sum() < base["long"].sum()
 
 
+def test_verify_variant():
+    """verify.py's neighbourhood steps reach every playbook's own spec and Keltner parameters, relative to each."""
+    import verify as V
+    n109 = V.variant(V.BY["N109"], dict(off=0.25, start=15, ema=1.2, band=-0.25))
+    assert [m.spec.offset for m in n109.members] == [0.5, 0.75, 0.75, 0.5, 0.5]
+    assert all(m.spec.window_start == "10:15" for m in n109.members)
+    assert n109.members[1].params == dict(mult=2.75, ema=24) and n109.members[3].params == V.BY["N109"].members[3].params
+    assert V.variant(V.BY["N145"], dict(ema=0.8, band=0.25)).params == dict(ema=24, call_mult=2.75, put_mult=2.25)
+    assert V.variant(V.BY["N149"], {}) == V.BY["N149"]
+
+
 if __name__ == "__main__":
     test_pricing()
     print("pricing ok")
@@ -139,3 +150,5 @@ if __name__ == "__main__":
         print("position cap ok")
         test_sided()
         print("per-side rules ok")
+        test_verify_variant()
+        print("verify variants ok")

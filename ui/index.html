@@ -11,9 +11,9 @@
 <main class="bt-workspace">
   <header class="bt-heading">
     <div>
-      <div class="bt-eyebrow"><span class="bt-pro">Research</span> QQQ · 0DTE naked options · <span id="eyebrow-span">Jan 2024 to Nov 2026</span></div>
-      <h1>Which same-day QQQ options earn <span class="target-r">+200R</span> per option slot?</h1>
-      <p><span class="n-tried">27</span> strategies built on NasdaqBacktests’, OptionsBacktests’ and new rules, each trading single 0DTE QQQ options: bought (a call for a long signal, a put for a short one) or sold naked. Round 1’s <span class="n-r1">20</span> were written before any ran, and every strategy must now earn <span class="kill-r">+115R</span> a slot in 2024 or be killed (+25R when round 1 ran). Round 2’s <span class="n-r2">7</span> came out of a logged search of <span class="n-searched">77</span> variants; rounds 3 to 8 wrote 133 more from popular quant rules, position rules and rules for each side. Since round 6 every strategy is measured per option slot (net R ÷ the most options open at once): the goal is <span class="target-r">+200R</span> a slot from January 2024 to November 2026. Since round 7 a strategy that loses money in 2024, 2025 or 2026 is killed, however much it made in total.</p>
+      <div class="bt-eyebrow"><span class="bt-pro">Research</span> QQQ · 0DTE naked options · <span id="eyebrow-span">Jan 2020 to Nov 2026</span></div>
+      <h1>Do the best same-day QQQ option strategies hold from 2020?</h1>
+      <p><span class="n-tried">27</span> strategies built on NasdaqBacktests’, OptionsBacktests’ and new rules, each trading single 0DTE QQQ options: bought (a call for a long signal, a put for a short one) or sold naked. Round 1’s <span class="n-r1">20</span> were written before any ran, and every strategy must now earn <span class="kill-r">+115R</span> a slot in 2024 or be killed (+25R when round 1 ran). Round 2’s <span class="n-r2">7</span> came out of a logged search of <span class="n-searched">77</span> variants; rounds 3 to 8 wrote 133 more from popular quant rules, position rules and rules for each side. Since round 6 every strategy is measured per option slot (net R ÷ the most options open at once); since round 7 a strategy that loses money in any year is killed, however much it made in total. Round 9 took the survivors of a <span class="kill-r">+127R</span> line and the 2024–2026 test back to January 2020, through NasdaqBacktests’ verification suite.</p>
     </div>
     <div class="bt-heading-actions">
       <div class="verdict-pill" id="verdict-pill" aria-live="polite">Loading…</div>
@@ -61,7 +61,7 @@
           <div class="bt-panel-title"><h2>Equity curve, cumulative R</h2><span id="eq-sub"></span></div>
           <div class="legend" id="eq-legend"></div>
           <div class="bt-chart tall"><canvas id="eq-chart" aria-label="Cumulative R by trade exit date"></canvas></div>
-          <p class="bt-help">Each point is a closed option trade. 2024 decided whether a strategy lived (<span class="kill-r">+115R</span> a slot, the red diamond). The dashed line is the <span class="target-r">+200R</span> goal. The top 3 hold one option at a time, so their R is their R per slot.</p>
+          <p class="bt-help">Each point is a closed option trade. 2024 decided whether a strategy lived (<span class="kill-r">+127R</span> a slot); 2020–2023 had never been run before round 9. The top 3 hold one option at a time, so their R is their R per slot.</p>
         </section>
         <div class="grid2">
           <section class="bt-panel">
@@ -125,7 +125,7 @@
           </section>
         </div>
         <section class="bt-panel">
-          <div class="bt-panel-title"><h2>How it trades</h2><span>Jan 2024 – Nov 2026</span></div>
+          <div class="bt-panel-title"><h2>How it trades</h2><span>Jan 2020 – Nov 2026</span></div>
           <div class="bt-metrics" id="fragile"></div>
         </section>
         <section class="bt-panel">

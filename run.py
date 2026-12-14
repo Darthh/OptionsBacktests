@@ -1,7 +1,7 @@
 """Run every strategy under the kill rule and write results/results.json.
 
-  Year 1 (2024): each strategy gets one run. Under KILL_R (+119.6R a slot; +25R for round 1, +100R late in round 2,
-                 +115R in rounds 3-4, +260R in round 5, +115R a slot in round 6, +92R in round 7) it is killed on the spot: 2025-2026 are never run for it.
+  Year 1 (2024): each strategy gets one run. Under KILL_R (+127R a slot; +25R for round 1, +100R late in round 2,
+                 +115R in rounds 3-4, +260R in round 5, +115R a slot in round 6, +92R in round 7, +119.6R in round 8) it is killed on the spot: 2025-2026 are never run for it.
   Survivors    : run on January 2024 to November 2026 (2025 and 2026 are out of sample for N01-N20, not for the
                  round-2 picks N21-N24, which search.py chose on the whole window). The goal, as in
                  OptionsBacktests: at least +160R over the whole period with each of 2024, 2025 and 2026 positive.
@@ -12,8 +12,11 @@
                  Round 7, the user's: both lines 20% lower (+92R and +160R a slot), and each of 2024, 2025 and 2026
                  must end positive: a survivor with one losing year is killed, whatever its total.
                  Round 8, the user's: both lines 30% higher (+119.6R and +208R a slot); the every-year rule stays.
-  The top 3    : the survivors over the goal, then the rest, each by net R per option slot;
-                 verify.py, holdout.py and report.py go deeper on them.
+                 Round 9, the user's (2026-12-14): only strategies over +127R a slot in 2024 that passed the 2024-2026
+                 test go on, now run from January 2020 to November 2026 with every year positive and no goal line;
+                 verify.py then puts them through NasdaqBacktests' verification suite.
+  The top 3    : the survivors by net R per option slot, January 2020 - November 2026;
+                 verify.py and report.py go deeper on them.
 
 python run.py            new strategies and earlier survivors; strategies already killed keep their rows (the user's rule
                          since round 8: killed ones are not re-tested)
@@ -30,13 +33,13 @@ from pathlib import Path
 import engine as E
 from strategies import STRATEGIES
 
-KILL_R, GOAL_R, TARGET_R = 119.6, 208.0, 208.0  # round 8: round 7's +92R / +160R a slot, both 30% higher
+KILL_R, GOAL_R, TARGET_R = 127.0, None, None  # round 9: the user's +127R line; no goal, every year 2020-2026 positive
 # history, in total R: kill +25R -> +100R -> +115R -> +260R; goal -> +200R -> +320R -> +560R; per slot from round 6:
-# kill +115R -> +92R -> +119.6R, goal +200R -> +160R -> +208R
+# kill +115R -> +92R -> +119.6R -> +127R, goal +200R -> +160R -> +208R (on Jan 2024 - Nov 2026) -> none
 ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6, ROUND7 = 20, 27, 54, 74, 94, 125, 140  # last key of each; round 8 after
-GOAL_YEARS = (2024, 2025, 2026)  # each must end positive, or the strategy is killed (round 7)
+GOAL_YEARS = tuple(range(2020, 2027))  # each must end positive, or the strategy is killed (round 7; 2020 on since round 9)
 YEAR1 = ("2024-01-01", "2024-12-31")
-FULL = ("2024-01-01", "2026-11-30")
+FULL = ("2020-01-01", "2026-11-30")
 TOP = 3
 OUT = Path(__file__).parent / "results" / "results.json"
 
@@ -75,8 +78,7 @@ def evaluate(s) -> dict:
     full = E.stats(res)
     net = per_slot(full)
     lost = [str(y) for y in GOAL_YEARS if yearly.get(y, 0.0) <= 0]
-    status = (f"killed, {' and '.join(lost)} negative" if lost else
-              f"over +{TARGET_R:.0f}R a slot, every year positive" if net >= TARGET_R else "survived, short of goal")
+    status = f"killed, {' and '.join(lost)} negative" if lost else "survived, every year positive"
     row.update(full=full, full_slot=net, yearly=yearly, status=status, round=round_of(s.key))
     return row
 
@@ -97,12 +99,11 @@ def main(keys: list[str]) -> None:
         line = (f"{s.key} {s.name}: 2024 {y['net_r']:+.1f}R ({r['year1_slot']:+.1f}R a slot) over {y['trades']} "
                 f"trades -> {r['status']}")
         if "full" in r:
-            line += (f"; 2024-Nov 2026 {r['full']['net_r']:+.1f}R, {r['full_slot']:+.1f}R a slot, {r['full']['max_open']} "
+            line += (f"; 2020-Nov 2026 {r['full']['net_r']:+.1f}R, {r['full_slot']:+.1f}R a slot, {r['full']['max_open']} "
                      "open at most; " + " ".join(f"{k}:{v:+.1f}" for k, v in r["yearly"].items()))
         print(line, flush=True)
-    over = lambda r: per_slot(r["full"]) >= TARGET_R
     alive = sorted((r for r in rows if "full" in r and not r["status"].startswith("killed")),
-                   key=lambda r: (not over(r), -per_slot(r["full"])))
+                   key=lambda r: -per_slot(r["full"]))
     d = E.load()
     tradable = d["days"][d["tradable"]]
     from search import logged
