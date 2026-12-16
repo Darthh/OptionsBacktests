@@ -17,6 +17,8 @@ Real quotes: all four tests again with every option priced as the OPRA grid quot
 strike (the model sold calls 1.5 moves out at 10:00 about 1.7x too dear). Puts take the at-the-money ratio.
 Mixes holding a breakout that is neither Keltner nor a strangle vary strike and first entry in test 1.
 Tests 1, 2 read results/verify.json (and run the 243 settings again at real quotes); tests 3, 4 run each strategy.
+The showcase (README, report.py): the 3 with the most tests passed at real quotes, then on the model, then the
+highest Sharpe ratio at real quotes. R is not a criterion.
 """
 from __future__ import annotations
 
@@ -37,6 +39,7 @@ OUT = E.ROOT / "results" / "scorecard.json"
 TUNE = 3  # years tuned before each unseen year
 YEAR_LEN = {2026: 11 / 12}  # 2026 runs to 30 November
 SHUFFLES, LIMIT_PCT, RISK_PCT = 20_000, 15.0, 1.0
+SHOW = 3  # strategies in the README's showcase
 
 
 def max_drawdowns(r: np.ndarray, n: int, seed: int = 7) -> np.ndarray:
@@ -160,7 +163,12 @@ def main() -> None:
         row["real_quotes"] = scorecard(k, grids[k], sr_all, trials, fit)
         rows.append(row)
         print(f"{k}: model: {line(row)}\n      real quotes: {line(row['real_quotes'])}", flush=True)
+    # the README's showcase: most tests passed at real quotes, then on the model, then the Sharpe ratio at real quotes
+    rank = sorted(rows, key=lambda r: (-r["real_quotes"]["passed"], -r["passed"],
+                                       -r["real_quotes"]["deflated_sharpe"]["sharpe_annual"]))
+    print("showcase:", ", ".join(r["key"] for r in rank[:SHOW]))
     OUT.write_text(json.dumps(dict(window=FULL, limit_pct=LIMIT_PCT, risk_pct=RISK_PCT, trials=trials,
+                                   showcase=[r["key"] for r in rank[:SHOW]], ranking=[r["key"] for r in rank],
                                    real_fit=dict(hours=f["hours"], zs=f["zs"], ratios=f["ratios"]), strategies=rows),
                               indent=1))
 

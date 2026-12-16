@@ -118,8 +118,9 @@ def main() -> None:
                    random={k: v for k, v in o["random"].items() if k != "values"}) for o in vj.get("strategies", [])])
     DASH.write_text(json.dumps(r2(out), separators=(",", ":"), default=str))
     print(f"{DASH.name}: {DASH.stat().st_size / 1e6:.2f} MB")
-    scoreboard(rows)
+    scoreboard([r for r in rows if round_of(r["key"]) <= 9])
     charts(blocks, frames, real)
+    showcase(by, ver)
 
 
 # ---------------------------------------------------------------- charts
@@ -179,6 +180,84 @@ def scoreboard(rows):
     _save(plt, fig, "scoreboard.png")
 
 
+def stress_chart(checked, name) -> None:
+    """One row per stress test, one column per strategy (stress_rows lists them in the same order for all)."""
+    keep = [i for i, r in enumerate(checked[0]["verify"]["stress"]) if "(base)" not in r["label"] or r["family"] == "costs"]
+    grid = np.array([[b["verify"]["stress"][i]["slot_r"] for b in checked] for i in keep])
+    every = np.array([[all(b["verify"]["stress"][i][y] > 0 for y in YEARS) for b in checked] for i in keep])
+    plt, fig, ax = _fig(11, 8.6)
+    _style(ax, "R per slot, Jan 2020 - Nov 2026, under each stress test (green: every year positive; red: a loss)")
+    from matplotlib.colors import ListedColormap
+    ax.imshow(np.where(every & (grid > 0), 2, np.where(grid > 0, 1, 0)), aspect="auto", vmin=0, vmax=2,
+              cmap=ListedColormap(["#5a2a2a", "#1f4f49", "#1e6b3a"]))
+    for i in range(grid.shape[0]):
+        for j in range(grid.shape[1]):
+            ax.text(j, i, f"{grid[i, j]:+.0f}", ha="center", va="center", color=TEXT, fontsize=8)
+    rows = [checked[0]["verify"]["stress"][i] for i in keep]
+    base_off = checked[0]["offset"]
+
+    def label(r):
+        if r["family"] == "strike":
+            d = float(r["label"].split(" ")[0]) - base_off
+            return f"strike: {abs(d):g} expected moves {'further out' if d > 0 else 'nearer the money'}"
+        return f"{r['family']}: " + re.sub(r"\s*\(.*", "", r["label"])
+    ax.set_yticks(range(len(rows)), [label(r).replace("$", r"\$") for r in rows], fontsize=7.5)  # $ starts mathtext
+    ax.set_xticks(range(len(checked)), [b["key"] for b in checked])
+    ax.xaxis.tick_top()
+    ax.grid(False)
+    _save(plt, fig, name)
+
+
+def showcase(by: dict, ver: dict) -> None:
+    """The README's showcase (scorecard.json: most tests passed): R per slot on the model and at real quotes."""
+    sc = ROOT / "results" / "scorecard.json"
+    if not sc.exists() or "showcase" not in json.loads(sc.read_text()):
+        return
+    import realcheck
+    from verify import model
+    keys = json.loads(sc.read_text())["showcase"]
+    f = realcheck.opra_fit()
+    fit = dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"]))
+    n = {k: (by[k].spec.max_open or len(by[k].members)) if by[k].members else 1 for k in keys}
+    runs = {}
+    for k in keys:
+        runs[k] = E.to_frame(E.run(by[k], start=FULL[0], end=FULL[1], keep_paths=False)).sort_values("exit_t")
+        with model(**fit):
+            runs[k, "real"] = E.to_frame(E.run(by[k], start=FULL[0], end=FULL[1], keep_paths=False)).sort_values("exit_t")
+    plt, fig, ax = _fig(11, 5.4)
+    _style(ax, "The showcase: cumulative R per option slot from January 2020 (solid: model; dashed: real-quote prices)")
+    for k, col in zip(keys, PALETTE):
+        for real, ls in ((False, "-"), (True, "--")):
+            df = runs[(k, "real") if real else k]
+            ax.step(df["exit_t"], df["r"].cumsum() / n[k], where="post", color=col, lw=2.0 if not real else 1.4, ls=ls,
+                    label=f"{k} {short(by[k].name)}{' at real quotes' if real else ''}: {df['r'].sum() / n[k]:+.1f}R a slot")
+    for y in range(2021, 2027):
+        ax.axvline(pd.Timestamp(f"{y}-01-01"), color=BORDER, lw=1)
+    ax.axhline(0, color=SOFT, lw=0.6)
+    ax.set_ylabel("cumulative R per option slot")
+    ax.legend(facecolor=PANEL, edgecolor=BORDER, labelcolor=TEXT, fontsize=7.5, loc="upper left")
+    _save(plt, fig, "showcase-equity.png")
+
+    plt, fig, ax = _fig(11, 4.2)
+    _style(ax, "The showcase: R per option slot by year (light: real-quote prices)")
+    w = 0.8 / len(keys)
+    for i, (k, col) in enumerate(zip(keys, PALETTE)):
+        x = np.arange(len(YEARS)) + (i - (len(keys) - 1) / 2) * w
+        for real, a in ((False, 1.0), (True, 0.45)):
+            df = runs[(k, "real") if real else k]
+            yr = df.groupby(df["entry_t"].dt.year)["r"].sum() / n[k]
+            ax.bar(x + (w * 0.23 if real else -w * 0.23), [yr.get(int(y), 0.0) for y in YEARS], w * 0.44, color=col,
+                   alpha=a, label=f"{k}{' at real quotes' if real else ''}")
+    ax.axhline(0, color=SOFT, lw=0.8)
+    ax.set_xticks(np.arange(len(YEARS)), [*YEARS[:6], "2026 to 30 Nov"])
+    ax.set_ylabel("R per option slot")
+    ax.legend(facecolor=PANEL, edgecolor=BORDER, labelcolor=TEXT, fontsize=7.5, loc="upper left", ncol=3)
+    _save(plt, fig, "showcase-yearly.png")
+    checked = [dict(key=k, offset=(by[k].members or (by[k],))[0].spec.offset, verify=ver[k]) for k in keys if k in ver]
+    if checked:
+        stress_chart(checked, "showcase-stress.png")
+
+
 def charts(blocks, frames, real) -> None:
     # 1. equity curves of the top 3
     plt, fig, ax = _fig(11, 5.4)
@@ -216,31 +295,7 @@ def charts(blocks, frames, real) -> None:
     checked = [b for b in blocks if b["verify"]]
     if not checked:
         return
-    # 3. stress tests: one row per test, one column per strategy (stress_rows lists them in the same order for all)
-    keep = [i for i, r in enumerate(checked[0]["verify"]["stress"]) if "(base)" not in r["label"] or r["family"] == "costs"]
-    grid = np.array([[b["verify"]["stress"][i]["slot_r"] for b in checked] for i in keep])
-    every = np.array([[all(b["verify"]["stress"][i][y] > 0 for y in YEARS) for b in checked] for i in keep])
-    plt, fig, ax = _fig(11, 8.6)
-    _style(ax, "R per slot, Jan 2020 - Nov 2026, under each stress test (green: every year positive; red: a loss)")
-    from matplotlib.colors import ListedColormap
-    ax.imshow(np.where(every & (grid > 0), 2, np.where(grid > 0, 1, 0)), aspect="auto", vmin=0, vmax=2,
-              cmap=ListedColormap(["#5a2a2a", "#1f4f49", "#1e6b3a"]))
-    for i in range(grid.shape[0]):
-        for j in range(grid.shape[1]):
-            ax.text(j, i, f"{grid[i, j]:+.0f}", ha="center", va="center", color=TEXT, fontsize=8)
-    rows = [checked[0]["verify"]["stress"][i] for i in keep]
-    base_off = checked[0]["offset"]
-
-    def label(r):
-        if r["family"] == "strike":
-            d = float(r["label"].split(" ")[0]) - base_off
-            return f"strike: {abs(d):g} expected moves {'further out' if d > 0 else 'nearer the money'}"
-        return f"{r['family']}: " + re.sub(r"\s*\(.*", "", r["label"])
-    ax.set_yticks(range(len(rows)), [label(r).replace("$", r"\$") for r in rows], fontsize=7.5)  # $ starts mathtext
-    ax.set_xticks(range(len(checked)), [b["key"] for b in checked])
-    ax.xaxis.tick_top()
-    ax.grid(False)
-    _save(plt, fig, "stress.png")
+    stress_chart(checked, "stress.png")
 
     # 4. coin-flip controls
     plt, fig, axes = _fig(18, 3.6, 1, len(checked))

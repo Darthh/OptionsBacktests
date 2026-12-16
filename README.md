@@ -1,37 +1,43 @@
 <p align="center">
-  <img src="docs/assets/dashboard-verdict.png" alt="NakedOptionsBacktests dashboard: verdict tab with the top 3 naked 0DTE strategies from January 2020 to November 2026, every year positive, N149 at +519.4R a slot" width="900">
+  <img src="docs/assets/showcase-equity.png" alt="Cumulative R per option slot from January 2020 to November 2026 for the showcase, N171, N173 and N172, on the option model (solid) and at real-quote prices (dashed); all rise steadily every year" width="900">
 </p>
 
 <h1 align="center">NakedOptionsBacktests</h1>
 
-<p align="center"><strong>Do the best same-day QQQ option strategies of 2024–2026 hold from 2020?</strong><br>The 11 strategies that cleared +127R a slot in 2024 and passed the 2024–2026 test, re-run from January 2020 through NasdaqBacktests’ verification suite. All 11 make money in every year from 2020 to 2026. Every claim re-tested.</p>
+<p align="center"><strong>Which same-day QQQ option strategies pass the four tests quant funds use, at real option prices?</strong><br>Three lead this page because they pass the most tests, not because they made the most R: N171, N173 and N172 pass parameter sensitivity, walk-forward efficiency, a Monte Carlo reshuffle and the deflated Sharpe ratio, on the option model and with options priced as real OPRA quotes showed.</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c3ab" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Python-%3E%3D3.10-333333" alt="Python 3.10 or newer">
   <img src="https://img.shields.io/badge/options-modelled%2C_checked_on_real_OPRA_quotes-22c3ab" alt="Option prices modelled, checked on real OPRA quotes">
-  <img src="https://img.shields.io/badge/backtests-5%2C286-333333" alt="5,286 backtests in the verification suite">
+  <img src="https://img.shields.io/badge/quant_scorecard-4_of_4_at_real_quotes-22c3ab" alt="Quant scorecard: 4 of 4 at real quotes">
   <img src="https://img.shields.io/badge/status-research_only-dca94c" alt="Research only">
 </p>
 
-This repository trades [NasdaqBacktests](https://github.com/Darthh/NasdaqBacktests)’ rules, and many other rules, as **naked same-day (0DTE) QQQ options**: a call or put bought on its own, with no short leg to cap the gain. Over eight rounds, 160 strategies were written and judged on January 2024 to November 2026. **Round 9 goes back to January 2020.** It takes only the strategies that cleared **+127R a slot in 2024** and then kept 2024, 2025 and 2026 positive, 11 of 160, runs them on 2020–2023, years no test or search had looked at, and puts each through the checks NasdaqBacktests used on its strategy: the headline periods, costs, the entry window, a 243-setting neighbourhood, an anchored walk-forward, random-direction controls, a weekly bootstrap, the deflated Sharpe ratio and the fragility measures. Killed strategies were not re-run.
+This repository trades [NasdaqBacktests](https://github.com/Darthh/NasdaqBacktests)’ rules, and many other rules, as **naked same-day (0DTE) QQQ options**: calls and puts on their own, with no second leg to cap the gain or the loss. 175 strategies have been written over eleven rounds.
 
-**Rounds 10 and 11 (December 2026) answer a different question:** can a strategy pass the four tests quant funds use (parameter sensitivity, walk-forward efficiency, a Monte Carlo reshuffle and the deflated Sharpe ratio) with options priced as real quotes showed? Four do, N171–N174: a breakout family plus calm-day short strangles, each on its own slot. See [The quant scorecard](#the-quant-scorecard), and its limits: the real-quote check covers calls only.
+- **Rounds 1–9 bought options under a kill rule.** Round 9's top 3 by R per slot, N149, N142 and N115, are [further down](#round-9-the-highest-r-per-slot).
+- **Rounds 10 and 11 had one goal: the four tests of the [quant scorecard](#the-quant-scorecard)**, with no kill line and no R target.
+- **[The showcase](#the-showcase-most-tests-passed) is the three that pass the most of those tests.** They mix a breakout that buys options with calm-day short strangles that sell them.
 
-**1R** is the premium paid for a bought option, costs included: the most one trade can lose. Results are in **R per option slot**: net R divided by the most options open at once. Ten of the 11 hold one option at a time, so their R is their R per slot.
+**1R** is the most one trade is set to lose: for a bought option, the premium plus costs; for a sold pair, what buying it back at its stop costs, net of the credit, plus costs. Results are in **R per option slot**: net R divided by the most options open at once.
 
-**Status: research.** QQQ option prices are **modelled** with OptionsBacktests’ calibration (9,544 real OPRA 0DTE quotes), and checked against single calls bought at real OPRA asks ([the option model](#the-option-model)). The results describe one model on one dataset, after 230 tries. They are not a forecast, a trading recommendation or financial advice.
+**Status: research.** QQQ option prices are **modelled** with OptionsBacktests’ calibration, and checked against 96 sessions of real OPRA 0DTE call quotes. With puts unchecked, the showcase rests on the model's put prices ([the option model](#the-option-model)). The results describe one model on one dataset, after 365 tries. They are not a forecast, a trading recommendation or financial advice.
 
 ## Contents
 
-- [The verdict](#the-verdict)
+- [The showcase: most tests passed](#the-showcase-most-tests-passed)
+- [The showcase, exactly](#the-showcase-exactly)
+- [What it takes to run the showcase](#what-it-takes-to-run-the-showcase)
+- [Showcase results in detail](#showcase-results-in-detail)
 - [The quant scorecard](#the-quant-scorecard)
-- [What changed in this re-run](#what-changed-in-this-re-run)
+- [Round 9: the highest R per slot](#round-9-the-highest-r-per-slot)
+- [What round 9 changed](#what-round-9-changed)
 - [All 11 survivors, January 2020 – November 2026](#all-11-survivors-january-2020--november-2026)
-- [The top 3, exactly](#the-top-3-exactly)
-- [What it takes to run them](#what-it-takes-to-run-them)
+- [Round 9's top 3, exactly](#round-9s-top-3-exactly)
+- [What it takes to run round 9's top 3](#what-it-takes-to-run-round-9s-top-3)
 - [The verification suite](#the-verification-suite)
-- [Results in detail](#results-in-detail)
+- [Round 9's results in detail](#round-9s-results-in-detail)
 - [How a backtest runs](#how-a-backtest-runs)
 - [The option model](#the-option-model)
 - [Fills, costs and measurement](#fills-costs-and-measurement)
@@ -48,35 +54,137 @@ This repository trades [NasdaqBacktests](https://github.com/Darthh/NasdaqBacktes
 - [Sources](#sources)
 - [Contributing and license](#contributing-and-license)
 
-## The verdict
+## The showcase: most tests passed
 
-**The top 3 hold on four years they had never seen; costs, option prices, a thin 2026 and the search behind them are the weak parts.** The new top 3 by R per slot from January 2020 to November 2026 are **N149 (+519.4R), N142 (+513.5R) and N115 (+511.2R)**, all Keltner breakouts on EMA30 holding one option at a time. N145 is fourth, 1.1R behind N115. On 2020–2023 each earns 86% to 99% of the yearly pace it showed on 2024–2026, every year is positive, all 243 neighbouring settings make money, and no coin-flip control comes close. The checks that fail are the same ones that failed before: dearer options or wider spreads turn 2026 negative, the walk-forward loses 2026, and the deflated Sharpe at 230 tries is under 2%.
+**N171, N173 and N172 pass all four tests of the quant scorecard, on the option model and with options priced as real quotes showed.**
 
-| Claim | 2024–2026 test (round 8) | N149 | N142 | N115 | Status |
-| --- | --- | --- | --- | --- | --- |
-| Profitable on 2020–2023 (never run before) | +238.5R / +228.4R / +217.1R in 2024–Nov 2026, about +74R to +82R a year | +280.9R, PF 1.39 | +285.1R, PF 1.48 | +294.1R, PF 1.42 | Confirmed |
-| Profitable on 2024–2025 | +230.5R / +212.9R / +214.4R | +230.5R, PF 1.67 | +212.9R, PF 1.74 | +214.4R, PF 1.65 | Confirmed |
-| Profitable on 2026 to 30 Nov | +8.0R / +15.5R / +2.7R | +8.0R, PF 1.05 | +15.5R, PF 1.13 | +2.7R, PF 1.02 | Confirmed, thin |
-| Every year positive | 3 of 3 (2024–2026) | 7 of 7 | 7 of 7 | 7 of 7 | Confirmed |
-| Still profitable with $0.02 half spreads and $0.65 fees | +194R to +198R a slot (round 8’s top 3) | +386.7R, 2026 lost | +401.3R, every year positive | +379.9R, 2026 lost | Partial |
-| Still profitable with options 10% dearer | +143R to +152R a slot (round 8’s top 3) | +295.2R, 2021 and 2026 lost | +315.9R, 2026 lost | +294.1R, 2026 lost | Partial |
-| All 243 neighbouring settings profitable in each period | not tested | 243 · 243 · 128 of 243 | 243 · 243 · 176 | 243 · 243 · 103 | Partial |
-| Beats random-direction controls | 0 of 200 at or above | 0 of 200 | 0 of 200 | 0 of 200 | Confirmed |
-| Weekly-bootstrap R per trade above zero on 2020–2023 | +0.085 to +0.337 (2024–2026) | +0.086 to +0.247 | +0.113 to +0.293 | +0.094 to +0.272 | Confirmed |
-| Anchored walk-forward 2021–2026: every year positive | not tested | 2026 −4.4R (sum +427.1R) | 2026 −1.4R (sum +417.3R) | 2026 −3.7R (sum +350.3R) | Partial |
-| Deflated Sharpe above 50% at every trial count | 5.0–5.5% at 230 | 93.8% (N = 10) to 1.3% (N = 230) | 96.6% to 1.9% | 91.9% to 0.7% | Failed |
+They are ranked by tests passed, not by R. [`scorecard.py`](scorecard.py) orders every strategy it scores by tests passed at real quotes, then tests passed on the model, then the Sharpe ratio at real quotes, and writes the order as `showcase` in [`results/scorecard.json`](results/scorecard.json).
+- **N174 passes all four too, but comes fourth.** Its Sharpe ratio at real quotes is 3.54, and it has the least margin: walk-forward efficiency 63%, deflated Sharpe 0.971. It earns the most R a slot at real quotes (+349.1R), which this ranking ignores.
+- **Round 9's top 3 by R (N149, N142, N115) pass 2 of 4.**
 
-**Confirmed** means it holds for all three, and where the earlier test claimed a size, at least 60% of that size (for 2020–2023, of the yearly pace); **partial** means it holds in total but not in every year, or for only some of the three; **failed** means it does not hold. The three neighbourhood numbers count settings profitable on 2020–2023, 2024–2025 and 2026. The 2024–2026 column is round 8’s published result; N142 and N115 were not in its top 3, so the cost rows quote round 8’s top 3.
+Each showcase strategy runs two ideas side by side, every piece on its own option slot:
+- **A breakout that buys a call or a put when the market runs.** N171 and N172 use Camarilla pivot breakouts; N173 uses z-score momentum.
+- **Calm-day short strangles.** On sessions when VXN sits below its recent median, they sell a far-out call and put at 10:00, and again at 10:30.
+
+Breakouts earn on days that run and strangles on days that don't. In N171 their daily results correlate at −0.21, and on 42% of the days the strangles lose, the breakout makes money.
+
+| | **N171** | **N173** | **N172** |
+| --- | --- | --- | --- |
+| Pieces | Camarilla breakouts + strangles at 10:00 and 10:30 | Z-score momentum, 0.5 in the money + strangles at 10:00 and 10:30 | Camarilla breakouts, 0.5 in the money + strangles at 10:00 (stop 2×) and 10:30 |
+| Option slots | 3 | 3 | 3 |
+| **Scorecard at real quotes** | **4 of 4** | **4 of 4** | **4 of 4** |
+| Scorecard on the model | 4 of 4 | 4 of 4 | 4 of 4 |
+| 1. Sensitivity (strike × first entry), real quotes | 8 of 8, lowest +235.8R a slot | 8 of 8, lowest +169.6R | 8 of 8, lowest +156.5R |
+| 2. Walk-forward efficiency, real quotes | 82% | 107% | 90% |
+| 3. Reshuffle, real quotes: worst 1 in 20 drawdown (limit 15R) | 8.4R | 7.4R | 6.7R |
+| 4. Deflated Sharpe at 365 tries, real quotes | 1.000 (Sharpe 4.27) | 1.000 (Sharpe 4.24) | 0.999 (Sharpe 4.14) |
+| R a slot, Jan 2020 – Nov 2026: model · real quotes | +396.2R · +319.6R | +347.8R · +263.9R | +283.5R · +222.9R |
+| Every year 2020–2026 positive (model and real quotes) | Yes | Yes | Yes |
+| Max drawdown a slot (model, marked each minute) | 7.0R | 4.6R | 5.1R |
+| Profit factor · win rate (model) | 1.85 · 50% | 1.77 · 52% | 1.77 · 56% |
 
 <p align="center">
-  <img src="docs/assets/equity-curve.png" alt="Cumulative R from January 2020 to 30 November 2026 for N149, N142 and N115, one option at a time, with 2024, the kill-test year, shaded" width="900">
+  <img src="docs/assets/showcase-yearly.png" alt="R per option slot by year 2020 to 2026 for N171, N173 and N172, on the model and at real-quote prices; every bar is positive" width="900">
 </p>
 
-**Which was best.** On the yardstick every round has used, R per slot over the whole window, N149 is first, but the first four sit within 9.3R of +519.4R, and their daily results correlate at 0.96–0.97. On the verification suite **N142 is the sturdiest**: the highest profit factor of the three (1.51), the smallest drawdown (24.1R), the only one that keeps every year positive with $0.02 spreads, 176 of 243 neighbours profitable in 2026, and the highest deflated Sharpe. N115, the plain EMA30 channel with no side rule, earns the most on 2020–2023 (+294.1R) and the least in 2026 (+2.7R).
+**What could still sink them:**
+- **The puts are unchecked.** The strangles sell 0DTE puts 1.5 expected moves out. The real-quote check covers calls only, and puts take its at-the-money ratio.
+  - With a flat smile, N173 and N172 lose money (−36.7R and −29.1R a slot) and N171 keeps +16.5R.
+  - With the put wing of one-day options at the close, they keep +102R to +178R.
+- **Seven months of quotes stand in for seven years.** The real-quote fit comes from November 2025 to June 2026.
+- **Stops may slip.** The model filled every strangle stop exactly at its level; real fills on far-out 0DTE options can be worse in a fast market.
+- **A fast market costs most of the edge.** With $0.05 half spreads they keep +31R to +51R a slot.
+- **It is one bet on calm-day premium.** The three share the same strangles, and the strangles make most of the R: +795R of N171's +1,189R in total.
+- **No year is out of sample.** The pieces were chosen at real prices on the same 2020–2026 data. The deflated Sharpe counts all 365 variants tried, but that is a correction, not a hold-out.
+
+## The showcase, exactly
+
+All pieces share NasdaqBacktests’ definitions:
+- completed 5-minute candles, with overnight history in the indicators;
+- entries at the open of the minute after the signal candle closes;
+- full NYSE sessions only.
+
+Each piece holds its own option slot and nothing caps them together, so up to three options (or pairs) are open at once.
+
+| Piece | Rule |
+| --- | --- |
+| Camarilla breakout (N38, round 3) | From the previous session's high H, low L and close C: H4 = C + 1.1 (H − L) / 2, L4 = C − 1.1 (H − L) / 2. A close above H4 buys the call, below L4 the put, from 10:00 with the last signal before 15:00. Sell on a close back inside H3 / L3 (C ± a quarter of 1.1 (H − L)), or at 15:30. Re-armed after a close back inside H4 / L4. N171 buys 0.25 expected moves out of the money; N172 buys 0.5 in the money. |
+| Z-score momentum (N23, round 2) | Every 15 minutes from 10:00 to 15:00, z = ln(close ÷ 09:30 open) ÷ (VXN × √variance time since 09:30). Above +0.6 buy the call, below −0.6 the put, 0.5 expected moves in the money (N173). Sell when z is back through 0 at a 15-minute mark, or at 15:30. The next signal can open at once. |
+| Calm-day strangle | Only on sessions whose prior VXN close is below its median of the previous 60 sessions. At 10:00, and separately at 10:30, sell a call and a put 1.5 expected moves out of the money. Buy the pair back when it costs 1.5× the credit (N172's 10:00 strangle: 2×); otherwise both expire at 16:00. |
+| Expected move | Spot × at-the-money volatility × √(variance left to 16:00). Strikes rounded to $1. |
+| Costs | $0.01 half spread plus $0.40 commission and fees per contract, on each side. |
+
+## What it takes to run the showcase
+
+| Piece | Trades | A session | Average 1R a contract | Average, 2020 → 2026 | Largest 1R | Average premium or credit |
+| --- | --- | --- | --- | --- | --- | --- |
+| Camarilla, 0.25 out (N171) | 1,399 | 0.82 | $89 | $64 → $155 | $425 | $87 premium |
+| Camarilla, 0.5 in the money (N172) | 1,399 | 0.82 | $210 | $152 → $371 | $1,067 | $208 premium |
+| Z-score, 0.5 in the money (N173) | 1,819 | 1.06 | $222 | $162 → $378 | $1,040 | $221 premium |
+| Two strangles, stop 1.5× (N171, N173) | 1,788 (894 each) | 1.05 | $23 | $19 → $35 | $54 | $35 credit a pair ($21–$53 for the middle 80%) |
+| Two strangles, 10:00 stop 2× (N172) | 1,788 | 1.05 | $32 | $25 → $51 | $101 | $35 credit a pair |
+
+- **Equal R a slot means unequal contracts.** A strangle's 1R is about a quarter of a Camarilla option's ($23 against $89). Risking the same on every slot means selling about four strangle pairs for each breakout option in N171, and six to ten for the in-the-money breakouts of N172 and N173.
+- **Naked selling needs margin, not just the premium.** Under standard Reg T rules, a naked short option needs about 20% of the underlying less the out-of-the-money amount, plus its premium; a strangle needs that for one side plus the other side's premium. At 2026's average QQQ ($684) that is roughly $13,000 a pair. Portfolio margin is lower, and many brokers allow naked 0DTE selling only at their highest options level. Several pairs a slot is a large account.
+- **The strangles keep the credit 61% of the time.** The rest are bought back at the stop: 691 of N171's 1,788 pairs.
+- **The worst drawdowns were 4.6R to 7.0R a slot** (model, marked each minute). On a slot sized to risk $100 a trade, that is $460 to $700.
+
+## Showcase results in detail
+
+Every figure here is read from [`results/verify.json`](results/verify.json) (the verification suite, on the model) and [`results/scorecard.json`](results/scorecard.json) (the scorecard, on the model and at real quotes).
+
+### Showcase by period (model, R a slot)
+
+| Period | N171 | N173 | N172 |
+| --- | --- | --- | --- |
+| 2020–2023 | +217.5R, PF 1.76, DD 7.0R, 1,927 trades | +173.4R, PF 1.60, DD 4.6R, 2,194 trades | +155.9R, PF 1.68, DD 5.1R, 1,927 trades |
+| 2024–2025 | +117.5R, PF 1.93, DD 4.0R, 860 trades | +109.1R, PF 1.93, DD 3.2R, 975 trades | +78.3R, PF 1.77, DD 3.6R, 860 trades |
+| 2026 to 30 Nov | +61.1R, PF 2.17, DD 4.9R, 400 trades | +65.3R, PF 2.43, DD 3.2R, 438 trades | +49.3R, PF 2.27, DD 2.9R, 400 trades |
+| Jan 2020 – Nov 2026 | **+396.2R**, PF 1.85, DD 7.0R, 3,187 trades | **+347.8R**, PF 1.77, DD 4.6R, 3,607 trades | **+283.5R**, PF 1.77, DD 5.1R, 3,187 trades |
+
+- **The quietest years were 2020 and 2023.** 2026 has been as strong as any year.
+- **The edge did not fade.** The profit factor is highest in 2026, the opposite of round 9's three, whose 2026 was their thinnest year.
+
+### Showcase robustness (model, R a slot)
+
+<p align="center">
+  <img src="docs/assets/showcase-stress.png" alt="R per slot under every stress test for N171, N173 and N172: green every year positive, teal positive with a losing year, red a loss; only the flat smile for N173 and N172 is red" width="900">
+</p>
+
+- **61 of the 63 stressed runs make money.** The two losers are N173 and N172 with a flat smile.
+- **These strategies want dearer options.** Volatility ×1.1 and ×1.2 raise their R and ×0.9 lowers it, the reverse of round 9's buyers.
+- **Costs bite but do not sink them.** With $0.02 half spreads and $0.65 fees they keep +183R to +256R; with $0.05, +31R to +51R.
+- **The smile and the put wing are where they are fragile.** Strike, exit time and entry window all leave them comfortably positive.
+- **The neighbourhood holds.** All 243 neighbouring settings of each are profitable in every year from 2020 to 2026 on the model.
+
+### Showcase walk-forward (scorecard test 2, at real quotes, R a slot)
+
+Each year from 2023, the best of the 243 settings on the three years before it is traded on the unseen year. The table shows R a year on the tuning years, then on the unseen year:
+
+| Unseen year | N171 | N173 | N172 |
+| --- | --- | --- | --- |
+| 2023 | +54.2R → +27.7R | +41.7R → +14.5R | +37.9R → +20.2R |
+| 2024 | +50.4R → +41.9R | +39.9R → +31.2R | +35.3R → +28.8R |
+| 2025 | +51.8R → +27.8R | +36.1R → +45.4R | +32.6R → +21.6R |
+| 2026 to 30 Nov | +47.3R → +67.2R | +37.5R → +71.1R | +32.3R → +51.1R |
+| **Efficiency** | **82%** | **107%** | **90%** |
+
+- **Every unseen year is positive for all three.**
+- **On the model, the verification suite's anchored walk-forward agrees.** Re-picking every year from 2021 earns +435.4R a slot for N171, against +353.9R for the fixed setting.
+
+### Showcase luck and fragility
+
+- **Random direction.** A seeded coin picks each breakout's direction; the strangles are unchanged.
+  - None of the 600 coin-flip runs reaches its strategy.
+  - Their medians are 82% (N171), 93% (N173) and 86% (N172) of the real totals, so the strangles carry most of the R and the breakout's direction adds the rest.
+- **Weekly bootstrap.** Over 362 weeks, the 95% intervals of R per trade are +0.319 to +0.428 (N171), +0.248 to +0.330 (N173) and +0.227 to +0.307 (N172), and all stay above zero on 2020–2023 alone.
+- **Deflated Sharpe.** At every trial count from 10 to 1,000 it is 1.000 on the model, where the Sharpe ratios are 5.35, 5.52 and 5.22. At real quotes it is 1.000, 1.000 and 0.999 at 365 tries.
+- **Not dependent on a few big days.** Without the best 5% of trades they still make +152.3R, +187.2R and +148.6R a slot. Round 9's three lose 337R to 460R that way.
+- **Short losing runs.** The longest losing streaks were 15, 12 and 15 trades (July 2020). The longest waits for a new equity high were 78 days (N171, 28 January – 16 April 2026), 65 days (N173, 25 February – 30 April 2020) and 75 days (N172, early 2026).
 
 ## The quant scorecard
 
-A short video on how quant funds vet a backtest names four tests a strategy must pass before it is traded. [`scorecard.py`](scorecard.py) runs them, January 2020 to 30 November 2026, on the top 3 and on rounds 10 and 11, and writes [`results/scorecard.json`](results/scorecard.json). It runs them twice: once on the option model every round has used, and once with **options priced as real quotes showed**.
+A short video on how quant funds vet a backtest names four tests a strategy must pass before it is traded. [`scorecard.py`](scorecard.py) runs them, January 2020 to 30 November 2026, on round 9's top 3 by R and on rounds 10 and 11, and writes [`results/scorecard.json`](results/scorecard.json). It runs them twice: once on the option model every round has used, and once with **options priced as real quotes showed**.
 
 | Test | Pass when |
 | --- | --- |
@@ -94,7 +202,7 @@ Three limits:
 - **One sample, every year.** The fit comes from seven months and is applied to every year from 2020.
 - **Hours outside the grid are clamped.** Before 10:00 and after 14:45, the nearest hour's ratios are used.
 
-### The top 3: 2 of 4, on the model and at real quotes
+### Round 9's top 3 by R: 2 of 4, on the model and at real quotes
 
 | Strategy | R a slot (model) | Model: 1 · 2 · 3 · 4 | Model passed | Real quotes: R a slot | Real: 1. Sensitivity | 2. WFE | 3. Reshuffle past 15R (95th pct) | 4. DSR (Sharpe) | **Real quotes passed** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -163,7 +271,39 @@ What would sink them, from the verification suite (model prices, R a slot):
 
 The reshuffle drawdown is measured on closed trades in exit order. 2026 counts as 11/12 of a year in the walk-forward.
 
-## What changed in this re-run
+## Round 9: the highest R per slot
+
+Before the showcase, this README led with round 9's top 3, ranked by R per slot. They make the most R of any strategy here but pass 2 of the 4 scorecard tests. The [dashboard](#dashboard-and-api) still shows them.
+
+<p align="center">
+  <img src="docs/assets/dashboard-verdict.png" alt="NakedOptionsBacktests dashboard: verdict tab with round 9's top 3 naked 0DTE strategies from January 2020 to November 2026, every year positive, N149 at +519.4R a slot" width="900">
+</p>
+
+**The top 3 hold on four years they had never seen; costs, option prices, a thin 2026 and the search behind them are the weak parts.** The new top 3 by R per slot from January 2020 to November 2026 are **N149 (+519.4R), N142 (+513.5R) and N115 (+511.2R)**, all Keltner breakouts on EMA30 holding one option at a time. N145 is fourth, 1.1R behind N115. On 2020–2023 each earns 86% to 99% of the yearly pace it showed on 2024–2026, every year is positive, all 243 neighbouring settings make money, and no coin-flip control comes close. The checks that fail are the same ones that failed before: dearer options or wider spreads turn 2026 negative, the walk-forward loses 2026, and the deflated Sharpe at 230 tries is under 2%.
+
+| Claim | 2024–2026 test (round 8) | N149 | N142 | N115 | Status |
+| --- | --- | --- | --- | --- | --- |
+| Profitable on 2020–2023 (never run before) | +238.5R / +228.4R / +217.1R in 2024–Nov 2026, about +74R to +82R a year | +280.9R, PF 1.39 | +285.1R, PF 1.48 | +294.1R, PF 1.42 | Confirmed |
+| Profitable on 2024–2025 | +230.5R / +212.9R / +214.4R | +230.5R, PF 1.67 | +212.9R, PF 1.74 | +214.4R, PF 1.65 | Confirmed |
+| Profitable on 2026 to 30 Nov | +8.0R / +15.5R / +2.7R | +8.0R, PF 1.05 | +15.5R, PF 1.13 | +2.7R, PF 1.02 | Confirmed, thin |
+| Every year positive | 3 of 3 (2024–2026) | 7 of 7 | 7 of 7 | 7 of 7 | Confirmed |
+| Still profitable with $0.02 half spreads and $0.65 fees | +194R to +198R a slot (round 8’s top 3) | +386.7R, 2026 lost | +401.3R, every year positive | +379.9R, 2026 lost | Partial |
+| Still profitable with options 10% dearer | +143R to +152R a slot (round 8’s top 3) | +295.2R, 2021 and 2026 lost | +315.9R, 2026 lost | +294.1R, 2026 lost | Partial |
+| All 243 neighbouring settings profitable in each period | not tested | 243 · 243 · 128 of 243 | 243 · 243 · 176 | 243 · 243 · 103 | Partial |
+| Beats random-direction controls | 0 of 200 at or above | 0 of 200 | 0 of 200 | 0 of 200 | Confirmed |
+| Weekly-bootstrap R per trade above zero on 2020–2023 | +0.085 to +0.337 (2024–2026) | +0.086 to +0.247 | +0.113 to +0.293 | +0.094 to +0.272 | Confirmed |
+| Anchored walk-forward 2021–2026: every year positive | not tested | 2026 −4.4R (sum +427.1R) | 2026 −1.4R (sum +417.3R) | 2026 −3.7R (sum +350.3R) | Partial |
+| Deflated Sharpe above 50% at every trial count | 5.0–5.5% at 230 | 93.8% (N = 10) to 1.3% (N = 230) | 96.6% to 1.9% | 91.9% to 0.7% | Failed |
+
+**Confirmed** means it holds for all three, and where the earlier test claimed a size, at least 60% of that size (for 2020–2023, of the yearly pace); **partial** means it holds in total but not in every year, or for only some of the three; **failed** means it does not hold. The three neighbourhood numbers count settings profitable on 2020–2023, 2024–2025 and 2026. The 2024–2026 column is round 8’s published result; N142 and N115 were not in its top 3, so the cost rows quote round 8’s top 3.
+
+<p align="center">
+  <img src="docs/assets/equity-curve.png" alt="Cumulative R from January 2020 to 30 November 2026 for N149, N142 and N115, one option at a time, with 2024, the kill-test year, shaded" width="900">
+</p>
+
+**Which was best.** On the yardstick every round has used, R per slot over the whole window, N149 is first, but the first four sit within 9.3R of +519.4R, and their daily results correlate at 0.96–0.97. On the verification suite **N142 is the sturdiest**: the highest profit factor of the three (1.51), the smallest drawdown (24.1R), the only one that keeps every year positive with $0.02 spreads, 176 of 243 neighbours profitable in 2026, and the highest deflated Sharpe. N115, the plain EMA30 channel with no side rule, earns the most on 2020–2023 (+294.1R) and the least in 2026 (+2.7R).
+
+## What round 9 changed
 
 - **The window starts on 2 January 2020**, not 2 January 2024: 1,708 tradable sessions to 30 November 2026, against 714. 2020–2023 had never been run for any strategy; round 7 had run a 2020–2023 hold-out on its top 5 only, and that file was deleted in December 2026.
 - **Only the survivors were re-tested.** The kill line is the +127R a slot drawn on the scoreboard chart in December 2026; with it, N21, N86, N106, N122, N140, N147, N158 and N160 are killed in 2024 (all between +119.6R and +127R). The 10 strategies over +127R that lost money in 2026 stay killed. That leaves 11.
@@ -192,7 +332,7 @@ Per slot; N109’s two options halve its +872.2R. Max DD is per slot, marked eve
 - **The order barely moves.** The first six are within 28R of each other over seven years. N148, the steadiest in round 8’s stress tests, falls to seventh because its day-and-chop filter on both sides gave up more in 2022–2023 than it saved in 2026.
 - **Same family.** Ten of the 11 are Keltner channels on EMA30, alone or sharing a slot with EMA40 and EMA20; N109 mixes Keltner with z-score and noise-area breakouts.
 
-## The top 3, exactly
+## Round 9's top 3, exactly
 
 All three share NasdaqBacktests’ definitions:
 - completed 5-minute candles, overnight history in the indicators;
@@ -216,7 +356,7 @@ All three **buy one option at a time**: a call for a long signal, a put for a sh
 | **N142** | Keltner on EMA30: puts on every break, calls only on clear up days (day move above +0.5). | 0.25 out | 1 | Round 8 |
 | **N115** | Keltner on EMA30, calls and puts. | 0.25 out | 1 | Round 6 |
 
-## What it takes to run them
+## What it takes to run round 9's top 3
 
 All three hold **one option at a time**. From 2020 they trade 1.4 to 1.7 times a session and buy QQQ options a quarter of an expected move out of the money.
 
@@ -252,7 +392,7 @@ All three hold **one option at a time**. From 2020 they trade 1.4 to 1.7 times a
 
 The neighbourhood steps reach every playbook: in N149 the three channels become EMA24/32/16 or EMA36/48/24 together, and in N145 both bands move. CSCV is left out, as NasdaqBacktests dropped it.
 
-## Results in detail
+## Round 9's results in detail
 
 Every figure in this section is read from the committed [`results/verify.json`](results/verify.json), so it can be checked without downloading market data. Each survivor’s entry holds `periods`, `stress`, `neighbourhood` (all 243 settings in `grid`), `walk_forward`, `random`, `bootstrap`, `deflated_sharpe` and `fragility`; `cross_walk_forward` is the pick across survivors. For example, `python -c "import json; print(json.load(open('results/verify.json'))['strategies'][0]['walk_forward'])"` prints N149’s walk-forward.
 
@@ -856,6 +996,8 @@ KC1’s +221.6R was a bug: four new families did not apply the 10:00–15:00 ent
 
 ## Dashboard and API
 
+The dashboard covers rounds 1–9: its verdict, trades and robustness tabs show round 9's top 3 by R per slot (N149, N142, N115). The showcase and the scorecard live in this README, [`results/scorecard.json`](results/scorecard.json) and the `showcase-*.png` charts.
+
 ```sh
 python app.py
 ```
@@ -953,7 +1095,7 @@ python verify.py          # the verification suite for the 11 survivors: 5,286 r
 python verify.py N161 N162 N163 N164 N165 N166 N167 N168 N169 N170 N171 N172 N173 N174 N175   # rounds 10-11 (about an hour)
 python scorecard.py       # the four-test quant scorecard, model and real quotes (about an hour)
 python realcheck.py       # single calls at real OPRA asks vs the model
-python report.py          # dashboard data and README charts
+python report.py          # dashboard data and README charts (round 9's top 3 and the showcase)
 python app.py
 ```
 
