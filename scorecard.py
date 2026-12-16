@@ -12,27 +12,31 @@ Writes results/scorecard.json. Run after verify.py:  python scorecard.py
                             open, so a 2-slot strategy risks 0.5% an option)
   4 deflated Sharpe       : Bailey & Lopez de Prado at every variant tried (results.json's trial count) against the
                             spread of every strategy's 2024 Sharpe (verify.py); pass at 0.95 or more
-Real quotes: tests 3 and 4 again with sold options priced as real OPRA quotes showed (Nov 2025 - Jun 2026, calls,
-1 to 1.5 expected moves out): volatility x 0.9 and a flat call wing. The model sells those calls 1.4 to 1.8x too dear.
-Tests 1, 2 read results/verify.json; tests 3, 4 run each strategy once (twice when it sells options).
+Real quotes: all four tests again with every option priced as the OPRA grid quoted (Nov 2025 - Jun 2026, calls,
+10:00-14:45): realcheck.opra_fit scales the model's time value by the median real / model ratio for that hour and
+strike (the model sold calls 1.5 moves out at 10:00 about 1.7x too dear). Puts take the at-the-money ratio.
+Mixes holding a breakout that is neither Keltner nor a strangle vary strike and first entry in test 1.
+Tests 1, 2 read results/verify.json (and run the 243 settings again at real quotes); tests 3, 4 run each strategy.
 """
 from __future__ import annotations
 
 import json
-from dataclasses import replace
 
 import numpy as np
 
 import engine as E
 from run import FULL, OUT as RESULTS
-from verify import BY, OUT as VERIFY, YEARS, deflated_sharpe, model, session_r, slots
-from strategies import timed_entry
+import os
+from multiprocessing import Pool
+
+import realcheck
+from verify import (BY, OUT as VERIFY, YEARS, _spread, deflated_sharpe, job, model, neighbours, session_r, slots)
+from strategies import keltner, keltner_wide_calls, timed_entry
 
 OUT = E.ROOT / "results" / "scorecard.json"
 TUNE = 3  # years tuned before each unseen year
 YEAR_LEN = {2026: 11 / 12}  # 2026 runs to 30 November
 SHUFFLES, LIMIT_PCT, RISK_PCT = 20_000, 15.0, 1.0
-REAL = dict(iv_mult=0.9, SMILE_CALL=0.0)  # the fit to real quotes, for sold options
 
 
 def max_drawdowns(r: np.ndarray, n: int, seed: int = 7) -> np.ndarray:
@@ -55,14 +59,17 @@ def plays(s) -> tuple:
 
 
 def axes(s) -> tuple[str, str]:
-    return ("off", "band") if all(m.fn is timed_entry for m in plays(s)) else ("ema", "band")
+    kelt = lambda m: m.fn in (keltner, keltner_wide_calls) or m.params.get("base") is keltner
+    if all(m.fn is timed_entry for m in plays(s)):
+        return "off", "band"  # strike and buy-back stop
+    return ("ema", "band") if all(kelt(m) or m.fn is timed_entry for m in plays(s)) else ("off", "start")
 
 
-def sensitivity(o: dict) -> dict:
-    s = BY[o["key"]]
+def sensitivity(key: str, grid: list) -> dict:
+    s = BY[key]
     a, exit_t = axes(s), plays(s)[0].spec.exit_time
     rest = dict(ema=1.0, band=0.0, off=0.0, start=0, exit=exit_t)
-    near = [g for g in o["neighbourhood"]["grid"] if all(g[k] == v for k, v in rest.items() if k not in a)
+    near = [g for g in grid if all(g[k] == v for k, v in rest.items() if k not in a)
             and any(g[k] != rest[k] for k in a)]
     assert len(near) == 8, len(near)
     won = sum(g["net_r"] > 0 for g in near)
@@ -71,8 +78,8 @@ def sensitivity(o: dict) -> dict:
                 grid=[dict({k: g[k] for k in a}, net_r=g["net_r"]) for g in near], passed=won >= 7)
 
 
-def walk_forward(o: dict) -> dict:
-    grid, rows = o["neighbourhood"]["grid"], []
+def walk_forward(grid: list) -> dict:
+    rows = []
     for y in YEARS[TUNE:]:
         train = [str(x) for x in range(y - TUNE, y)]
         g = max(grid, key=lambda g: sum(g[x] for x in train))
@@ -86,13 +93,9 @@ def walk_forward(o: dict) -> dict:
                 efficiency=round(float(wfe), 3), passed=bool(wfe >= 0.5))
 
 
-def luck(s, sr_all: np.ndarray, trials: int, real: bool = False) -> tuple[dict, dict]:
-    """Tests 3 and 4 from one full run; real=True prices sold options as the real quotes did."""
-    if real:
-        s = replace(s, spec=replace(s.spec, iv_mult=REAL["iv_mult"]) if s.spec.sell else s.spec,
-                    members=tuple(replace(m, spec=replace(m.spec, iv_mult=REAL["iv_mult"])) if m.spec.sell else m
-                                  for m in s.members))
-    with model(**({"SMILE_CALL": REAL["SMILE_CALL"]} if real else {})):
+def luck(s, sr_all: np.ndarray, trials: int, fit: dict | None = None) -> tuple[dict, dict]:
+    """Tests 3 and 4 from one full run; fit = engine constants pricing options as the real quotes did."""
+    with model(**(fit or {})):
         res = E.run(s, start=FULL[0], end=FULL[1], keep_paths=False)
     n = slots(s)
     r = E.to_frame(res).sort_values("exit_t")["r"].values / n
@@ -111,34 +114,55 @@ def luck(s, sr_all: np.ndarray, trials: int, real: bool = False) -> tuple[dict, 
 TESTS = ("sensitivity", "walk_forward", "reshuffle", "deflated_sharpe")
 
 
+def real_grids(keys: list[str], fit: dict) -> dict:
+    """The 243 neighbouring settings of each strategy at real-quote prices, as verify.py lays them out."""
+    plan = []
+    for k in keys:
+        plan += [(k, v) for v in neighbours(BY[k])]
+    jobs = [(k, {**v, "xshift": E._minute(v["exit"]) - E._minute(plays(BY[k])[0].spec.exit_time)}, fit, "full")
+            for k, v in plan]
+    with Pool(max(1, min(12, (os.cpu_count() or 8) - 4)), initializer=_spread) as pool:
+        out = pool.map(job, jobs, chunksize=4)
+    grids = {k: [] for k in keys}
+    for (k, v), x in zip(plan, out):
+        grids[k].append(dict(v, net_r=x["net_r"], **{str(y): x[str(y)] for y in YEARS}))
+    return grids
+
+
+def scorecard(key: str, grid: list, sr_all: np.ndarray, trials: int, fit: dict | None = None) -> dict:
+    row = dict(sensitivity=sensitivity(key, grid), walk_forward=walk_forward(grid))
+    row["reshuffle"], row["deflated_sharpe"] = luck(BY[key], sr_all, trials, fit)
+    row["passed"] = sum(row[t]["passed"] for t in TESTS)
+    return row
+
+
+def line(r: dict) -> str:
+    return (f"sensitivity {r['sensitivity']['profitable']}/8  WFE {r['walk_forward']['efficiency']:.0%}  reshuffle "
+            f"{r['reshuffle']['past_limit']:.1%} past (p95 {r['reshuffle']['p95_dd_r']}R)  DSR {r['deflated_sharpe']['value']} "
+            f"(SR {r['deflated_sharpe']['sharpe_annual']})  -> {r['passed']}/4")
+
+
 def main() -> None:
     assert _dd(np.array([1.0, -2, -1, 3, -4])) == 4.0 and max_drawdowns(np.array([1.0, -2, -1, 3, -4]), 3).max() <= 7
     results = json.loads(RESULTS.read_text())
     meta, ver = results["meta"], json.loads(VERIFY.read_text())
     sr_all, trials = np.array(ver["sr_all"]), meta["trials"]
     ver = {o["key"]: o for o in ver["strategies"]}
-    keys = meta["top"] + [r["key"] for r in results["strategies"] if r.get("round") == 10]
+    keys = meta["top"] + [r["key"] for r in results["strategies"] if (r.get("round") or 0) >= 10]
+    f = realcheck.opra_fit()
+    fit = dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"]))
+    grids = real_grids(keys, fit)
     rows = []
     for k in keys:
-        o, s = ver[k], BY[k]
-        row = dict(key=k, name=s.name, round=10 if k not in meta["top"] else 9, net_r=o["base"]["net_r"],
-                   sensitivity=sensitivity(o), walk_forward=walk_forward(o))
-        row["reshuffle"], row["deflated_sharpe"] = luck(s, sr_all, trials)
-        row["passed"] = sum(row[t]["passed"] for t in TESTS)
-        if any(m.spec.sell for m in plays(s)):
-            m3, m4 = luck(s, sr_all, trials, real=True)
-            row["real_quotes"] = dict(reshuffle=m3, deflated_sharpe=m4, passed=int(m3["passed"]) + int(m4["passed"]))
+        rnd = next(r.get("round") for r in results["strategies"] if r["key"] == k)
+        row = dict(key=k, name=BY[k].name, round=rnd, net_r=ver[k]["base"]["net_r"],
+                   **scorecard(k, ver[k]["neighbourhood"]["grid"], sr_all, trials))
+        row["real_quotes"] = scorecard(k, grids[k], sr_all, trials, fit)
         rows.append(row)
-        rq = row.get("real_quotes")
-        print(f"{k}: sensitivity {row['sensitivity']['profitable']}/8  WFE {row['walk_forward']['efficiency']:.0%}  "
-              f"reshuffle {row['reshuffle']['past_limit']:.1%} past (p95 {row['reshuffle']['p95_dd_r']}R)  "
-              f"DSR {row['deflated_sharpe']['value']} (SR {row['deflated_sharpe']['sharpe_annual']})  -> {row['passed']}/4"
-              + (f"  | real quotes: reshuffle {rq['reshuffle']['past_limit']:.1%} past (p95 {rq['reshuffle']['p95_dd_r']}R)"
-                 f", DSR {rq['deflated_sharpe']['value']} (SR {rq['deflated_sharpe']['sharpe_annual']}), "
-                 f"net {rq['reshuffle']['net_r_slot']:+.0f}R a slot" if rq else ""), flush=True)
-    OUT.write_text(json.dumps(dict(window=FULL, limit_pct=LIMIT_PCT, risk_pct=RISK_PCT, trials=trials, real_fit=REAL,
-                                   strategies=rows), indent=1))
-
+        print(f"{k}: model: {line(row)}\n      real quotes: {line(row['real_quotes'])}", flush=True)
+    OUT.write_text(json.dumps(dict(window=FULL, limit_pct=LIMIT_PCT, risk_pct=RISK_PCT, trials=trials,
+                                   real_fit=dict(hours=f["hours"], zs=f["zs"], ratios=f["ratios"]), strategies=rows),
+                              indent=1))
 
 if __name__ == "__main__":
     main()

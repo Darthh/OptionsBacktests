@@ -47,6 +47,32 @@ def trades() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+ZS = (0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5)  # strike, in expected moves out of the money
+
+
+def opra_fit() -> dict:
+    """engine.PRICE_FIT from the OPRA grid: by hour and strike, the median of the real mid (the ask less a cent, at
+    least half a cent) over the model's value. Puts take the at-the-money ratio (the grid has no puts)."""
+    d = E.load()
+    g = pd.read_csv(GRID, parse_dates=["date"])
+    di = {pd.Timestamp(x): i for i, x in enumerate(d["days"])}
+    g["i"] = g["date"].map(di)
+    g = g[g["i"].notna()].copy()
+    taus, R = [], []
+    for hour, q in sorted(g.groupby("entry_hour"), key=lambda x: -int(x[0][:2] + x[0][3:])):  # tau ascending
+        mi = int(hour[:2]) * 60 + int(hour[3:])
+        k, i = mi - 570, q["i"].astype(int).values
+        vol = d["vol"][i] * E.atm_m(mi) * E.rv_factor(d["rv_q"][i, k], k)
+        S, K, tau = q["qqq_entry"].values, q["strike"].values, float(d["tau"][k])
+        z = np.log(K / S) / (vol * np.sqrt(tau))
+        model = np.array([float(E.option(1, s, kk, tau, v, 1.0, o)) for s, kk, v, o in zip(S, K, vol, d["O"][i])])
+        real = np.maximum(q["entry_ask"].values - 0.01, 0.005)
+        r = real / np.maximum(model, 1e-4)
+        taus.append(tau)
+        R.append([round(float(np.median(r[np.abs(z - c) <= 0.125])), 3) for c in ZS])
+    return dict(taus=taus, zs=list(ZS), ratios=R, hours=sorted(g["entry_hour"].unique(), reverse=True))
+
+
 def main() -> None:
     t = trades()
     cell = lambda x: dict(n=int(len(x)), real_r=round(float(x["real_r"].mean()), 3),

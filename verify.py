@@ -285,7 +285,7 @@ def main(keys: list[str]) -> None:
     results = json.loads(RESULTS.read_text())
     keys = keys or [r["key"] for r in results["strategies"] if r["status"].startswith("survived")]
     trials, top = results["meta"]["trials"], results["meta"]["top"]
-    round10 = {r["key"] for r in results["strategies"] if r.get("round") == 10}
+    round10 = {r["key"] for r in results["strategies"] if (r.get("round") or 0) >= 10}
     plan = []  # (key, family, label, variant, engine constants)
     for k in keys:
         plan += [(k, fam, lab, v, c) for fam, lab, v, c in stress_rows(BY[k])]

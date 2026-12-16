@@ -17,7 +17,7 @@ The signal families come from OptionsBacktests (github.com/Darthh/OptionsBacktes
 from __future__ import annotations
 
 import warnings
-from dataclasses import dataclass, field
+from dataclasses import replace, dataclass, field
 from functools import lru_cache
 from typing import Callable
 
@@ -1893,4 +1893,47 @@ STRATEGIES += [
          stop=1.75),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 170
+
+# ---------------------------------------------------------------- round 11: the scorecard at real quotes (2026-12-16)
+# The user: keep searching until one passes all four tests with options priced as real OPRA quotes showed
+# (realcheck.opra_fit). Members were scanned at those prices (Q450-Q484) and 36 mixes scored offline (C...), all
+# logged to results/search.jsonl. Each playbook holds its own slot, so a mix is its members' trades side by side.
+_MIX = "Round 11: a breakout family and calm-VXN strangles, scanned at real-quote prices"
+_PIV = lambda key, offset=0.25: replace(next(s for s in STRATEGIES if s.key == "N38"), key=key,
+                                        spec=replace(next(s for s in STRATEGIES if s.key == "N38").spec, offset=offset))
+_ZS = lambda key, offset=0.25: replace(next(s for s in STRATEGIES if s.key == "N23"), key=key,
+                                       spec=replace(next(s for s in STRATEGIES if s.key == "N23").spec, offset=offset))
+_S = lambda key, at="10:00", stop=1.5: _str(key, "", "", at=at, inside=False, stop=stop)
+_STR_RULE = ("a calm-VXN strangle (VXN below its median of the previous 60 sessions): the call and the put 1.5 expected "
+             "moves out of the money sold at {at}, bought back at {stop} x the credit or left to expire")
+
+
+def _mix(key, name, idea, rules, *members):
+    return Strategy(key=key, name=name, source=_MIX, idea=idea, rules=rules + " Each holds its own option slot.",
+                    fn=None, spec=Spec(offset=0.25, exit_time="15:30"), members=members)
+
+
+STRATEGIES += [
+    _mix("N171", "Camarilla breakouts and calm-day strangles at 10:00 and 10:30 (three slots)",
+         "Breakouts earn on days that run; strangles on days that do not. Two entry times spread the strangles.",
+         "N38's Camarilla H4 / L4 breakouts (a call or put a quarter move out, out at 15:30); "
+         + _STR_RULE.format(at="10:00", stop="1.5") + "; and the same at 10:30.",
+         _PIV("N171a"), _S("N171b"), _S("N171c", "10:30")),
+    _mix("N172", "Camarilla breakouts in the money and two strangles (three slots)",
+         "N171 with steadier pieces: the breakout option half a move in the money, the 10:00 strangle's stop at 2x.",
+         "N38's breakouts with the option 0.5 expected moves in the money; "
+         + _STR_RULE.format(at="10:00", stop="2") + "; and " + _STR_RULE.format(at="10:30", stop="1.5") + ".",
+         _PIV("N172a", -0.5), _S("N172b", stop=2.0), _S("N172c", "10:30")),
+    _mix("N173", "Z-score momentum in the money and two strangles (three slots)",
+         "N171's idea on round 2's z-score momentum instead of pivots.",
+         "N23's z-score momentum with the option 0.5 expected moves in the money; "
+         + _STR_RULE.format(at="10:00", stop="1.5") + "; and the same at 10:30.",
+         _ZS("N173a", -0.5), _S("N173b"), _S("N173c", "10:30")),
+    _mix("N174", "Camarilla breakouts and a 10:30 strangle (two slots)", "N171 with one strangle.",
+         "N38's breakouts; " + _STR_RULE.format(at="10:30", stop="1.5") + ".", _PIV("N174a"), _S("N174b", "10:30")),
+    _mix("N175", "Calm-day strangles at 10:00 and 10:30 (two slots)", "N171 without the breakouts: premium only.",
+         _STR_RULE.format(at="10:00", stop="1.5").capitalize() + "; and the same at 10:30.",
+         _S("N175a"), _S("N175b", "10:30")),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 175

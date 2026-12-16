@@ -20,8 +20,8 @@
    "2020-01-01",
    "2026-11-30"
   ],
-  "tried": 170,
-  "searched": 126,
+  "tried": 175,
+  "searched": 197,
   "round1": 20,
   "round2": 27,
   "round3": 27,
@@ -31,6 +31,7 @@
   "round7": 15,
   "round8": 20,
   "round10": 10,
+  "round11": 5,
   "rounds": [
    20,
    27,
@@ -41,7 +42,7 @@
    140
   ],
   "metric": "per slot",
-  "trials": 289,
+  "trials": 365,
   "top": [
    "N149",
    "N142",
@@ -6323,6 +6324,276 @@
    },
    "status": "round 10: judged by the scorecard only",
    "round": 10
+  },
+  {
+   "key": "N171",
+   "name": "Camarilla breakouts and calm-day strangles at 10:00 and 10:30 (three slots)",
+   "source": "Round 11: a breakout family and calm-VXN strangles, scanned at real-quote prices",
+   "idea": "Breakouts earn on days that run; strangles on days that do not. Two entry times spread the strangles.",
+   "rules": "N38's Camarilla H4 / L4 breakouts (a call or put a quarter move out, out at 15:30); a calm-VXN strangle (VXN below its median of the previous 60 sessions): the call and the put 1.5 expected moves out of the money sold at 10:00, bought back at 1.5 x the credit or left to expire; and the same at 10:30. Each holds its own option slot.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 428,
+    "net_r": 173.52439380560554,
+    "pf": 1.8987662526279987,
+    "win_rate": 0.47897196261682246,
+    "avg_win": 1.788263128876057,
+    "avg_loss": 0.865782724726396,
+    "expectancy": 0.4054308266486111,
+    "avg_value": 0.5476990217450449,
+    "worst": -1.0000000000000002,
+    "best": 12.53195934273318,
+    "max_dd": 10.678860388780663,
+    "max_open": 3
+   },
+   "year1_slot": 57.841464601868516,
+   "full": {
+    "trades": 3187,
+    "net_r": 1188.6247417210843,
+    "pf": 1.853940410517472,
+    "win_rate": 0.4954502667085033,
+    "avg_win": 1.6342964639093978,
+    "avg_loss": 0.8656277206417006,
+    "expectancy": 0.3729603833451786,
+    "avg_value": 0.5807957088600469,
+    "worst": -1.0000000000000002,
+    "best": 13.916186436846168,
+    "max_dd": 20.87486473625124,
+    "max_open": 3
+   },
+   "full_slot": 396.20824724036146,
+   "yearly": {
+    "2020": 127.00755359187637,
+    "2021": 176.13661974326322,
+    "2022": 177.01133356818553,
+    "2023": 172.46424016804698,
+    "2024": 173.5243938056055,
+    "2025": 179.05769962778035,
+    "2026": 183.42290121632635
+   },
+   "status": "round 11: judged by the scorecard only",
+   "round": 11
+  },
+  {
+   "key": "N172",
+   "name": "Camarilla breakouts in the money and two strangles (three slots)",
+   "source": "Round 11: a breakout family and calm-VXN strangles, scanned at real-quote prices",
+   "idea": "N171 with steadier pieces: the breakout option half a move in the money, the 10:00 strangle's stop at 2x.",
+   "rules": "N38's breakouts with the option 0.5 expected moves in the money; a calm-VXN strangle (VXN below its median of the previous 60 sessions): the call and the put 1.5 expected moves out of the money sold at 10:00, bought back at 2 x the credit or left to expire; and a calm-VXN strangle (VXN below its median of the previous 60 sessions): the call and the put 1.5 expected moves out of the money sold at 10:30, bought back at 1.5 x the credit or left to expire. Each holds its own option slot.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 428,
+    "net_r": 108.49746092911612,
+    "pf": 1.684329491728915,
+    "win_rate": 0.530373831775701,
+    "avg_win": 1.1764013494462369,
+    "avg_loss": 0.7887843054486551,
+    "expectancy": 0.25349874048858906,
+    "avg_value": 1.061134171598527,
+    "worst": -1.0000000000000002,
+    "best": 7.197481489536525,
+    "max_dd": 8.890212109934232,
+    "max_open": 3
+   },
+   "year1_slot": 36.165820309705374,
+   "full": {
+    "trades": 3187,
+    "net_r": 850.4203553096279,
+    "pf": 1.7682904898381555,
+    "win_rate": 0.5632256040163163,
+    "avg_win": 1.0904288860348694,
+    "avg_loss": 0.7951864189101743,
+    "expectancy": 0.26684040015990834,
+    "avg_value": 1.1118256963287236,
+    "worst": -1.432116881207016,
+    "best": 10.68720488452238,
+    "max_dd": 15.439480552858459,
+    "max_open": 3
+   },
+   "full_slot": 283.47345176987596,
+   "yearly": {
+    "2020": 82.43359575121188,
+    "2021": 138.40772954052525,
+    "2022": 129.5235378855021,
+    "2023": 117.35065520133587,
+    "2024": 108.4974609291161,
+    "2025": 126.40871093404108,
+    "2026": 147.79866506789563
+   },
+   "status": "round 11: judged by the scorecard only",
+   "round": 11
+  },
+  {
+   "key": "N173",
+   "name": "Z-score momentum in the money and two strangles (three slots)",
+   "source": "Round 11: a breakout family and calm-VXN strangles, scanned at real-quote prices",
+   "idea": "N171's idea on round 2's z-score momentum instead of pivots.",
+   "rules": "N23's z-score momentum with the option 0.5 expected moves in the money; a calm-VXN strangle (VXN below its median of the previous 60 sessions): the call and the put 1.5 expected moves out of the money sold at 10:00, bought back at 1.5 x the credit or left to expire; and the same at 10:30. Each holds its own option slot.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 477,
+    "net_r": 140.52684435707985,
+    "pf": 1.7556813744548723,
+    "win_rate": 0.5094339622641509,
+    "avg_win": 1.3435690902903514,
+    "avg_loss": 0.7947027546302373,
+    "expectancy": 0.29460554372553427,
+    "avg_value": 1.1708789324073197,
+    "worst": -1.0000000000000002,
+    "best": 9.062923625125936,
+    "max_dd": 9.462799595832193,
+    "max_open": 3
+   },
+   "year1_slot": 46.84228145235995,
+   "full": {
+    "trades": 3607,
+    "net_r": 1043.4769834621761,
+    "pf": 1.771066935782944,
+    "win_rate": 0.5212087607429997,
+    "avg_win": 1.2748759239191385,
+    "avg_loss": 0.7836072689668814,
+    "expectancy": 0.2892922050075343,
+    "avg_value": 1.2869900637680436,
+    "worst": -1.0000000000000002,
+    "best": 9.062923625125936,
+    "max_dd": 13.860004866951943,
+    "max_open": 3
+   },
+   "full_slot": 347.8256611540587,
+   "yearly": {
+    "2020": 81.43404890913482,
+    "2021": 176.74900526164302,
+    "2022": 142.0506738240192,
+    "2023": 120.02232681779978,
+    "2024": 140.52684435707985,
+    "2025": 186.67933912823833,
+    "2026": 196.01474516426114
+   },
+   "status": "round 11: judged by the scorecard only",
+   "round": 11
+  },
+  {
+   "key": "N174",
+   "name": "Camarilla breakouts and a 10:30 strangle (two slots)",
+   "source": "Round 11: a breakout family and calm-VXN strangles, scanned at real-quote prices",
+   "idea": "N171 with one strangle.",
+   "rules": "N38's breakouts; a calm-VXN strangle (VXN below its median of the previous 60 sessions): the call and the put 1.5 expected moves out of the money sold at 10:30, bought back at 1.5 x the credit or left to expire. Each holds its own option slot.",
+   "kind": "bought single",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 317,
+    "net_r": 143.20221045958846,
+    "pf": 2.0079725941598667,
+    "win_rate": 0.45741324921135645,
+    "avg_win": 1.9673914349901702,
+    "avg_loss": 0.8259857419417805,
+    "expectancy": 0.45174198883150934,
+    "avg_value": 0.6203801737346553,
+    "worst": -1.0000000000000002,
+    "best": 12.53195934273318,
+    "max_dd": 8.08773682603325,
+    "max_open": 2
+   },
+   "year1_slot": 71.60110522979423,
+   "full": {
+    "trades": 2293,
+    "net_r": 780.8651818980939,
+    "pf": 1.7492933959851622,
+    "win_rate": 0.45137374618403836,
+    "avg_win": 1.7613532307732744,
+    "avg_loss": 0.8284065277839787,
+    "expectancy": 0.3405430361526794,
+    "avg_value": 0.6621103593144709,
+    "worst": -1.0000000000000002,
+    "best": 13.916186436846168,
+    "max_dd": 15.809884760633281,
+    "max_open": 2
+   },
+   "full_slot": 390.4325909490469,
+   "yearly": {
+    "2020": 83.09863151524976,
+    "2021": 94.32735623492123,
+    "2022": 147.28932570223373,
+    "2023": 139.04668078572632,
+    "2024": 143.20221045958846,
+    "2025": 85.32456647314875,
+    "2026": 88.5764107272256
+   },
+   "status": "round 11: judged by the scorecard only",
+   "round": 11
+  },
+  {
+   "key": "N175",
+   "name": "Calm-day strangles at 10:00 and 10:30 (two slots)",
+   "source": "Round 11: a breakout family and calm-VXN strangles, scanned at real-quote prices",
+   "idea": "N171 without the breakouts: premium only.",
+   "rules": "A calm-vxn strangle (vxn below its median of the previous 60 sessions): the call and the put 1.5 expected moves out of the money sold at 10:00, bought back at 1.5 x the credit or left to expire; and the same at 10:30. Each holds its own option slot.",
+   "kind": "sold pair",
+   "spec": {
+    "exit_time": "15:30",
+    "offset": 0.25
+   },
+   "params": {},
+   "year1": {
+    "trades": 222,
+    "net_r": 86.47327890536366,
+    "pf": 1.9716098753411646,
+    "win_rate": 0.5990990990990991,
+    "avg_win": 1.3193479616944639,
+    "avg_loss": 1.0000000000000002,
+    "expectancy": 0.38951927434848493,
+    "avg_value": 0.32501093577138357,
+    "worst": -1.0000000000000002,
+    "best": 1.5552271495682213,
+    "max_dd": 10.81765028834343,
+    "max_open": 2
+   },
+   "year1_slot": 43.23663945268183,
+   "full": {
+    "trades": 1788,
+    "net_r": 795.0833747880808,
+    "pf": 2.148528645814102,
+    "win_rate": 0.6124161073825504,
+    "avg_win": 1.3583067851517527,
+    "avg_loss": 0.9989358657331722,
+    "expectancy": 0.4446775026778976,
+    "avg_value": 0.3509365299634533,
+    "worst": -1.0000000000000002,
+    "best": 1.738473818392283,
+    "max_dd": 16.3664117212532,
+    "max_open": 2
+   },
+   "full_slot": 397.5416873940404,
+   "yearly": {
+    "2020": 63.28274178438058,
+    "2021": 155.48331284329444,
+    "2022": 70.43711236951499,
+    "2023": 73.26500330321998,
+    "2024": 86.47327890536366,
+    "2025": 158.25703331087166,
+    "2026": 187.8848922714355
+   },
+   "status": "round 11: judged by the scorecard only",
+   "round": 11
   }
  ]
 }

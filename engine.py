@@ -51,6 +51,7 @@ MIN_CASH_MINUTES = 385
 ATM_M = {600: 0.791, 660: 0.736, 720: 0.708, 780: 0.680, 840: 0.633, 885: 0.658}  # ATM vol / VXN by minute of day
 SMILE_CALL, SMILE_PUT = 0.159, 0.192  # leg vol / ATM vol = 1 + c max(|z| - z0, 0)^2, z = ln(K/S) / (ATM vol sqrt(t))
 CALL_Z0 = 1.0  # the call wing stays flat for one move unit, then rises; the put wing rises from the money
+PRICE_FIT = None  # opt-in (taus, zs, ratios): time value x real/model by time left and strike (realcheck.opra_fit)
 SMILE_ZMAX_CALL, SMILE_ZMAX_PUT = 2.20, 1.40  # past these the wing stops steepening (strike-arbitrage limit)
 STICKY = 0.25  # the smile is centred on spot^(1 - STICKY) x open^STICKY
 RV_K, RV_BETA = 1.096, 0.343  # 0DTE vol x RV_K q^RV_BETA, q = variance realised since 09:30 / VXN's clock by then
@@ -128,7 +129,24 @@ def option(cp, S, K, tau, vol, smile=1.0, open_px=None):
     S, tau = np.asarray(S, float), np.maximum(np.asarray(tau, float), 0.0)
     ref = None if open_px is None else S ** (1 - STICKY) * open_px ** STICKY
     c = call(S, K, tau, leg_vol(S, K, tau, vol, smile, ref))
+    if PRICE_FIT is not None:  # scale the time value (the same for the call and put at a strike) as real quotes did
+        c = np.maximum(S - K, 0.0) + (c - np.maximum(S - K, 0.0)) * fit_ratio(S, K, tau, vol)
     return np.maximum(c if cp > 0 else c - S + K, 0.0)  # puts by put-call parity at zero rates
+
+
+def fit_ratio(S, K, tau, vol):
+    """PRICE_FIT's ratio at this time left and strike (in move units, clamped to the fitted range; puts' strikes
+    below the money take the at-the-money ratio: the fit saw calls only)."""
+    taus, zs, R = PRICE_FIT
+    with np.errstate(divide="ignore", invalid="ignore"):
+        z = np.nan_to_num(np.log(K / S) / (vol * np.sqrt(tau)))
+    rows = np.array([np.interp(z, zs, r) for r in R])  # (len(taus), *z.shape)
+    t = np.clip(tau, taus[0], taus[-1])
+    j = np.clip(np.searchsorted(taus, t) - 1, 0, len(taus) - 2)
+    w = (t - np.asarray(taus)[j]) / (np.asarray(taus)[j + 1] - np.asarray(taus)[j])
+    return rows[j] * (1 - w) + rows[j + 1] * w if np.ndim(rows[0]) == 0 else \
+        np.take_along_axis(rows, np.broadcast_to(j, rows.shape[1:])[None], 0)[0] * (1 - w) + \
+        np.take_along_axis(rows, np.broadcast_to(j + 1, rows.shape[1:])[None], 0)[0] * w
 
 
 def side_cost(spec: Spec) -> float:
