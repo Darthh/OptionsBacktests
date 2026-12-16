@@ -5,12 +5,22 @@
  ],
  "limit_pct": 15.0,
  "risk_pct": 1.0,
+ "trials": 289,
+ "real_fit": {
+  "iv_mult": 0.9,
+  "SMILE_CALL": 0.0
+ },
  "strategies": [
   {
    "key": "N149",
+   "name": "One slot: three speeds, puts always, calls with the day",
+   "round": 9,
    "net_r": 519.44,
-   "sharpe_annual": 1.854,
    "sensitivity": {
+    "axes": [
+     "ema",
+     "band"
+    ],
     "profitable": 8,
     "of": 8,
     "min_r": 415.13,
@@ -121,6 +131,8 @@
    },
    "reshuffle": {
     "trades": 2876,
+    "slots": 1,
+    "net_r_slot": 519.44,
     "shuffles": 20000,
     "limit_r": 15.0,
     "past_limit": 1.0,
@@ -132,17 +144,23 @@
     "passed": false
    },
    "deflated_sharpe": {
-    "trials": 230,
-    "value": 0.013,
+    "trials": 289,
+    "sharpe_annual": 1.85,
+    "value": 0.009,
     "passed": false
    },
    "passed": 2
   },
   {
    "key": "N142",
+   "name": "Keltner EMA30: puts always, calls on clear up days",
+   "round": 9,
    "net_r": 513.47,
-   "sharpe_annual": 1.918,
    "sensitivity": {
+    "axes": [
+     "ema",
+     "band"
+    ],
     "profitable": 8,
     "of": 8,
     "min_r": 397.26,
@@ -253,6 +271,8 @@
    },
    "reshuffle": {
     "trades": 2429,
+    "slots": 1,
+    "net_r_slot": 513.47,
     "shuffles": 20000,
     "limit_r": 15.0,
     "past_limit": 0.9999,
@@ -264,17 +284,23 @@
     "passed": false
    },
    "deflated_sharpe": {
-    "trials": 230,
-    "value": 0.019,
+    "trials": 289,
+    "sharpe_annual": 1.92,
+    "value": 0.013,
     "passed": false
    },
    "passed": 2
   },
   {
    "key": "N115",
+   "name": "Keltner on EMA30",
+   "round": 9,
    "net_r": 511.2,
-   "sharpe_annual": 1.805,
    "sensitivity": {
+    "axes": [
+     "ema",
+     "band"
+    ],
     "profitable": 8,
     "of": 8,
     "min_r": 379.19,
@@ -385,6 +411,8 @@
    },
    "reshuffle": {
     "trades": 2775,
+    "slots": 1,
+    "net_r_slot": 511.2,
     "shuffles": 20000,
     "limit_r": 15.0,
     "past_limit": 1.0,
@@ -396,11 +424,1642 @@
     "passed": false
    },
    "deflated_sharpe": {
-    "trials": 230,
-    "value": 0.007,
+    "trials": 289,
+    "sharpe_annual": 1.8,
+    "value": 0.005,
     "passed": false
    },
    "passed": 2
+  },
+  {
+   "key": "N161",
+   "name": "Calm-day strangle 1.5 moves out, stop 1.5x",
+   "round": 10,
+   "net_r": 322.61,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "band"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 206.39,
+    "every_year": 7,
+    "grid": [
+     {
+      "off": -0.25,
+      "band": -0.25,
+      "net_r": 462.08
+     },
+     {
+      "off": 0.0,
+      "band": -0.25,
+      "net_r": 424.36
+     },
+     {
+      "off": 0.25,
+      "band": -0.25,
+      "net_r": 209.67
+     },
+     {
+      "off": -0.25,
+      "band": 0.0,
+      "net_r": 281.59
+     },
+     {
+      "off": 0.25,
+      "band": 0.0,
+      "net_r": 221.76
+     },
+     {
+      "off": -0.25,
+      "band": 0.25,
+      "net_r": 218.32
+     },
+     {
+      "off": 0.0,
+      "band": 0.25,
+      "net_r": 249.57
+     },
+     {
+      "off": 0.25,
+      "band": 0.25,
+      "net_r": 206.39
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 64.71,
+      "unseen_r": 54.72
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 61.29,
+      "unseen_r": 21.46
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 43.12,
+      "unseen_r": 88.58
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 63.25,
+      "unseen_r": 94.48
+     }
+    ],
+    "tuned_r_yr": 58.09,
+    "unseen_r_yr": 66.19,
+    "efficiency": 1.139,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 680,
+    "slots": 1,
+    "net_r_slot": 322.61,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0021,
+    "actual_dd_r": 9.6,
+    "median_dd_r": 7.4,
+    "p95_dd_r": 10.9,
+    "worst_dd_r": 22.69,
+    "risk_pct_to_pass": 1.38,
+    "passed": true
+   },
+   "deflated_sharpe": {
+    "trials": 289,
+    "sharpe_annual": 3.87,
+    "value": 1.0,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "reshuffle": {
+     "trades": 680,
+     "slots": 1,
+     "net_r_slot": 146.69,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.2026,
+     "actual_dd_r": 27.41,
+     "median_dd_r": 12.22,
+     "p95_dd_r": 18.75,
+     "worst_dd_r": 40.83,
+     "risk_pct_to_pass": 0.8,
+     "passed": false
+    },
+    "deflated_sharpe": {
+     "trials": 289,
+     "sharpe_annual": 1.83,
+     "value": 0.029,
+     "passed": false
+    },
+    "passed": 0
+   }
+  },
+  {
+   "key": "N162",
+   "name": "Calm-day strangle 1.5 moves out, stop 2x",
+   "round": 10,
+   "net_r": 197.6,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "band"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 131.6,
+    "every_year": 8,
+    "grid": [
+     {
+      "off": -0.25,
+      "band": -0.25,
+      "net_r": 218.32
+     },
+     {
+      "off": 0.0,
+      "band": -0.25,
+      "net_r": 249.57
+     },
+     {
+      "off": 0.25,
+      "band": -0.25,
+      "net_r": 206.39
+     },
+     {
+      "off": -0.25,
+      "band": 0.0,
+      "net_r": 177.6
+     },
+     {
+      "off": 0.25,
+      "band": 0.0,
+      "net_r": 173.23
+     },
+     {
+      "off": -0.25,
+      "band": 0.25,
+      "net_r": 131.6
+     },
+     {
+      "off": 0.0,
+      "band": 0.25,
+      "net_r": 161.01
+     },
+     {
+      "off": 0.25,
+      "band": 0.25,
+      "net_r": 152.82
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 35.09,
+      "unseen_r": 28.73
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 35.65,
+      "unseen_r": 19.62
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 24.2,
+      "unseen_r": 55.63
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 34.81,
+      "unseen_r": 46.69
+     }
+    ],
+    "tuned_r_yr": 32.44,
+    "unseen_r_yr": 38.47,
+    "efficiency": 1.186,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 680,
+    "slots": 1,
+    "net_r_slot": 197.6,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0004,
+    "actual_dd_r": 6.98,
+    "median_dd_r": 6.09,
+    "p95_dd_r": 8.99,
+    "worst_dd_r": 18.95,
+    "risk_pct_to_pass": 1.67,
+    "passed": true
+   },
+   "deflated_sharpe": {
+    "trials": 289,
+    "sharpe_annual": 3.5,
+    "value": 0.99,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "reshuffle": {
+     "trades": 680,
+     "slots": 1,
+     "net_r_slot": 79.39,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.1085,
+     "actual_dd_r": 16.82,
+     "median_dd_r": 10.89,
+     "p95_dd_r": 16.81,
+     "worst_dd_r": 30.84,
+     "risk_pct_to_pass": 0.89,
+     "passed": false
+    },
+    "deflated_sharpe": {
+     "trials": 289,
+     "sharpe_annual": 1.37,
+     "value": 0.001,
+     "passed": false
+    },
+    "passed": 0
+   }
+  },
+  {
+   "key": "N163",
+   "name": "Calm-day strangle 1.5 moves out, stop 1.75x",
+   "round": 10,
+   "net_r": 249.57,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "band"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 173.23,
+    "every_year": 8,
+    "grid": [
+     {
+      "off": -0.25,
+      "band": -0.25,
+      "net_r": 281.59
+     },
+     {
+      "off": 0.0,
+      "band": -0.25,
+      "net_r": 322.61
+     },
+     {
+      "off": 0.25,
+      "band": -0.25,
+      "net_r": 221.76
+     },
+     {
+      "off": -0.25,
+      "band": 0.0,
+      "net_r": 218.32
+     },
+     {
+      "off": 0.25,
+      "band": 0.0,
+      "net_r": 206.39
+     },
+     {
+      "off": -0.25,
+      "band": 0.25,
+      "net_r": 177.6
+     },
+     {
+      "off": 0.0,
+      "band": 0.25,
+      "net_r": 197.6
+     },
+     {
+      "off": 0.25,
+      "band": 0.25,
+      "net_r": 173.23
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 43.69,
+      "unseen_r": 40.02
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 43.06,
+      "unseen_r": 28.46
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 31.1,
+      "unseen_r": 62.79
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 49.87,
+      "unseen_r": 69.45
+     }
+    ],
+    "tuned_r_yr": 41.93,
+    "unseen_r_yr": 51.25,
+    "efficiency": 1.222,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 680,
+    "slots": 1,
+    "net_r_slot": 249.57,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0009,
+    "actual_dd_r": 9.37,
+    "median_dd_r": 6.27,
+    "p95_dd_r": 9.48,
+    "worst_dd_r": 20.11,
+    "risk_pct_to_pass": 1.58,
+    "passed": true
+   },
+   "deflated_sharpe": {
+    "trials": 289,
+    "sharpe_annual": 3.76,
+    "value": 0.999,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "reshuffle": {
+     "trades": 680,
+     "slots": 1,
+     "net_r_slot": 106.62,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.1323,
+     "actual_dd_r": 21.3,
+     "median_dd_r": 11.22,
+     "p95_dd_r": 17.41,
+     "worst_dd_r": 31.09,
+     "risk_pct_to_pass": 0.86,
+     "passed": false
+    },
+    "deflated_sharpe": {
+     "trials": 289,
+     "sharpe_annual": 1.61,
+     "value": 0.008,
+     "passed": false
+    },
+    "passed": 0
+   }
+  },
+  {
+   "key": "N164",
+   "name": "Calm-day strangle 1.25 moves out, stop 1.5x",
+   "round": 10,
+   "net_r": 281.59,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "band"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 113.46,
+    "every_year": 5,
+    "grid": [
+     {
+      "off": -0.25,
+      "band": -0.25,
+      "net_r": 309.64
+     },
+     {
+      "off": 0.0,
+      "band": -0.25,
+      "net_r": 462.08
+     },
+     {
+      "off": 0.25,
+      "band": -0.25,
+      "net_r": 424.36
+     },
+     {
+      "off": -0.25,
+      "band": 0.0,
+      "net_r": 178.71
+     },
+     {
+      "off": 0.25,
+      "band": 0.0,
+      "net_r": 322.61
+     },
+     {
+      "off": -0.25,
+      "band": 0.25,
+      "net_r": 113.46
+     },
+     {
+      "off": 0.0,
+      "band": 0.25,
+      "net_r": 218.32
+     },
+     {
+      "off": 0.25,
+      "band": 0.25,
+      "net_r": 249.57
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 64.71,
+      "unseen_r": 54.72
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 61.29,
+      "unseen_r": 21.46
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 43.12,
+      "unseen_r": 88.58
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 63.25,
+      "unseen_r": 94.48
+     }
+    ],
+    "tuned_r_yr": 58.09,
+    "unseen_r_yr": 66.19,
+    "efficiency": 1.139,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 680,
+    "slots": 1,
+    "net_r_slot": 281.59,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0165,
+    "actual_dd_r": 13.47,
+    "median_dd_r": 8.84,
+    "p95_dd_r": 13.08,
+    "worst_dd_r": 27.99,
+    "risk_pct_to_pass": 1.15,
+    "passed": true
+   },
+   "deflated_sharpe": {
+    "trials": 289,
+    "sharpe_annual": 3.23,
+    "value": 0.97,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "reshuffle": {
+     "trades": 680,
+     "slots": 1,
+     "net_r_slot": 130.91,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.3937,
+     "actual_dd_r": 39.88,
+     "median_dd_r": 14.02,
+     "p95_dd_r": 21.69,
+     "worst_dd_r": 40.01,
+     "risk_pct_to_pass": 0.69,
+     "passed": false
+    },
+    "deflated_sharpe": {
+     "trials": 289,
+     "sharpe_annual": 1.56,
+     "value": 0.004,
+     "passed": false
+    },
+    "passed": 0
+   }
+  },
+  {
+   "key": "N165",
+   "name": "Calm-VXN strangle 1.5 moves out, stop 1.5x, no band filter",
+   "round": 10,
+   "net_r": 407.76,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "band"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 270.4,
+    "every_year": 7,
+    "grid": [
+     {
+      "off": -0.25,
+      "band": -0.25,
+      "net_r": 611.89
+     },
+     {
+      "off": 0.0,
+      "band": -0.25,
+      "net_r": 562.91
+     },
+     {
+      "off": 0.25,
+      "band": -0.25,
+      "net_r": 302.43
+     },
+     {
+      "off": -0.25,
+      "band": 0.0,
+      "net_r": 365.3
+     },
+     {
+      "off": 0.25,
+      "band": 0.0,
+      "net_r": 303.13
+     },
+     {
+      "off": -0.25,
+      "band": 0.25,
+      "net_r": 270.4
+     },
+     {
+      "off": 0.0,
+      "band": 0.25,
+      "net_r": 308.72
+     },
+     {
+      "off": 0.25,
+      "band": 0.25,
+      "net_r": 278.12
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 86.45,
+      "unseen_r": 62.19
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 79.89,
+      "unseen_r": 38.2
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 54.38,
+      "unseen_r": 107.63
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 72.72,
+      "unseen_r": 136.31
+     }
+    ],
+    "tuned_r_yr": 73.36,
+    "unseen_r_yr": 87.91,
+    "efficiency": 1.198,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 894,
+    "slots": 1,
+    "net_r_slot": 407.76,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0048,
+    "actual_dd_r": 8.82,
+    "median_dd_r": 8.0,
+    "p95_dd_r": 11.74,
+    "worst_dd_r": 22.96,
+    "risk_pct_to_pass": 1.28,
+    "passed": true
+   },
+   "deflated_sharpe": {
+    "trials": 289,
+    "sharpe_annual": 4.31,
+    "value": 1.0,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "reshuffle": {
+     "trades": 894,
+     "slots": 1,
+     "net_r_slot": 183.01,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.3196,
+     "actual_dd_r": 24.51,
+     "median_dd_r": 13.45,
+     "p95_dd_r": 20.38,
+     "worst_dd_r": 37.78,
+     "risk_pct_to_pass": 0.74,
+     "passed": false
+    },
+    "deflated_sharpe": {
+     "trials": 289,
+     "sharpe_annual": 2.0,
+     "value": 0.074,
+     "passed": false
+    },
+    "passed": 0
+   }
+  },
+  {
+   "key": "N166",
+   "name": "Calm-day strangle 1.5 moves out, calm over 120 sessions",
+   "round": 10,
+   "net_r": 309.61,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "band"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 173.28,
+    "every_year": 7,
+    "grid": [
+     {
+      "off": -0.25,
+      "band": -0.25,
+      "net_r": 454.5
+     },
+     {
+      "off": 0.0,
+      "band": -0.25,
+      "net_r": 412.91
+     },
+     {
+      "off": 0.25,
+      "band": -0.25,
+      "net_r": 173.28
+     },
+     {
+      "off": -0.25,
+      "band": 0.0,
+      "net_r": 291.49
+     },
+     {
+      "off": 0.25,
+      "band": 0.0,
+      "net_r": 209.31
+     },
+     {
+      "off": -0.25,
+      "band": 0.25,
+      "net_r": 214.84
+     },
+     {
+      "off": 0.0,
+      "band": 0.25,
+      "net_r": 245.73
+     },
+     {
+      "off": 0.25,
+      "band": 0.25,
+      "net_r": 198.95
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.0,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 65.87,
+      "unseen_r": 49.29
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 62.49,
+      "unseen_r": 29.83
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 1.0,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 45.52,
+      "unseen_r": 82.78
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 64.93,
+      "unseen_r": 69.81
+     }
+    ],
+    "tuned_r_yr": 59.7,
+    "unseen_r_yr": 59.16,
+    "efficiency": 0.991,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 673,
+    "slots": 1,
+    "net_r_slot": 309.61,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0024,
+    "actual_dd_r": 10.24,
+    "median_dd_r": 7.5,
+    "p95_dd_r": 11.04,
+    "worst_dd_r": 21.9,
+    "risk_pct_to_pass": 1.36,
+    "passed": true
+   },
+   "deflated_sharpe": {
+    "trials": 289,
+    "sharpe_annual": 3.76,
+    "value": 0.999,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "reshuffle": {
+     "trades": 673,
+     "slots": 1,
+     "net_r_slot": 143.05,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.2017,
+     "actual_dd_r": 22.15,
+     "median_dd_r": 12.2,
+     "p95_dd_r": 18.69,
+     "worst_dd_r": 33.94,
+     "risk_pct_to_pass": 0.8,
+     "passed": false
+    },
+    "deflated_sharpe": {
+     "trials": 289,
+     "sharpe_annual": 1.81,
+     "value": 0.025,
+     "passed": false
+    },
+    "passed": 0
+   }
+  },
+  {
+   "key": "N167",
+   "name": "Calm-day strangles at 10:00 and 11:00 (two slots)",
+   "round": 10,
+   "net_r": 586.94,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "band"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 372.59,
+    "every_year": 7,
+    "grid": [
+     {
+      "off": -0.25,
+      "band": -0.25,
+      "net_r": 839.35
+     },
+     {
+      "off": 0.0,
+      "band": -0.25,
+      "net_r": 747.1
+     },
+     {
+      "off": 0.25,
+      "band": -0.25,
+      "net_r": 419.56
+     },
+     {
+      "off": -0.25,
+      "band": 0.0,
+      "net_r": 520.03
+     },
+     {
+      "off": 0.25,
+      "band": 0.0,
+      "net_r": 428.57
+     },
+     {
+      "off": -0.25,
+      "band": 0.25,
+      "net_r": 385.76
+     },
+     {
+      "off": 0.0,
+      "band": 0.25,
+      "net_r": 445.33
+     },
+     {
+      "off": 0.25,
+      "band": 0.25,
+      "net_r": 372.59
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.0,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 94.81,
+      "unseen_r": 65.04
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 92.51,
+      "unseen_r": 74.68
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 75.67,
+      "unseen_r": 171.99
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 114.88,
+      "unseen_r": 226.19
+     }
+    ],
+    "tuned_r_yr": 94.47,
+    "unseen_r_yr": 137.34,
+    "efficiency": 1.454,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 1345,
+    "slots": 2,
+    "net_r_slot": 293.47,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0,
+    "actual_dd_r": 8.6,
+    "median_dd_r": 4.33,
+    "p95_dd_r": 6.2,
+    "worst_dd_r": 10.21,
+    "risk_pct_to_pass": 2.42,
+    "passed": true
+   },
+   "deflated_sharpe": {
+    "trials": 289,
+    "sharpe_annual": 4.28,
+    "value": 1.0,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "reshuffle": {
+     "trades": 1344,
+     "slots": 2,
+     "net_r_slot": 112.27,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0092,
+     "actual_dd_r": 28.12,
+     "median_dd_r": 8.11,
+     "p95_dd_r": 12.39,
+     "worst_dd_r": 23.2,
+     "risk_pct_to_pass": 1.21,
+     "passed": true
+    },
+    "deflated_sharpe": {
+     "trials": 289,
+     "sharpe_annual": 1.75,
+     "value": 0.017,
+     "passed": false
+    },
+    "passed": 1
+   }
+  },
+  {
+   "key": "N168",
+   "name": "N142 and a calm-day strangle (two slots)",
+   "round": 10,
+   "net_r": 836.08,
+   "sensitivity": {
+    "axes": [
+     "ema",
+     "band"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 650.48,
+    "every_year": 8,
+    "grid": [
+     {
+      "ema": 0.8,
+      "band": -0.25,
+      "net_r": 863.85
+     },
+     {
+      "ema": 0.8,
+      "band": 0.0,
+      "net_r": 783.12
+     },
+     {
+      "ema": 0.8,
+      "band": 0.25,
+      "net_r": 650.48
+     },
+     {
+      "ema": 1.0,
+      "band": -0.25,
+      "net_r": 917.78
+     },
+     {
+      "ema": 1.0,
+      "band": 0.25,
+      "net_r": 675.22
+     },
+     {
+      "ema": 1.2,
+      "band": -0.25,
+      "net_r": 965.04
+     },
+     {
+      "ema": 1.2,
+      "band": 0.0,
+      "net_r": 841.73
+     },
+     {
+      "ema": 1.2,
+      "band": 0.25,
+      "net_r": 726.45
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 137.73,
+      "unseen_r": 145.85
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 142.63,
+      "unseen_r": 141.1
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 160.05,
+      "unseen_r": 152.67
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 1.0,
+       "band": -0.25,
+       "off": 0.0,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 164.3,
+      "unseen_r": 135.44
+     }
+    ],
+    "tuned_r_yr": 151.18,
+    "unseen_r_yr": 146.82,
+    "efficiency": 0.971,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 3109,
+    "slots": 2,
+    "net_r_slot": 418.04,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0449,
+    "actual_dd_r": 8.42,
+    "median_dd_r": 10.12,
+    "p95_dd_r": 14.79,
+    "worst_dd_r": 28.64,
+    "risk_pct_to_pass": 1.01,
+    "passed": true
+   },
+   "deflated_sharpe": {
+    "trials": 289,
+    "sharpe_annual": 3.16,
+    "value": 0.982,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "reshuffle": {
+     "trades": 3109,
+     "slots": 2,
+     "net_r_slot": 326.67,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.2603,
+     "actual_dd_r": 11.92,
+     "median_dd_r": 12.97,
+     "p95_dd_r": 19.28,
+     "worst_dd_r": 40.25,
+     "risk_pct_to_pass": 0.78,
+     "passed": false
+    },
+    "deflated_sharpe": {
+     "trials": 289,
+     "sharpe_annual": 2.46,
+     "value": 0.382,
+     "passed": false
+    },
+    "passed": 0
+   }
+  },
+  {
+   "key": "N169",
+   "name": "Calm-day strangle 1.75 moves out, stop 2x",
+   "round": 10,
+   "net_r": 173.23,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "band"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 107.02,
+    "every_year": 8,
+    "grid": [
+     {
+      "off": -0.25,
+      "band": -0.25,
+      "net_r": 249.57
+     },
+     {
+      "off": 0.0,
+      "band": -0.25,
+      "net_r": 206.39
+     },
+     {
+      "off": 0.25,
+      "band": -0.25,
+      "net_r": 127.66
+     },
+     {
+      "off": -0.25,
+      "band": 0.0,
+      "net_r": 197.6
+     },
+     {
+      "off": 0.25,
+      "band": 0.0,
+      "net_r": 114.12
+     },
+     {
+      "off": -0.25,
+      "band": 0.25,
+      "net_r": 161.01
+     },
+     {
+      "off": 0.0,
+      "band": 0.25,
+      "net_r": 152.82
+     },
+     {
+      "off": 0.25,
+      "band": 0.25,
+      "net_r": 107.02
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 35.09,
+      "unseen_r": 28.73
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 35.65,
+      "unseen_r": 19.62
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 24.2,
+      "unseen_r": 55.63
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": -0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 34.81,
+      "unseen_r": 46.69
+     }
+    ],
+    "tuned_r_yr": 32.44,
+    "unseen_r_yr": 38.47,
+    "efficiency": 1.186,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 680,
+    "slots": 1,
+    "net_r_slot": 173.23,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0005,
+    "actual_dd_r": 7.64,
+    "median_dd_r": 6.22,
+    "p95_dd_r": 9.28,
+    "worst_dd_r": 17.8,
+    "risk_pct_to_pass": 1.62,
+    "passed": true
+   },
+   "deflated_sharpe": {
+    "trials": 289,
+    "sharpe_annual": 3.22,
+    "value": 0.95,
+    "passed": false
+   },
+   "passed": 3,
+   "real_quotes": {
+    "reshuffle": {
+     "trades": 678,
+     "slots": 1,
+     "net_r_slot": 25.0,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.6342,
+     "actual_dd_r": 49.88,
+     "median_dd_r": 16.38,
+     "p95_dd_r": 25.83,
+     "worst_dd_r": 45.16,
+     "risk_pct_to_pass": 0.58,
+     "passed": false
+    },
+    "deflated_sharpe": {
+     "trials": 289,
+     "sharpe_annual": 0.45,
+     "value": 0.0,
+     "passed": false
+    },
+    "passed": 0
+   }
+  },
+  {
+   "key": "N170",
+   "name": "Calm-day strangle 1.25 moves out, stop 1.75x",
+   "round": 10,
+   "net_r": 218.32,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "band"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 86.83,
+    "every_year": 5,
+    "grid": [
+     {
+      "off": -0.25,
+      "band": -0.25,
+      "net_r": 178.71
+     },
+     {
+      "off": 0.0,
+      "band": -0.25,
+      "net_r": 281.59
+     },
+     {
+      "off": 0.25,
+      "band": -0.25,
+      "net_r": 322.61
+     },
+     {
+      "off": -0.25,
+      "band": 0.0,
+      "net_r": 113.46
+     },
+     {
+      "off": 0.25,
+      "band": 0.0,
+      "net_r": 249.57
+     },
+     {
+      "off": -0.25,
+      "band": 0.25,
+      "net_r": 86.83
+     },
+     {
+      "off": 0.0,
+      "band": 0.25,
+      "net_r": 177.6
+     },
+     {
+      "off": 0.25,
+      "band": 0.25,
+      "net_r": 197.6
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 43.69,
+      "unseen_r": 40.02
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 43.06,
+      "unseen_r": 28.46
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "16:00",
+       "start": 15
+      },
+      "tuned_r_yr": 31.1,
+      "unseen_r": 62.79
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "16:00",
+       "start": 0
+      },
+      "tuned_r_yr": 49.87,
+      "unseen_r": 69.45
+     }
+    ],
+    "tuned_r_yr": 41.93,
+    "unseen_r_yr": 51.25,
+    "efficiency": 1.222,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 680,
+    "slots": 1,
+    "net_r_slot": 218.32,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0037,
+    "actual_dd_r": 11.79,
+    "median_dd_r": 7.65,
+    "p95_dd_r": 11.32,
+    "worst_dd_r": 22.93,
+    "risk_pct_to_pass": 1.32,
+    "passed": true
+   },
+   "deflated_sharpe": {
+    "trials": 289,
+    "sharpe_annual": 3.15,
+    "value": 0.941,
+    "passed": false
+   },
+   "passed": 3,
+   "real_quotes": {
+    "reshuffle": {
+     "trades": 680,
+     "slots": 1,
+     "net_r_slot": 59.8,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.5933,
+     "actual_dd_r": 43.99,
+     "median_dd_r": 15.91,
+     "p95_dd_r": 24.93,
+     "worst_dd_r": 44.09,
+     "risk_pct_to_pass": 0.6,
+     "passed": false
+    },
+    "deflated_sharpe": {
+     "trials": 289,
+     "sharpe_annual": 0.87,
+     "value": 0.0,
+     "passed": false
+    },
+    "passed": 0
+   }
   }
  ]
 }

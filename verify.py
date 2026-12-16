@@ -30,7 +30,7 @@ import pandas as pd
 
 import engine as E
 from run import FULL, OUT as RESULTS, YEAR1
-from strategies import STRATEGIES, keltner, keltner_wide_calls
+from strategies import STRATEGIES, keltner, keltner_wide_calls, timed_entry
 
 OUT = E.ROOT / "results" / "verify.json"
 YEARS = tuple(range(2020, 2027))
@@ -70,13 +70,24 @@ def variant(s, v: dict):
 
     def one(m):
         sp = replace(m.spec, **plain)
+        timed = m.fn is timed_entry  # one entry at a set minute: 'start' moves that minute, 'end' does not apply
+        p = dict(m.params)
         if v.get("off"):
             sp = replace(sp, offset=sp.offset + v["off"])
+        if v.get("xshift"):  # the exit moved by this many minutes from each playbook's own, never past 16:00
+            sp = replace(sp, exit_time=min(_hhmm(sp.exit_time, v["xshift"]), "16:00"))
         if v.get("start"):
             sp = replace(sp, window_start=_hhmm(sp.window_start, v["start"]))
-        if v.get("end"):
+            if timed:
+                sp = replace(sp, window_end=_hhmm(sp.window_end, v["start"]))
+                p["at"] = _hhmm(p["at"], v["start"])
+        if v.get("end") and not timed:
             sp = replace(sp, window_end=_hhmm(sp.window_end, v["end"]))
-        p = dict(m.params)
+        if timed:  # round 10's strangles: 'ema' scales the calm look-back, 'band' moves the buy-back stop
+            if v.get("ema", 1.0) != 1.0 and p.get("calm_days"):
+                p["calm_days"] = round(p["calm_days"] * v["ema"])
+            if v.get("band") and sp.sell:
+                sp = replace(sp, stop=sp.stop + v["band"])
         if v.get("ema", 1.0) != 1.0 or v.get("band"):
             f, db = v.get("ema", 1.0), v.get("band", 0.0)
             if m.fn is keltner_wide_calls:
@@ -119,6 +130,16 @@ def stress_rows(s) -> list[tuple[str, str, dict, dict]]:
         ("window", "last signal 14:30", dict(end=-30), {}),
         ("window", "last signal 14:45", dict(end=-15), {}),
     ]
+
+
+def exits(s) -> tuple[str, ...]:
+    """The neighbourhood's three exit times: 15:00 / 15:30 / 15:55, or 15:30 / 15:55 / 16:00 for a hold to expiry."""
+    base = (s.members[0].spec if s.members else s.spec).exit_time
+    return ("15:00", "15:30", "15:55") if base in ("15:00", "15:30", "15:55") else ("15:30", "15:55", base)
+
+
+def neighbours(s) -> list[dict]:
+    return [dict(n, exit=exits(s)[("15:00", "15:30", "15:55").index(n["exit"])]) for n in NEIGH]
 
 
 def slots(s) -> int:
@@ -264,10 +285,13 @@ def main(keys: list[str]) -> None:
     results = json.loads(RESULTS.read_text())
     keys = keys or [r["key"] for r in results["strategies"] if r["status"].startswith("survived")]
     trials, top = results["meta"]["trials"], results["meta"]["top"]
+    round10 = {r["key"] for r in results["strategies"] if r.get("round") == 10}
     plan = []  # (key, family, label, variant, engine constants)
     for k in keys:
         plan += [(k, fam, lab, v, c) for fam, lab, v, c in stress_rows(BY[k])]
-        plan += [(k, "neighbour", json.dumps(v), {**v, "exit_time": v["exit"]}, {}) for v in NEIGH]
+        base_exit = (BY[k].members[0].spec if BY[k].members else BY[k].spec).exit_time
+        plan += [(k, "neighbour", json.dumps(v), {**v, "xshift": E._minute(v["exit"]) - E._minute(base_exit)}, {})
+                 for v in neighbours(BY[k])]
         plan += [(k, "random", str(i), dict(random_seed=i), {}) for i in range(N_RANDOM)]
     print(f"{len(plan)} runs for {len(keys)} strategies, plus {len(STRATEGIES)} for the trial Sharpes", flush=True)
     with Pool(max(1, (os.cpu_count() or 8) - 4), initializer=_spread) as pool:
@@ -288,12 +312,13 @@ def main(keys: list[str]) -> None:
                   " ".join(f"{y}:{r[str(y)]:+.0f}" for y in YEARS) + f"  PF {r['pf']:.2f}", flush=True)
     # across the survivors: each year, the one with the most R per slot on 2020 up to the year before
     cross = []
+    alive = [o for o in done.values() if not o["key"] in round10]
     for y in YEARS[1:]:
-        best = max(done.values(), key=lambda o: sum(o["base"][str(x)] for x in YEARS if x < y) / o["slots"])
+        best = max(alive, key=lambda o: sum(o["base"][str(x)] for x in YEARS if x < y) / o["slots"])
         cross.append(dict(year=y, pick=best["key"], r=round(best["base"][str(y)] / best["slots"], 2)))
     order = sorted(done, key=lambda k: (k not in top, top.index(k) if k in top else -done[k]["base"]["slot_r"]))
-    OUT.write_text(json.dumps(dict(window=FULL, strategies=[done[k] for k in order], cross_walk_forward=cross),
-                              indent=1))
+    OUT.write_text(json.dumps(dict(window=FULL, strategies=[done[k] for k in order], cross_walk_forward=cross,
+                                   sr_all=[round(float(x), 6) for x in sr_all]), indent=1))
     print("across survivors:", cross)
 
 

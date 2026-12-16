@@ -1839,4 +1839,58 @@ STRATEGIES += [
         params=dict(calls=(DAY, ("trend", 50)))),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 160
+
+# ---------------------------------------------------------------- round 10: the quant scorecard (2026-12-16)
+# The user: ten new strategies whose only goal is the four-test scorecard (scorecard.py); no kill line, no goal.
+# Each was a variant in the scan logged to results/search.jsonl (Q401-Q449), picked on 2020 - November 2026.
+_STR = "N18 (calm-day short strangle), moved further out after the scorecard scan (Q401-Q449)"
+_SR = ("At {at}, only if VXN is below its median of the previous {calm} sessions{band}: sell the call and the put {off:g} "
+       "expected moves out of the money. Buy the pair back at {stop:g} x the credit (1R = what that costs); "
+       "otherwise hold to the 16:00 expiry.")
+
+
+def _strangle_spec(at="10:00", offset=1.5, stop=1.5):
+    return Spec(window_start=at, window_end=at[:3] + f"{int(at[3:]) + 1:02d}", rearm="once", pair=True, sell=True,
+                offset=offset, stop=stop, exit_time="16:00")
+
+
+def _str(key, name, idea, at="10:00", inside=True, calm=60, offset=1.5, stop=1.5, source=_STR):
+    rules = _SR.format(at=at, calm=calm, off=offset, stop=stop,
+                       band=" and the close is inside the noise band" if inside else "")
+    return Strategy(key=key, name=name, source=source, idea=idea, rules=rules, fn=timed_entry,
+                    params=dict(at=at, inside_band=inside, calm_days=calm), spec=_strangle_spec(at, offset, stop))
+
+
+STRATEGIES += [
+    _str("N161", "Calm-day strangle 1.5 moves out, stop 1.5x", "Sell premium only on quiet days, far enough out that "
+         "a normal day expires worthless, and cut a loser early."),
+    _str("N162", "Calm-day strangle 1.5 moves out, stop 2x", "N161 with N18's stop: more room before buying back.",
+         stop=2.0),
+    _str("N163", "Calm-day strangle 1.5 moves out, stop 1.75x", "Between N161's and N162's stops.", stop=1.75),
+    _str("N164", "Calm-day strangle 1.25 moves out, stop 1.5x", "Nearer strikes: more credit, more breaches.",
+         offset=1.25),
+    _str("N165", "Calm-VXN strangle 1.5 moves out, stop 1.5x, no band filter", "N161 without the 10:00 noise-band "
+         "condition: every calm session.", inside=False),
+    _str("N166", "Calm-day strangle 1.5 moves out, calm over 120 sessions", "N161 judged calm against half a year "
+         "of VXN instead of three months.", calm=120),
+    Strategy(key="N167", name="Calm-day strangles at 10:00 and 11:00 (two slots)", source=_STR,
+             idea="N161 twice a session: a second pair an hour later, when an hour less is left to run.",
+             rules=_SR.format(at="10:00 and again at 11:00", calm=60, off=1.5, stop=1.5,
+                              band=" and the close is inside the noise band") + " Two pairs can be open at once.",
+             fn=None, spec=Spec(offset=1.5, exit_time="16:00"),
+             members=(_str("N167a", "10:00", ""), _str("N167b", "11:00", "", at="11:00"))),
+    Strategy(key="N168", name="N142 and a calm-day strangle (two slots)", source="N142 and N161 side by side",
+             idea="Breakouts win on trend days and strangles on quiet ones: their daily results correlate at -0.19.",
+             rules="N142's rules on one slot (a put on every break of EMA30 - 2 ATR, a call above EMA30 + 2 ATR while the "
+                   "day is up half a standard deviation, out at EMA30 or 15:30) and N161's strangle on the other.",
+             fn=None, spec=Spec(offset=0.25, exit_time="15:30"),
+             members=(Strategy(key="N168a", name="N142", idea="", rules="", fn=sided,
+                               params=dict(base=keltner, ema=30, calls=(("day", 0.5),), puts=()), spec=Spec(**R3)),
+                      _str("N168b", "strangle", ""))),
+    _str("N169", "Calm-day strangle 1.75 moves out, stop 2x", "Further out again, with N18's stop.", offset=1.75,
+         stop=2.0),
+    _str("N170", "Calm-day strangle 1.25 moves out, stop 1.75x", "Nearer strikes with a middle stop.", offset=1.25,
+         stop=1.75),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 170
