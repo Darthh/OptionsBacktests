@@ -23,6 +23,7 @@ This repository trades [NasdaqBacktests](https://github.com/Darthh/NasdaqBacktes
 ## Contents
 
 - [The verdict](#the-verdict)
+- [The quant scorecard](#the-quant-scorecard)
 - [What changed in this re-run](#what-changed-in-this-re-run)
 - [All 11 survivors, January 2020 – November 2026](#all-11-survivors-january-2020--november-2026)
 - [The top 3, exactly](#the-top-3-exactly)
@@ -70,6 +71,25 @@ This repository trades [NasdaqBacktests](https://github.com/Darthh/NasdaqBacktes
 </p>
 
 **Which was best.** On the yardstick every round has used, R per slot over the whole window, N149 is first, but the first four sit within 9.3R of +519.4R, and their daily results correlate at 0.96–0.97. On the verification suite **N142 is the sturdiest**: the highest profit factor of the three (1.51), the smallest drawdown (24.1R), the only one that keeps every year positive with $0.02 spreads, 176 of 243 neighbours profitable in 2026, and the highest deflated Sharpe. N115, the plain EMA30 channel with no side rule, earns the most on 2020–2023 (+294.1R) and the least in 2026 (+2.7R).
+
+## The quant scorecard
+
+A short video on how quant funds vet a backtest names four tests a strategy must pass before it is traded. [`scorecard.py`](scorecard.py) runs them on the top 3, January 2020 to 30 November 2026, and writes [`results/scorecard.json`](results/scorecard.json). **Each of the three passes 2 of 4.**
+
+| Test | Pass when | N149 | N142 | N115 |
+| --- | --- | --- | --- | --- |
+| 1. Parameter sensitivity: the 8 settings next to the chosen one (channel EMA ×0.8 / ×1 / ×1.2 × band −0.25 / 0 / +0.25 ATR) | Nearly all make money (7 or 8 of 8) | 8 of 8, lowest +415.1R | 8 of 8, lowest +397.3R | 8 of 8, lowest +379.2R |
+| 2. Walk-forward efficiency: tune on 3 years (the best of the 243 settings), trade the next, unseen year, 2023–2026 | R a year unseen ÷ R a year tuned is 50% or more | 63% (+77.5R ÷ +122.5R) | 61% (+69.6R ÷ +114.9R) | 57% (+63.7R ÷ +111.7R) |
+| 3. Monte Carlo reshuffle: the same trades in 20,000 random orders, at 1% of the account risked a trade | At most 1 in 20 orders falls past a 15% drawdown (15R) | 100% past; 95th-percentile drawdown 48.5R | 99.99% past; 41.9R | 100% past; 48.5R |
+| 4. Deflated Sharpe ratio at every variant tried (230) | 0.95 or more | 0.013 | 0.019 | 0.007 |
+| **Passed** | | **2 of 4** | **2 of 4** | **2 of 4** |
+
+- **Sensitivity** holds: the nearest settings keep 74% to 103% of the chosen one's R, and all 243 neighbours are profitable on 2020–2025 (see [Neighbourhood](#neighbourhood)).
+- **Walk-forward** passes on the total, but the unseen 2026 is −3.9R (N149), +8.0R (N142) and −10.6R (N115): the setting tuned on 2023–2025 does worse in 2026 than the chosen one.
+- **The reshuffle fails because of sizing, not the edge.** A typical order already has a 28R to 32R drawdown, so 1% a trade means a 28% to 32% fall. The 15% limit holds in 19 of 20 orders at **0.31% (N149, N115) to 0.36% (N142) of the account a trade**.
+- **The deflated Sharpe fails** for the reason the [luck tests](#luck-tests) give: 230 variants were tried, and the best of 230 strategies with no edge would show a Sharpe close to these. At 10 trials it would be 0.92 to 0.97.
+
+The scorecard measures the reshuffle drawdown on closed trades in exit order, so it can differ slightly from the verification suite's maximum drawdown. 2026 counts as 11/12 of a year in the walk-forward.
 
 ## What changed in this re-run
 
@@ -818,13 +838,14 @@ NakedOptionsBacktests/
 ├── search.py            round 2: every searched variant, by batch -> results/search.jsonl
 ├── run.py               the kill rule (+127R a slot in 2024), the survivors from 2020, the ranking -> results/results.json
 ├── verify.py            NasdaqBacktests' verification suite on every survivor -> results/verify.json
+├── scorecard.py         the four-test quant scorecard on the top 3 -> results/scorecard.json
 ├── realcheck.py         single calls at real OPRA asks vs the model -> results/realcheck.json
 ├── report.py            dashboard data and README charts -> results/dashboard.json, docs/assets/
 ├── app.py               the local dashboard server and its API
 ├── test_engine.py       self-checks: parity, intrinsic value, no strike arbitrage, R bounds, stops, new signals
 ├── ui/                  index.html, app.js, style.css (FearGreedFlow dark), Chart.js, Inter
 ├── data/                vol_profile.json and sources.json; the bars are read from OptionsBacktests' data folder
-├── results/             results.json, search.jsonl, verify.json, realcheck.json, dashboard.json
+├── results/             results.json, search.jsonl, verify.json, scorecard.json, realcheck.json, dashboard.json
 └── docs/assets/         charts and dashboard screenshots used here
 ```
 
@@ -857,6 +878,7 @@ python ../Nasdaq-QQQ-Options-Data/rebuild.py
 python test_engine.py     # self-checks
 python run.py --all       # the kill-rule protocol for all 160 strategies (a few minutes)
 python verify.py          # the verification suite for the 11 survivors: 5,286 runs (about an hour on 20 cores)
+python scorecard.py       # the four-test quant scorecard on the top 3 (a minute)
 python realcheck.py       # single calls at real OPRA asks vs the model
 python report.py          # dashboard data and README charts
 python app.py
@@ -874,6 +896,7 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 | `python run.py [--all \| N115 N125 ...]` | Run the protocol for new strategies and earlier survivors (strategies already killed keep their rows), for every strategy with `--all`, or only the named ones; write every row and the top 3 to `results/results.json`. |
 | `python search.py <batch> [...]` | Run round 2’s named batches and append each new variant to `results/search.jsonl`; `--count` prints how many have been tried. |
 | `python verify.py [N115 ...]` | NasdaqBacktests’ verification suite on January 2020 – November 2026 (every survivor by default), in parallel on every core but four; entries in `results/verify.json` are replaced by key. |
+| `python scorecard.py` | The four-test quant scorecard (parameter sensitivity, walk-forward efficiency, Monte Carlo reshuffle, deflated Sharpe) on the top 3, from `results/verify.json` plus one run each; writes `results/scorecard.json`. |
 | `python realcheck.py` | Single calls at real OPRA asks against the model. |
 | `python report.py` | Rebuild `results/dashboard.json` and the charts in `docs/assets/`. |
 | `python export_site.py --site <web root>` | Write the 17 signals' rules and results (the best of each kind plus the new top strategies of rounds 7 and 8), and a test fixture, for [feargreedflow.com](https://feargreedflow.com/signal-lab)'s Signal lab and GEX 1m chart. |
