@@ -1048,18 +1048,19 @@ All of it is built by OptionsBacktests’ `fetch_data.py` and published month by
 ```text
 NakedOptionsBacktests/
 ├── engine.py            option model, single-option and pair pricing, the trade loop, portfolios, statistics
-├── strategies.py        all 175 strategies, in the order written, with the idea, source and exact rules of each
+├── strategies.py        all 195 strategies, in the order written, with the idea, source and exact rules of each
 ├── search.py            round 2: every searched variant, by batch -> results/search.jsonl
 ├── run.py               the kill rule (+127R a slot in 2024), the survivors from 2020, the ranking -> results/results.json
 ├── verify.py            NasdaqBacktests' verification suite on every survivor -> results/verify.json
-├── scorecard.py         the four-test quant scorecard (model and real quotes), top 3 and rounds 10-11 -> results/scorecard.json
+├── scorecard.py         the four-test quant scorecard (model and real quotes), top 3 and rounds 10 on -> results/scorecard.json
+├── snapshot.py          round 13: the bars, VXN file and OPRA grid frozen in a versioned ArcticDB library -> results/snapshot.json
 ├── realcheck.py         single calls at real OPRA asks vs the model -> results/realcheck.json
 ├── report.py            dashboard data and README charts -> results/dashboard.json, docs/assets/
 ├── app.py               the local dashboard server and its API
 ├── test_engine.py       self-checks: parity, intrinsic value, no strike arbitrage, R bounds, stops, new signals
 ├── ui/                  index.html, app.js, style.css (FearGreedFlow dark), Chart.js, Inter
 ├── data/                vol_profile.json and sources.json; the bars are read from OptionsBacktests' data folder
-├── results/             results.json, search.jsonl, verify.json, scorecard.json, realcheck.json, dashboard.json
+├── results/             results.json, search.jsonl, verify.json, scorecard.json, realcheck.json, dashboard.json, snapshot.json
 └── docs/assets/         charts and dashboard screenshots used here
 ```
 
@@ -1069,6 +1070,7 @@ NakedOptionsBacktests/
 
 - Python **3.10 or newer**.
 - `numpy`, `pandas`, `scipy`, `pandas_market_calendars` and `matplotlib` (see [`requirements.txt`](requirements.txt)).
+- Optional: `arcticdb` for [`snapshot.py`](snapshot.py) only.
 - A modern browser. No Node.js, build step or API keys.
 
 ### Look at the results
@@ -1093,7 +1095,9 @@ python test_engine.py     # self-checks
 python run.py --all       # the kill-rule protocol for all 160 strategies (a few minutes)
 python verify.py          # the verification suite for the 11 survivors: 5,286 runs (about an hour on 20 cores)
 python verify.py N161 N162 N163 N164 N165 N166 N167 N168 N169 N170 N171 N172 N173 N174 N175   # rounds 10-11 (about an hour)
-python scorecard.py       # the four-test quant scorecard, model and real quotes (about an hour)
+python verify.py N196 N197 N198 N199 N200 N201 N202 N203 N204 N205 N206 N207 N208 N209 N210 N211 N212 N213 N214 N215   # round 13
+python scorecard.py       # the four-test quant scorecard, model and real quotes (about two hours)
+python snapshot.py round13   # optional (pip install arcticdb): freeze the data in a versioned ArcticDB library
 python realcheck.py       # single calls at real OPRA asks vs the model
 python report.py          # dashboard data and README charts (round 9's top 3 and the showcase)
 python app.py
@@ -1111,8 +1115,9 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 | `python run.py [--all \| N115 N125 ...]` | Run the protocol for new strategies and earlier survivors (strategies already killed keep their rows), for every strategy with `--all`, or only the named ones; write every row and the top 3 to `results/results.json`. |
 | `python search.py <batch> [...]` | Run round 2’s named batches and append each new variant to `results/search.jsonl`; `--count` prints how many have been tried. |
 | `python verify.py [N115 ...]` | NasdaqBacktests’ verification suite on January 2020 – November 2026 (every survivor by default), in parallel on every core but four; entries in `results/verify.json` are replaced by key. |
-| `python scorecard.py` | The four-test quant scorecard (parameter sensitivity, walk-forward efficiency, Monte Carlo reshuffle, deflated Sharpe) on the top 3 and rounds 10–11, on the model (from `results/verify.json`) and at real-quote prices (`realcheck.opra_fit`, the 243 settings run again); writes `results/scorecard.json`. |
+| `python scorecard.py` | The four-test quant scorecard (parameter sensitivity, walk-forward efficiency, Monte Carlo reshuffle, deflated Sharpe) on the top 3 and rounds 10 on, on the model (from `results/verify.json`) and at real-quote prices (`realcheck.opra_fit`, the 243 settings run again); writes `results/scorecard.json`. |
 | `python realcheck.py` | Single calls at real OPRA asks against the model. |
+| `python snapshot.py [name]` | Write the minute bars, the daily VXN file and the OPRA grid to a local ArcticDB library (`data/arctic`, not committed) as new versions when they changed, pin them in a named snapshot and record versions, row counts and SHA-256 hashes in `results/snapshot.json`. Needs `pip install arcticdb`. |
 | `python report.py` | Rebuild `results/dashboard.json` and the charts in `docs/assets/`. |
 | `python export_site.py --site <web root>` | Write the 17 signals' rules and results (the best of each kind plus the new top strategies of rounds 7 and 8), and a test fixture, for [feargreedflow.com](https://feargreedflow.com/signal-lab)'s Signal lab and GEX 1m chart. |
 | `python test_engine.py` | Put-call parity, intrinsic value, no strike arbitrage, bought options never below −1R, stops fill at their level or worse, one position at a time, and the newer signals stay inside their window. |
@@ -1158,6 +1163,10 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 - C. Brown (1999), *Technical Analysis for the Trading Professional*. RSI ranges.
 - P. J. Kaufman (1995), *Smarter Trading*. The efficiency ratio.
 - D. Bailey & M. López de Prado (2014), *The Deflated Sharpe Ratio*, Journal of Portfolio Management 40(5).
+- Microsoft Qlib, [github.com/microsoft/qlib](https://github.com/microsoft/qlib): the Alpha158 factor expressions (`qlib/contrib/data/loader.py`), `AverageEnsemble` and the rolling workflow (round 13).
+- Microsoft RD-Agent, [github.com/microsoft/RD-Agent](https://github.com/microsoft/RD-Agent): the propose, code, test, keep-the-best loop and its 0.99 duplicate-factor rule (round 13).
+- Man Group D-Tale, [github.com/man-group/dtale](https://github.com/man-group/dtale): the outlier range, Tukey's fences at 1.5 IQR (`calc_outlier_range`, round 13).
+- Man Group ArcticDB, [github.com/man-group/ArcticDB](https://github.com/man-group/ArcticDB): the versioned data snapshot (`snapshot.py`, round 13).
 - NasdaqBacktests: [github.com/Darthh/NasdaqBacktests](https://github.com/Darthh/NasdaqBacktests). OptionsBacktests: [github.com/Darthh/OptionsBacktests](https://github.com/Darthh/OptionsBacktests).
 
 ## Contributing and license

@@ -1,5 +1,7 @@
 """The quant scorecard: four tests a fund runs before it trades a backtest, on the top 3 and round 10's strategies.
-Writes results/scorecard.json. Run after verify.py:  python scorecard.py
+Writes results/scorecard.json. Run after verify.py:  python scorecard.py  (every strategy, about two hours), or
+python scorecard.py N196 N197 ...  (these in full; the others keep tests 1-3, which neither data nor settings changed,
+and run tests 3-4 again: the deflated Sharpe counts every new try)
 
   1 parameter sensitivity : the 8 settings next to the chosen one on its two main parameters (channel EMA x0.8 / x1.2
                             and band -0.25 / +0.25 ATR; for round 10's strangles the strike -0.25 / +0.25 expected
@@ -23,6 +25,7 @@ highest Sharpe ratio at real quotes. R is not a criterion.
 from __future__ import annotations
 
 import json
+import sys
 
 import numpy as np
 
@@ -145,7 +148,7 @@ def line(r: dict) -> str:
             f"(SR {r['deflated_sharpe']['sharpe_annual']})  -> {r['passed']}/4")
 
 
-def main() -> None:
+def main(only: list[str]) -> None:
     assert _dd(np.array([1.0, -2, -1, 3, -4])) == 4.0 and max_drawdowns(np.array([1.0, -2, -1, 3, -4]), 3).max() <= 7
     results = json.loads(RESULTS.read_text())
     meta, ver = results["meta"], json.loads(VERIFY.read_text())
@@ -154,13 +157,21 @@ def main() -> None:
     keys = meta["top"] + [r["key"] for r in results["strategies"] if (r.get("round") or 0) >= 10]
     f = realcheck.opra_fit()
     fit = dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"]))
-    grids = real_grids(keys, fit)
+    old = {r["key"]: r for r in json.loads(OUT.read_text())["strategies"]} if only and OUT.exists() else {}
+    fresh = [k for k in keys if k in only or k not in old]
+    grids = real_grids(fresh, fit)
     rows = []
     for k in keys:
         rnd = next(r.get("round") for r in results["strategies"] if r["key"] == k)
-        row = dict(key=k, name=BY[k].name, round=rnd, net_r=ver[k]["base"]["net_r"],
-                   **scorecard(k, ver[k]["neighbourhood"]["grid"], sr_all, trials))
-        row["real_quotes"] = scorecard(k, grids[k], sr_all, trials, fit)
+        if k in fresh:
+            row = dict(key=k, name=BY[k].name, round=rnd, net_r=ver[k]["base"]["net_r"],
+                       **scorecard(k, ver[k]["neighbourhood"]["grid"], sr_all, trials))
+            row["real_quotes"] = scorecard(k, grids[k], sr_all, trials, fit)
+        else:
+            row = old[k]
+            for part, ff in ((row, None), (row["real_quotes"], fit)):
+                part["reshuffle"], part["deflated_sharpe"] = luck(BY[k], sr_all, trials, ff)
+                part["passed"] = sum(part[t]["passed"] for t in TESTS)
         rows.append(row)
         print(f"{k}: model: {line(row)}\n      real quotes: {line(row['real_quotes'])}", flush=True)
     # the README's showcase: most tests passed at real quotes, then on the model, then the Sharpe ratio at real quotes
@@ -173,4 +184,4 @@ def main() -> None:
                               indent=1))
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
