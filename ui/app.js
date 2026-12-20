@@ -86,7 +86,10 @@ const legendHtml = items => items.map(([color, label, kind]) =>
 const metricTile = (label, value, valueCls, note) =>
   `<div class="bt-metric"><span>${esc(label)}</span><strong class="${valueCls || ''}">${value}</strong><small>${note}</small></div>`;
 const dead = r => r.status.startsWith('killed');
-const statusTag = r => (dead(r) ? `<span class="tag killed">${esc(r.status)}</span>`
+const killRounds = () => D.board.filter(r => r.round < 10);
+const statusTag = r => r.round >= 10
+  ? (r.score ? `Model ${r.score[0]}/4 · OPRA fit ${r.score[1]}/4` : 'Scorecard pending')
+  : (dead(r) ? `<span class="tag killed">${esc(r.status)}</span>`
   : r.status === 'goal met' ? '<span class="tag one">goal met</span>' : r.status.startsWith('over') ? `<span class="tag one">${esc(r.status)}</span>`
   : '<span class="tag two">survived</span>');
 const roundTag = r => (r.round > 1 ? `<span class="tag r2">round ${r.round}</span>` : '');
@@ -96,11 +99,11 @@ const kindTag = r => `<span class="tag ${r.kind.startsWith('sold') ? 'sold' : 'b
 
 /* ---------- header, notice, data, picker ---------- */
 function renderHeader() {
-  const m = D.meta, b = D.board, alive = b.filter(r => r.full);
+  const m = D.meta, b = killRounds(), alive = b.filter(r => r.full);
   document.querySelectorAll('.goal-r').forEach(e => { e.textContent = `+${m.goal_r}R`; });
   document.querySelectorAll('.kill-r').forEach(e => { e.textContent = `+${m.kill_r}R`; });
-  $('#verdict-pill').innerHTML = `<b>${b.filter(r => r.full && !dead(r)).length}</b><span>of ${m.tried} passed +${m.kill_r}R a slot in 2024 and 2024–2026, then made money in every year from 2020 to 2026</span>`;
-  $('#engine-status').textContent = `round 1: ${m.round1} · round 2: ${m.round2 - m.round1} from ${m.searched} searched · round 3: ${m.round3} · round 4: ${m.round4} · round 5: ${m.round5} · round 6: ${m.round6} · round 7: ${m.round7} · round 8: ${m.round8} · round 9: the survivors from 2020 · ${m.trials} tries in all · generated ${m.generated}`;
+  $('#verdict-pill').innerHTML = `<b>${b.filter(r => r.full && !dead(r)).length}</b><span>of the first ${b.length} passed +${m.kill_r}R a slot in 2024 and 2024–2026, then made money in every year from 2020 to 2026</span>`;
+  $('#engine-status').textContent = `round 1: ${m.round1} · round 2: ${m.round2 - m.round1} from ${m.searched} searched · round 3: ${m.round3} · round 4: ${m.round4} · round 5: ${m.round5} · round 6: ${m.round6} · round 7: ${m.round7} · round 8: ${m.round8} · round 9: the survivors from 2020 · rounds 10–12: ${m.tried - b.length} scored on four tests · ${m.trials} tries in all · generated ${m.generated}`;
   $('#eyebrow-span').textContent = `Jan 2020 to ${niceDate(m.data_to).replace(/^\d+ /, '')}`;
   $('#notice').innerHTML = `Option prices are <strong>modelled</strong> with OptionsBacktests’ calibration (9,544 real OPRA 0DTE quotes, Nov 2025 to Jun 2026); calls bought at real OPRA asks check it here. Minute bars are NAS100 CFD bid bars scaled to QQQ, real QQQ bars from 13 Nov 2026. Results run from <strong>${niceDate(m.data_from)}</strong> to <strong>${niceDate(m.data_to)}</strong>; ${m.sessions_not_traded.length} sessions in that span are short in both feeds and not traded. All ${m.tried} strategies are in <code>strategies.py</code> and on the All ${m.tried} tab; every searched variant is in <code>results/search.jsonl</code>. Research only, not financial advice.`;
   $('#data-span').textContent = `${m.data_from.slice(0, 4)}–${m.data_to.slice(0, 4)}`;
@@ -109,7 +112,7 @@ function renderHeader() {
     <small>Options: Black–Scholes on VXN × calibrated level, same-day factor and smile</small>
     <small>Calibration: OPRA 0DTE asks (96 sessions), end-of-day chains 2024–2026</small>
     <small>Costs: ${usd(m.defaults.half_spread)} half bid/ask and ${usd(m.defaults.fee)} fee per contract, per side</small>`;
-  $('#pick-sub').textContent = `of ${m.tried} tried`;
+  $('#pick-sub').textContent = `of ${b.length} through round 9`;
   $('#score-sub').textContent = `${alive.length} passed 2024 · ${alive.filter(r => !dead(r)).length} kept every year positive`;
   document.querySelectorAll('.n-tried').forEach(e => { e.textContent = m.tried; });
   document.querySelectorAll('.n-r1').forEach(e => { e.textContent = m.round1; });
@@ -123,7 +126,9 @@ function renderHeader() {
   $('#score-mini').innerHTML = `<strong>Bought <span>${n(r => r.kind.startsWith('bought'))} strategies</span></strong>
     <small>${n(r => r.kind.startsWith('bought') && r.full)} passed +${m.kill_r}R a slot in 2024, ${n(r => r.kind.startsWith('bought') && r.full && !dead(r))} with every year positive; the best of those made ${fmtR(Math.max(...b.filter(r => r.full && !dead(r)).map(r => slotR(r.full))))} a slot from Jan 2020 to Nov 2026</small>
     <strong>Sold naked <span>${n(r => r.kind.startsWith('sold'))} strategies</span></strong>
-    <small>${n(r => r.kind.startsWith('sold') && r.full)} passed; the best made ${fmtR(Math.max(...b.filter(r => r.kind.startsWith('sold')).map(r => r.year1.net_r)))} in 2024</small>`;
+    <small>${n(r => r.kind.startsWith('sold') && r.full)} passed the 2024 test</small>
+    <strong>Rounds 10–12 <span>${m.tried - b.length} strategies</span></strong>
+    <small>See All ${m.tried} for model and OPRA fit scores.</small>`;
 }
 function renderPicker() {
   $('#pick-list').innerHTML = D.strategies.map(s => `<button type="button" class="pick${s === S ? ' active' : ''}" role="option" aria-selected="${s === S}" data-key="${s.key}">
@@ -170,8 +175,8 @@ function renderBoard() {
     ${YEARS.map(y => `<td class="r ${cls(P[y].net_r)}">${fmtR(P[y].net_r)}</td>`).join('')}
     <td class="r"><b class="${cls(P.full.net_r)}">${fmtR(P.full.net_r)}</b></td><td class="r">${fmtR(P.full.net_r / P.full.max_open)}</td>
     <td class="r">${fmt(P.full.pf)}</td><td class="r">${fmt(P.full.max_dd, 1)}R</td><td class="r">${P.full.trades}</td></tr>`; }).join('') + '</tbody>';
-  const passed = D.board.filter(r => r.full).length, alive = D.board.filter(r => r.full && !dead(r)).length;
-  $('#board-help').textContent = `Of ${D.meta.tried} strategies, ${D.meta.tried - passed} were killed in 2024 (under +${D.meta.kill_r}R a slot), ${passed - alive} more for a losing year, and ${alive - D.strategies.length} other survivor${alive - D.strategies.length === 1 ? '' : 's'} ranked lower (All ${D.meta.tried} tab). Survivors rank by R per slot from January 2020 to November 2026. Round 1 was never tuned after its first run; round 2’s ${D.meta.round2 - D.meta.round1} came out of a logged search of ${D.meta.searched} variants.`;
+  const early = killRounds(), passed = early.filter(r => r.full).length, alive = early.filter(r => r.full && !dead(r)).length;
+  $('#board-help').textContent = `Of the first ${early.length} strategies, ${early.length - passed} were killed in 2024 (under +${D.meta.kill_r}R a slot), ${passed - alive} more for a losing year, and ${alive - D.strategies.length} other survivor${alive - D.strategies.length === 1 ? '' : 's'} ranked lower (All ${D.meta.tried} tab). Survivors rank by R per slot from January 2020 to November 2026. Round 1 was never tuned after its first run; round 2’s ${D.meta.round2 - D.meta.round1} came out of a logged search of ${D.meta.searched} variants.`;
 }
 function renderPeriods() {
   const P = S.periods;
@@ -233,33 +238,34 @@ function renderSearch() {
 
 /* ---------- all strategies ---------- */
 function renderAll() {
-  const b = D.board, m = D.meta, alive = b.filter(r => r.full && !dead(r)), passed = b.filter(r => r.full);
-  const sold = b.filter(r => r.kind.startsWith('sold'));
+  const b = D.board, m = D.meta, early = killRounds(), passed = early.filter(r => r.full), alive = passed.filter(r => !dead(r));
+  const sold = early.filter(r => r.kind.startsWith('sold'));
   const lotto = b.find(r => r.key === 'N12' && r.yearly), r1 = alive.filter(r => r.round === 1);
-  $('#all-callout').innerHTML = `<div class="bt-kicker">The scoreboard, per option slot</div><h2>${passed.length} of ${m.tried} passed +${m.kill_r}R a slot in 2024; ${passed.length - alive.length} of those lost money in a year and were killed. ${alive.length} survive and made money in every year from 2020 to 2026: ${alive.map(r => r.key).join(', ')}.</h2>
-    <ul><li><strong>Round 9 went back to 2020.</strong> Only strategies over +${m.kill_r}R a slot in 2024 that passed the 2024–2026 test were run on January 2020 to November 2026, through NasdaqBacktests’ verification suite. Killed strategies were not re-run.</li>
-    <li><strong>Round 8 raised both lines by 30%</strong> to +119.6R a slot in 2024 and +208R a slot over 2024–2026, every year still positive. N${m.rounds[6] + 1}–N${m.tried} give calls and puts their own rules (puts on every break, calls only on up days, or past a wider band) and try popular options-quant filters: the variance risk premium, IV rank, the turn of the month, the gap, the opening drive and expiration pinning. The side rules cleared the goal; every quant filter failed 2024.</li>
+  $('#all-callout').innerHTML = `<div class="bt-kicker">The scoreboard, per option slot</div><h2>${passed.length} of the first ${early.length} passed +${m.kill_r}R a slot in 2024; ${passed.length - alive.length} of those lost money in a year and were killed. ${alive.length} survive and made money in every year from 2020 to 2026: ${alive.map(r => r.key).join(', ')}.</h2>
+    <ul><li><strong>Rounds 10–12 use four tests.</strong> The table reports scores for the original model and the model fitted to OPRA call quotes. Both simulate fills. Round 12 adds six directional rules, six short strangles and eight combinations.</li>
+    <li><strong>Round 9 went back to 2020.</strong> Only strategies over +${m.kill_r}R a slot in 2024 that passed the 2024–2026 test were run on January 2020 to November 2026, through NasdaqBacktests’ verification suite. Killed strategies were not re-run.</li>
+    <li><strong>Round 8 raised both lines by 30%</strong> to +119.6R a slot in 2024 and +208R a slot over 2024–2026, every year still positive. N${m.rounds[6] + 1}–N${m.rounds[6] + m.round8} give calls and puts their own rules (puts on every break, calls only on up days, or past a wider band) and try popular options-quant filters: the variance risk premium, IV rank, the turn of the month, the gap, the opening drive and expiration pinning. The side rules cleared the goal; every quant filter failed 2024.</li>
     <li><strong>Round 7 lowered both lines by 20% and made every year count.</strong> Kill +92R a slot in 2024, goal +160R a slot, and a strategy that loses money in 2024, 2025 or 2026 is killed however much it made in total. N${m.rounds[5] + 1}–N${m.rounds[6]} are N115 with one change each aimed at 2026, the year most Keltner strategies lost.</li>
     <li><strong>Round 6 changed the yardstick to R per option slot.</strong> N${m.rounds[4] + 1}–N${m.rounds[5]}: a shared cap on options open, which lowered R per slot, and slower Keltner channels, which raised it. Every stack from rounds 3–5 fails the kill line per slot.</li></ul>
     <ul><li><strong>Round 2 was a search.</strong> N${m.round1 + 1}–N${m.round2} came out of ${m.searched} logged variants, picked on the same window they are scored on.</li>
     <li><strong>Round 3 was written in two batches.</strong> N${m.round2 + 1}–N${m.rounds[2]}: popular quant rules, none of which cleared +${m.kill_r}R in 2024 on its own, and round 2’s winners with a second playbook or a pyramid add.</li>
     <li><strong>Round 5 stacked further.</strong> N${m.rounds[3] + 1}–N${m.rounds[4]}: up to eight playbooks side by side, cheaper adds, and a direction filter that did not raise R per option.</li>
     <li><strong>Round 4 stacked more options.</strong> N${m.rounds[2] + 1}–N${m.rounds[3]}: the Turtles’ pyramid and up to five playbooks side by side. Totals rose with the number of options held, not per option: the R per option slot column on the Verdict tab shows it.</li>
-    <li><strong>Every survivor bought options.</strong> All ${sold.length} strategies that sold naked premium were killed in 2024 (best ${fmtR(Math.max(...sold.map(r => r.year1.net_r)))}): on the calibrated model, 0DTE options were not dear enough to sell.</li>
+    <li><strong>Every Round 9 survivor bought options.</strong> All ${sold.length} strategies that sold naked premium were killed in 2024 (best ${fmtR(Math.max(...sold.map(r => r.year1.net_r)))}): on the calibrated model, 0DTE options were not dear enough to sell.</li>
     <li><strong>The kill line is +${m.kill_r}R a slot.</strong> Round 1 ran with +25R, where 8 of its 20 survived; at +${m.kill_r}R a slot ${r1.length ? `only ${r1.map(r => r.key).join(', ')} survives` : 'none does'}. Their earlier 2025–2026 results are in the first README.</li>
     ${lotto ? `<li><strong>The lottery ticket shows it plainest:</strong> N12, one move out of the money and held to expiry, made ${fmtR(lotto.yearly['2024'])} in 2024 and ${fmtR(lotto.yearly['2025'] + lotto.yearly['2026'])} over the next two years.</li>` : ''}</ul>`;
   const labels = b.map(r => `${r.key} ${r.name.replace(/\s*\(.*?\)/g, '').slice(0, 42)}`);
   $('#all-chart').parentElement.style.height = `${Math.max(420, b.length * 15 + 60)}px`;  // one readable row per strategy
   makeChart('all-chart', {
     type: 'bar', data: { labels, datasets: [
-      { label: '2024 per slot (kill test)', data: b.map(r => slotR(r.year1)), backgroundColor: b.map(r => (r.full ? C.accent : '#5a2a2a')), borderRadius: 2, barPercentage: 0.7 },
+      { label: '2024 per slot', data: b.map(r => slotR(r.year1)), backgroundColor: b.map(r => (r.full ? C.accent : '#5a2a2a')), borderRadius: 2, barPercentage: 0.7 },
       { type: 'scatter', label: 'Jan 2020 – Nov 2026 per slot', data: b.map((r, i) => (r.full ? { x: slotR(r.full), y: labels[i] } : null)).filter(Boolean), backgroundColor: C.orange, pointStyle: 'rectRot', pointRadius: 6 },
     ] },
     plugins: [linesPlugin],
     options: { indexAxis: 'y',
       scales: { x: { grid: { color: C.grid }, ticks: { callback: v => sign(v, 0) + 'R' } },
         y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 10 } } } },
-      plugins: { lines: { items: [{ x: m.kill_r, color: C.down, width: 1.2, dash: [4, 3], label: `kill +${m.kill_r}R a slot` }] },
+      plugins: { lines: { items: [{ x: m.kill_r, color: C.down, width: 1.2, dash: [4, 3], label: `Round 9 +${m.kill_r}R a slot` }] },
         tooltip: { callbacks: { label: it => `${it.dataset.label}: ${fmtR(it.parsed.x)}` } } } },
   });
   $('#all-table').innerHTML = '<thead><tr><th>Strategy</th><th>Trades</th><th class="r">2024</th><th class="r">2025</th><th class="r">2026</th><th class="r">Total</th><th class="r">Per slot</th><th>Result</th></tr></thead><tbody>'
@@ -360,10 +366,10 @@ function renderLuck() {
     <div class="band" style="top:18px;left:${pos(f.lo)}%;width:${pos(f.hi) - pos(f.lo)}%;background:${C.accent}"><span>2020–2026: ${fmtR(f.lo, 3)} to ${fmtR(f.hi, 3)} per trade</span></div>
     <div class="band" style="top:50px;left:${pos(o.lo)}%;width:${pos(o.hi) - pos(o.lo)}%;background:#5a5a5a"><span>2020–2023 only: ${fmtR(o.lo, 3)} to ${fmtR(o.hi, 3)}</span></div>
     <div class="axis"></div>${ticks.map(t => `<div class="tick" style="left:${pos(t)}%">${fmtR(t, 1)}</div>`).join('')}`;
-  const n1 = D.meta.trials, best = Math.max(...Object.values(v.deflated_sharpe));
+  const n1 = D.meta.trials, dsr = v.deflated_sharpe[n1];
   $('#dsr').innerHTML = '<thead><tr><th>Effective trials N</th><th class="r">Deflated Sharpe</th></tr></thead><tbody>'
     + Object.entries(v.deflated_sharpe).map(([n, p]) => `<tr${Number(n) === n1 ? ' class="base"' : ''}><td>${n}${Number(n) === n1 ? ' (every variant tried)' : ''}</td><td class="r ${p >= 0.95 ? 'bt-positive' : p < 0.5 ? 'bt-negative' : ''}">${pct(p)}</td></tr>`).join('') + '</tbody>';
-  $('#dsr-help').textContent = `Per-session Sharpe ${fmt(v.sharpe_per_session, 3)}. Bailey and López de Prado’s test asks whether that beats the best of N lucky tries: ${n1} is round 1’s ${D.meta.round1} strategies, round 2’s ${D.meta.searched} searched variants and rounds 3 to 8’s ${D.meta.tried - D.meta.round2} strategies, with the spread of Sharpes the kept strategies showed in 2024. Above 95% would be convincing; ${S.key} ${best >= 0.95 ? 'clears it' : 'does not'}.`;
+  $('#dsr-help').textContent = dsr == null ? 'Current scorecard pending.' : `After ${n1} trials, ${S.key} ${dsr >= 0.95 ? 'clears' : 'falls below'} the 95% threshold.`;
 
   const T = S.trades, wins = T.filter(t => t.r > 0), calls = T.filter(t => t.side === 1);
   const sum = a => a.reduce((s, t) => s + t.r, 0);
@@ -499,13 +505,13 @@ function renderRules() {
     <dt>Round 2</dt><dd>To find strategies over +140R, ${m.searched} variants of new and old signal families were run on January 2024 – November 2026 (search.py; every one is in results/search.jsonl). N21–N24 are the best of four families over +140R; N25–N26 are near misses modified to stay positive in every year; N27 is the searched portfolio that clears +180R every year, kept when the bar rose. 2025–2026 are in sample for all seven.</dd>
     <dt>Round 3</dt><dd>N${m.round2 + 1}–N${m.round2 + 23} were written as one batch before any of them ran: popular quant rules and round 2’s winners with a filter, a time stop, a pyramid add or a second playbook. N${m.round2 + 24}–N${m.rounds[2]} followed as a second batch, the pyramid add tried on the other strong signals.</dd>
     <dt>Round 4</dt><dd>N${m.rounds[2] + 1}–N${m.rounds[3]} were written as one batch before any of them ran: the Turtles’ unit-every-half-ATR pyramid, cheaper adds, and up to five playbooks side by side.</dd>
-    <dt>Round 5</dt><dd>N${m.rounds[3] + 1}–N${m.tried} were written as one batch before any of them ran: stacks of up to eight playbooks, cheaper adds on round 4’s winners, and a day-direction filter.</dd>
+    <dt>Round 5</dt><dd>N${m.rounds[3] + 1}–N${m.rounds[4]} were written as one batch before any of them ran: stacks of up to eight playbooks, cheaper adds on round 4’s winners, and a day-direction filter.</dd>
     <dt>Round 6</dt><dd>N${m.rounds[4] + 1}–N${m.rounds[5]}, in three batches, were judged by R per option slot: net R divided by the most options open at once. Shared slots and slower Keltner channels.</dd>
     <dt>Round 7</dt><dd>N${m.rounds[5] + 1}–N${m.rounds[6]} were written as one batch before any of them ran: N115 (Keltner on EMA30) with one change each, aimed at keeping 2026 positive. Round 6’s results on 2024–2026 were known.</dd>
-    <dt>Round 8</dt><dd>N${m.rounds[6] + 1}–N${m.tried} were written as one batch before any of them ran, after round 7’s results and its top 5’s results by side and year were known: calls on Keltner EMA30 paid in 2024 and lost after, puts paid every year. Most give each side its own rule; others test popular options-quant filters.</dd>
-    <dt>Kill rule</dt><dd>Each strategy gets one run on 2024. Under +${m.kill_r}R a slot it is killed on the spot and never run on other years. A survivor that then loses money in any year is killed too, whatever its total. The 2024 line was +25R for round 1, +100R late in round 2, +115R in rounds 3 and 4, +260R in round 5, +115R a slot in round 6 and +92R in round 7; +119.6R in round 8; round 9 drew it at +${m.kill_r}R.</dd>
+    <dt>Round 8</dt><dd>N${m.rounds[6] + 1}–N${m.rounds[6] + m.round8} were written as one batch before any of them ran, after round 7’s results and its top 5’s results by side and year were known: calls on Keltner EMA30 paid in 2024 and lost after, puts paid every year. Most give each side its own rule; others test popular options-quant filters.</dd>
+    <dt>Kill rule</dt><dd>In rounds 1–9 each strategy gets one run on 2024. Under +${m.kill_r}R a slot it is killed on the spot and never run on other years. A survivor that then loses money in any year is killed too, whatever its total. The 2024 line was +25R for round 1, +100R late in round 2, +115R in rounds 3 and 4, +260R in round 5, +115R a slot in round 6 and +92R in round 7; +119.6R in round 8; round 9 drew it at +${m.kill_r}R.</dd>
     <dt>Round 9</dt><dd>No new strategies. The survivors of the +${m.kill_r}R line and the 2024–2026 test ran from ${niceDate(m.data_from)} to ${niceDate(m.data_to)}, every year 2020–2026 positive or killed, and through NasdaqBacktests’ verification suite (verify.py). No goal line; round 8’s was +208R a slot over 2024–2026.</dd>
-
+    <dt>Rounds 10–12</dt><dd>Each strategy runs through November 2026. The four tests measure parameter sensitivity, walk-forward efficiency, shuffled drawdowns and deflated Sharpe.</dd>
     <dt>Top 3</dt><dd>The survivors by R per slot from January 2020 to November 2026. 2020–2023 were never run before round 9; 2025 and 2026 are out of sample for round 1 only.</dd>
     <dt>Sold options</dt><dd>1R is the loss at the option stop, (stop − 1) × credit plus both sides’ costs. The stop is checked on each minute’s worst price and fills there, or at the minute’s open after a gap.</dd>`;
   $('#rules-data-sub').textContent = `${niceDate(m.data_from)} → ${niceDate(m.data_to)}`;

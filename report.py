@@ -84,6 +84,15 @@ def main() -> None:
     meta, rows = res["meta"], res["strategies"]
     vj = json.loads(VERIFY.read_text()) if VERIFY.exists() else {}
     ver = {o["key"]: o for o in vj.get("strategies", [])}
+    sc = ROOT / "results" / "scorecard.json"
+    card = json.loads(sc.read_text()) if sc.exists() else {}
+    scores = {}
+    if card.get("trials") == meta["trials"]:
+        for r in card["strategies"]:
+            k = r["key"]
+            scores[k] = [r["passed"], r["real_quotes"]["passed"]]
+            if k in meta["top"] and k in ver:
+                ver[k]["deflated_sharpe"][str(meta["trials"])] = r["deflated_sharpe"]["value"]
     real = json.loads(REAL.read_text()) if REAL.exists() else None
     search = list(logged().values())
     sources = json.loads((ROOT / "data" / "sources.json").read_text())
@@ -97,7 +106,7 @@ def main() -> None:
     board = [dict(key=r["key"], name=r["name"], kind=r["kind"], source=r["source"], idea=r["idea"], rules=r["rules"],
                   status=r["status"], year1=r["year1"], full=r.get("full"), yearly=r.get("yearly"),
                   year1_slot=r.get("year1_slot"), full_slot=r.get("full_slot"),
-                  round=round_of(r["key"]))
+                  round=round_of(r["key"]), score=scores.get(r["key"]))
              for r in rows]
     skipped = [x for x in sources["sessions_not_traded"] if FULL[0] <= x <= FULL[1]]
     out = dict(meta=dict(generated=datetime.now().strftime("%Y-%m-%d %H:%M"), goal_r=GOAL_R, kill_r=KILL_R,

@@ -5,7 +5,8 @@ Run after run.py:  python verify.py  (all survivors in results.json)  or  python
   stress       : costs, volatility level, the smile and each wing, opening volatility, the strike, exit time,
                  entry window (first entry 09:45 / 10:15 / 10:30, last signal 14:30 / 14:45)
   neighbourhood: 3^5 = 243 settings, +-1 step on each axis: channel EMA x0.8 / x1.2, band +-0.25 ATR,
-                 strike +-0.25 expected moves, exit 15:00 / 15:30 / 15:55, first entry -15 / +15 minutes
+                 strike +-0.25 expected moves, exit 15:00 / 15:30 / 15:55, first entry -15 / +15 minutes.
+                 For round 12, ema changes the factor window (5/6/7 bars) and band shifts the threshold by 0.10.
   walk-forward : anchored, 2021-2026: pick the best of those 243 on 2020 up to the year before, trade the year;
                  and across the survivors, the best of them on the same rule
   luck         : 200 random-direction controls on the same entries, a weekly block bootstrap of R per trade,
@@ -30,7 +31,7 @@ import pandas as pd
 
 import engine as E
 from run import FULL, OUT as RESULTS, YEAR1
-from strategies import STRATEGIES, keltner, keltner_wide_calls, timed_entry
+from strategies import STRATEGIES, keltner, keltner_wide_calls, morning_factor, timed_entry
 
 OUT = E.ROOT / "results" / "verify.json"
 YEARS = tuple(range(2020, 2027))
@@ -70,7 +71,7 @@ def variant(s, v: dict):
 
     def one(m):
         sp = replace(m.spec, **plain)
-        timed = m.fn is timed_entry  # one entry at a set minute: 'start' moves that minute, 'end' does not apply
+        timed = m.fn in (timed_entry, morning_factor)
         p = dict(m.params)
         if v.get("off"):
             sp = replace(sp, offset=sp.offset + v["off"])
@@ -80,10 +81,14 @@ def variant(s, v: dict):
             sp = replace(sp, window_start=_hhmm(sp.window_start, v["start"]))
             if timed:
                 sp = replace(sp, window_end=_hhmm(sp.window_end, v["start"]))
-                p["at"] = _hhmm(p["at"], v["start"])
+                if "at" in p:
+                    p["at"] = _hhmm(p["at"], v["start"])
         if v.get("end") and not timed:
             sp = replace(sp, window_end=_hhmm(sp.window_end, v["end"]))
-        if timed:  # round 10's strangles: 'ema' scales the calm look-back, 'band' moves the buy-back stop
+        if m.fn is morning_factor:
+            p["n"] = round(p["n"] * v.get("ema", 1.0))
+            p["threshold"] = round(p["threshold"] + 0.4 * v.get("band", 0.0), 3)
+        if m.fn is timed_entry:  # round 10's strangles: 'ema' scales the calm look-back, 'band' moves the buy-back stop
             if v.get("ema", 1.0) != 1.0 and p.get("calm_days"):
                 p["calm_days"] = round(p["calm_days"] * v["ema"])
             if v.get("band") and sp.sell:
@@ -104,7 +109,9 @@ def variant(s, v: dict):
 
 def stress_rows(s) -> list[tuple[str, str, dict, dict]]:
     """(family, label, variant, engine-constant overrides)"""
-    sp = s.members[0].spec if s.members else s.spec
+    first = s.members[0] if s.members else s
+    sp = first.spec
+    earliest = min(m.spec.window_start for m in (s.members or (s,)))
     dear_open = dict(sorted({575: E.ATM_M[600] * 1.2, **E.ATM_M}.items()))
     return [
         ("costs", "$0.01 half spread, $0.40 fee per contract (base)", {}, {}),
@@ -124,11 +131,9 @@ def stress_rows(s) -> list[tuple[str, str, dict, dict]]:
         ("strike", f"{sp.offset + 0.25:+g}", dict(off=0.25), {}),
         ("exit", f"{sp.exit_time} (base)", {}, {}),
         *[("exit", t, dict(exit_time=t), {}) for t in ("15:00", "15:30", "15:55") if t != sp.exit_time],
-        ("window", "first entry 09:45", dict(start=-15), {}),
-        ("window", "first entry 10:15", dict(start=15), {}),
-        ("window", "first entry 10:30", dict(start=30), {}),
-        ("window", "last signal 14:30", dict(end=-30), {}),
-        ("window", "last signal 14:45", dict(end=-15), {}),
+        *[("window", f"first entry {_hhmm(earliest, t)}", dict(start=t), {}) for t in (-15, 15, 30)],
+        *[("window", f"last signal {_hhmm(sp.window_end, t)}", dict(end=t), {}) for t in (-30, -15)
+          if first.fn is not morning_factor],
     ]
 
 
@@ -242,7 +247,8 @@ def assemble(s, mine: list, sr_all: np.ndarray, trials: int) -> dict:
     n = slots(s)
     res = E.run(s, start=FULL[0], end=FULL[1], keep_paths=True)
     df = E.to_frame(res)
-    df["year"], df["kind"] = df["entry_t"].dt.year, np.where(df["side"] > 0, "calls", "puts")
+    df["year"] = df["entry_t"].dt.year
+    df["kind"] = ["pairs" if len(legs) == 2 else "calls" if legs[0][0] == 1 else "puts" for legs in df["legs"]]
 
     def period(st):
         return dict(net_r=round(st["net_r"], 2), slot_r=round(st["net_r"] / n, 2), trades=st["trades"],
