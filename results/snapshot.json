@@ -1,0 +1,29 @@
+{
+ "library": "qqq",
+ "uri": "lmdb://data/arctic",
+ "snapshot": "round13",
+ "arcticdb": "7.3.0",
+ "symbols": {
+  "qqq_m1": {
+   "version": 0,
+   "rows": 2700345,
+   "first": "2019-01-02 16:00:00",
+   "last": "2026-12-08 19:59:00",
+   "sha256": "e448efbee9b831b1e41b4222042cd42f1163ad8959606bc010d6a8d3dee0df74"
+  },
+  "daily": {
+   "version": 0,
+   "rows": 2000,
+   "first": "2018-12-24 00:00:00",
+   "last": "2026-12-08 00:00:00",
+   "sha256": "127ba50e4a08cc0618ced226b48918523163b33801afa13ea05d54f95f5a11a4"
+  },
+  "opra_grid": {
+   "version": 0,
+   "rows": 75282,
+   "first": "2025-11-03",
+   "last": "2026-06-09",
+   "sha256": "cc8ce9d746da5c708a43967a24662bd2a1b83eb1428f02cb219c7f0c5a850352"
+  }
+ }
+}

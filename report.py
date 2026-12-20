@@ -130,6 +130,8 @@ def main() -> None:
     scoreboard([r for r in rows if round_of(r["key"]) <= 9])
     charts(blocks, frames, real)
     showcase(by, ver)
+    if scores:  # only when scorecard.json counts the same tries as results.json
+        scorecard_chart(card)
 
 
 # ---------------------------------------------------------------- charts
@@ -265,6 +267,28 @@ def showcase(by: dict, ver: dict) -> None:
     checked = [dict(key=k, offset=(by[k].members or (by[k],))[0].spec.offset, verify=ver[k]) for k in keys if k in ver]
     if checked:
         stress_chart(checked, "showcase-stress.png")
+
+
+def scorecard_chart(card: dict) -> None:
+    """Every strategy the scorecard ran: its Sharpe ratio at real quotes, coloured by tests passed at real quotes."""
+    rows = sorted(card["strategies"], key=lambda r: (r.get("round") or 9, int(r["key"][1:])))
+    plt, fig, ax = _fig(11, 1.6 + 0.17 * len(rows))
+    _style(ax, f"The quant scorecard, Jan 2020 - Nov 2026, at real-quote prices ({card['trials']} tries counted): "
+               "Sharpe ratio and tests passed")
+    y = np.arange(len(rows))[::-1]
+    col = {4: UP, 3: BLUE, 2: ORANGE}
+    real = [r["real_quotes"]["passed"] for r in rows]
+    sr = [r["real_quotes"]["deflated_sharpe"]["sharpe_annual"] for r in rows]
+    ax.barh(y, sr, 0.62, color=[col.get(p, DOWN) for p in real])
+    for yy, s, r, p in zip(y, sr, rows, real):
+        ax.text(max(s, 0) + 0.05, yy, f"{p}/4 real quotes · {r['passed']}/4 model", va="center", color=SOFT, fontsize=7)
+    ax.set_yticks(y, [f"{r['key']} [round {r.get('round') or 9}] {textwrap.shorten(short(r['name']), 52, placeholder='...')}"
+                      for r in rows], fontsize=7.5)
+    ax.axvline(0, color=SOFT, lw=0.8)
+    ax.set_xlim(min(0, min(sr)) - 0.2, max(sr) + 1.6)
+    ax.set_xlabel("annualised Sharpe ratio of daily R at real-quote prices (green: 4 of 4 tests passed; blue: 3; "
+                  "orange: 2; red: fewer)")
+    _save(plt, fig, "scorecard.png")
 
 
 def charts(blocks, frames, real) -> None:

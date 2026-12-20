@@ -178,6 +178,35 @@ def test_round12():
     assert all(m.params["n"] == 7 for m in shifted.members)
 
 
+def test_round13():
+    """Round 13: Alpha158 factors match their formulas, Tukey's fences ignore the row they judge, the rolling model
+    uses only sessions before each month, and every new signal stays in its window."""
+    import strategies as ST
+    d = E.load()
+    h, l, i, n = d["h5"], d["l5"], 5000, 20
+    assert np.isclose(ST._alpha("imxd", n)[i], (h[i - n + 1:i + 1].argmax() - l[i - n + 1:i + 1].argmin()) / n)
+    lo, hi = l[i - n + 1:i + 1].min(), h[i - n + 1:i + 1].max()
+    assert np.isclose(ST._alpha("rsv", n)[i], 2 * (d["c5"][i] - lo) / (hi - lo + 1e-12) - 1)
+    for f in ST.FACTORS:
+        assert np.nanmax(np.abs(ST._alpha(f, n))) <= 1 + 1e-9, f"{f} within -1..1"
+    x = np.arange(100.0)[:, None]
+    flo, fhi = ST._fences(x, 20)
+    assert np.isclose(fhi[50, 0], 44.25 + 1.5 * 9.5), "Q3 + 1.5 IQR of rows 30-49, not row 50"
+    # the rolling model refitted with every session from June 2024 on scrambled: forecasts before June unchanged
+    sp = E.Spec(**ST.R3)
+    a = ST.rolling_model(d, sp)
+    cut = int(np.searchsorted(d["days"], np.datetime64("2024-06-01")))
+    dd = dict(d, C=d["C"].copy())
+    dd["C"][cut:] = dd["C"][cut:][::-1]
+    b = ST.rolling_model(dd, sp)
+    assert (a["long"][:cut] == b["long"][:cut]).all() and (a["short"][:cut] == b["short"][:cut]).all()
+    for fn in (ST.alpha_cross, ST.wide_candle, ST.line_pullback, ST.rolling_model, ST.tukey_break):
+        s = fn(d, sp)
+        assert not (s["long"] & s["short"]).any(), f"{fn.__name__}: long and short at once"
+        on = np.flatnonzero((s["long"] | s["short"]).any(axis=0))
+        assert on.min() >= ST._slot("10:00") and on.max() <= ST._slot("15:00"), f"{fn.__name__}: outside the window"
+
+
 if __name__ == "__main__":
     test_pricing()
     print("pricing ok")
@@ -196,3 +225,5 @@ if __name__ == "__main__":
         print("verify variants ok")
         test_round12()
         print("round 12 signals and combinations ok")
+        test_round13()
+        print("round 13 signals ok")
