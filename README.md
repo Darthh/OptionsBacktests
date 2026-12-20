@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/showcase-equity.png" alt="Cumulative R per option slot from January 2020 to November 2026 for the showcase, N171, N173 and N172, on the option model (solid) and at real-quote prices (dashed); all rise steadily every year" width="900">
+  <img src="docs/assets/showcase-equity.png" alt="Cumulative R per option slot from January 2020 to November 2026 for the showcase, N210, N171 and N173, on the option model (solid) and at real-quote prices (dashed); all rise steadily every year" width="900">
 </p>
 
 <h1 align="center">NakedOptionsBacktests</h1>
 
-<p align="center"><strong>Which same-day QQQ option strategies pass all four research tests?</strong><br>N171, N173 and N172 lead the 385-trial scorecard. All three pass parameter sensitivity, walk-forward efficiency, Monte Carlo reshuffling and deflated Sharpe under both simulated pricing models.</p>
+<p align="center"><strong>Which same-day QQQ option strategies pass all four research tests?</strong><br>N210, N171 and N173 lead the 405-trial scorecard. All three pass parameter sensitivity, walk-forward efficiency, Monte Carlo reshuffling and deflated Sharpe under both simulated pricing models.</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c3ab" alt="MIT license"></a>
@@ -14,15 +14,15 @@
   <img src="https://img.shields.io/badge/status-research_only-dca94c" alt="Research only">
 </p>
 
-This repository trades [NasdaqBacktests](https://github.com/Darthh/NasdaqBacktests)’ rules, and many other rules, as **naked same-day (0DTE) QQQ options**: calls and puts on their own, with no second leg to cap the gain or the loss. The catalog contains **195 strategies across 12 rounds**.
+This repository trades [NasdaqBacktests](https://github.com/Darthh/NasdaqBacktests)’ rules, and many other rules, as **naked same-day (0DTE) QQQ options**: calls and puts on their own, with no second leg to cap the gain or the loss. The catalog contains **215 strategies across 13 rounds**.
 
 - **Rounds 1–9** used a return cutoff. [N149, N142 and N115](#round-9-the-highest-r-per-slot) led by R per slot.
-- **Rounds 10–12** use the [four-test scorecard](#the-quant-scorecard). [Round 12](#round-12) adds six directional rules, six short strangles and eight combinations.
+- **Rounds 10–13** use the [four-test scorecard](#the-quant-scorecard). [Round 12](#round-12) adds six directional rules, six short strangles and eight combinations. [Round 13](#round-13-qlib-rd-agent-d-tale-and-arcticdb-on-the-winners) adds Qlib Alpha158 factors, a rolling model and D-Tale's outlier rule, alone and mixed with the winners.
 - **[The showcase](#the-showcase-most-tests-passed) is the three that pass the most of those tests.** They mix a breakout that buys options with calm-day short strangles that sell them.
 
 **1R** is the most one trade is set to lose: for a bought option, the premium plus costs; for a sold pair, what buying it back at its stop costs, net of the credit, plus costs. Results are in **R per option slot**: net R divided by the most options open at once.
 
-**Research results.** Both pricing modes simulate fills. One adjusts model prices using 96 sessions of OPRA call quotes. We have no corresponding intraday put quotes. The scorecard counts 385 trials on the same dataset. See [the option model](#the-option-model).
+**Research results.** Both pricing modes simulate fills. One adjusts model prices using 96 sessions of OPRA call quotes. We have no corresponding intraday put quotes. The scorecard counts 405 trials on the same dataset. See [the option model](#the-option-model).
 
 ## Contents
 
@@ -32,6 +32,7 @@ This repository trades [NasdaqBacktests](https://github.com/Darthh/NasdaqBacktes
 - [Showcase results in detail](#showcase-results-in-detail)
 - [The quant scorecard](#the-quant-scorecard)
 - [Round 12 and all 20 new strategies](#round-12)
+- [Round 13: Qlib, RD-Agent, D-Tale and ArcticDB on the winners](#round-13-qlib-rd-agent-d-tale-and-arcticdb-on-the-winners)
 - [Round 9: the highest R per slot](#round-9-the-highest-r-per-slot)
 - [What round 9 changed](#what-round-9-changed)
 - [All 11 survivors, January 2020 – November 2026](#all-11-survivors-january-2020--november-2026)
@@ -57,46 +58,48 @@ This repository trades [NasdaqBacktests](https://github.com/Darthh/NasdaqBacktes
 
 ## The showcase: most tests passed
 
-**N171, N173 and N172 pass all four tests on both the original model and the model fitted to OPRA call quotes.**
+**N210, N171 and N173 pass all four tests on both the original model and the model fitted to OPRA call quotes.**
 
 They are ranked by tests passed, not by R. [`scorecard.py`](scorecard.py) orders every strategy it scores by tests passed at real quotes, then tests passed on the model, then the Sharpe ratio at real quotes, and writes the order as `showcase` in [`results/scorecard.json`](results/scorecard.json).
-- **N174 ranks fourth.** Its fitted return is +349.1R per slot. Its deflated Sharpe fell from 0.971 to 0.940 when the trial count and distribution of 2024 Sharpe ratios were updated. The cutoff is 0.95.
+- **N210 (round 13) is N171 with a filter, not a new idea.** It takes N171's Camarilla breakouts only while a vote of five Qlib Alpha158 factors leans the same way. With it N210 makes 1,354 breakout trades to N171's 1,399, and the two correlate 0.99 day by day at real quotes. It leads on the Sharpe ratio at real quotes, 4.30 against 4.27, a difference no test here can tell from noise.
+- **Three more pass all four at real quotes.** In order: N211 (round 13: N173 with the same vote, correlation 1.0), N172 and N214 (round 13: Alpha158 range-position breakouts in the money plus the two strangles, deflated Sharpe exactly at the 0.95 line).
+- **N174 now passes 3 of 4.** At 405 tries its deflated Sharpe at real quotes is 0.731.
 - **Round 9's top 3 by R (N149, N142, N115) pass 2 of 4.**
 
 Each showcase strategy runs two ideas side by side, every piece on its own option slot:
-- **A breakout that buys a call or a put when the market runs.** N171 and N172 use Camarilla pivot breakouts; N173 uses z-score momentum.
+- **A breakout that buys a call or a put when the market runs.** N210 and N171 use Camarilla pivot breakouts (N210 only with the vote); N173 uses z-score momentum.
 - **Calm-day short strangles.** On sessions when VXN sits below its recent median, they sell a far-out call and put at 10:00, and again at 10:30.
 
 Breakouts earn on days that run and strangles on days that don't. In N171 their daily results correlate at −0.21, and on 42% of the days the strangles lose, the breakout makes money.
 
-| | **N171** | **N173** | **N172** |
+| | **N210** | **N171** | **N173** |
 | --- | --- | --- | --- |
-| Pieces | Camarilla breakouts + strangles at 10:00 and 10:30 | Z-score momentum, 0.5 in the money + strangles at 10:00 and 10:30 | Camarilla breakouts, 0.5 in the money + strangles at 10:00 (stop 2×) and 10:30 |
+| Pieces | Camarilla breakouts the Alpha158 vote agrees with + strangles at 10:00 and 10:30 | Camarilla breakouts + strangles at 10:00 and 10:30 | Z-score momentum, 0.5 in the money + strangles at 10:00 and 10:30 |
 | Option slots | 3 | 3 | 3 |
 | **Scorecard at real quotes** | **4 of 4** | **4 of 4** | **4 of 4** |
 | Scorecard on the model | 4 of 4 | 4 of 4 | 4 of 4 |
-| 1. Sensitivity (strike × first entry), real quotes | 8 of 8, lowest +235.8R a slot | 8 of 8, lowest +169.6R | 8 of 8, lowest +156.5R |
-| 2. Walk-forward efficiency, real quotes | 82% | 107% | 90% |
-| 3. Reshuffle, real quotes: worst 1 in 20 drawdown (limit 15R) | 8.4R | 7.4R | 6.7R |
-| 4. Deflated Sharpe at 385 tries, OPRA fit | 1.000 (Sharpe 4.27) | 0.999 (Sharpe 4.24) | 0.997 (Sharpe 4.14) |
-| R a slot, Jan 2020 – Nov 2026: model · real quotes | +396.2R · +319.6R | +347.8R · +263.9R | +283.5R · +222.9R |
+| 1. Sensitivity (strike × first entry), real quotes | 8 of 8, lowest +234.0R a slot | 8 of 8, lowest +235.8R | 8 of 8, lowest +169.6R |
+| 2. Walk-forward efficiency, real quotes | 84% | 82% | 107% |
+| 3. Reshuffle, real quotes: worst 1 in 20 drawdown (limit 15R) | 8.2R | 8.4R | 7.4R |
+| 4. Deflated Sharpe at 405 tries, OPRA fit | 0.997 (Sharpe 4.30) | 0.996 (Sharpe 4.27) | 0.991 (Sharpe 4.24) |
+| R a slot, Jan 2020 – Nov 2026: model · real quotes | +393.9R · +316.7R | +396.2R · +319.6R | +347.8R · +263.9R |
 | Every year 2020–2026 positive (model and real quotes) | Yes | Yes | Yes |
-| Max drawdown a slot (model, marked each minute) | 7.0R | 4.6R | 5.1R |
-| Profit factor · win rate (model) | 1.85 · 50% | 1.77 · 52% | 1.77 · 56% |
+| Max drawdown a slot (model, marked each minute) | 7.0R | 7.0R | 4.6R |
+| Profit factor · win rate (model) | 1.87 · 50% | 1.85 · 50% | 1.77 · 52% |
 
 <p align="center">
-  <img src="docs/assets/showcase-yearly.png" alt="R per option slot by year 2020 to 2026 for N171, N173 and N172, on the model and at real-quote prices; every bar is positive" width="900">
+  <img src="docs/assets/showcase-yearly.png" alt="R per option slot by year 2020 to 2026 for N210, N171 and N173, on the model and at real-quote prices; every bar is positive" width="900">
 </p>
 
 **What could still sink them:**
 - **The puts are unchecked.** The strangles sell 0DTE puts 1.5 expected moves out. The real-quote check covers calls only, and puts take its at-the-money ratio.
-  - With a flat smile, N173 and N172 lose money (−36.7R and −29.1R a slot) and N171 keeps +16.5R.
-  - With the put wing of one-day options at the close, they keep +102R to +178R.
+  - With a flat smile, N173 loses money (−36.7R a slot); N210 and N171 keep +15.3R and +16.5R.
+  - With the put wing of one-day options at the close, they keep +127R to +178R.
 - **Seven months of quotes stand in for seven years.** The real-quote fit comes from November 2025 to June 2026.
 - **Stops may slip.** The model filled every strangle stop exactly at its level; real fills on far-out 0DTE options can be worse in a fast market.
 - **A fast market costs most of the edge.** With $0.05 half spreads they keep +31R to +51R a slot.
-- **It is one bet on calm-day premium.** The three share the same strangles, and the strangles make most of the R: +795R of N171's +1,189R in total.
-- **No year is out of sample.** Strategy selection used the same 2020–2026 data. Adjusting for 385 trials cannot replace validation on fresh data.
+- **It is one bet on calm-day premium.** The three share the same strangles, and the strangles make most of the R: +795R of N210's +1,182R in total.
+- **No year is out of sample.** Strategy selection used the same 2020–2026 data. Adjusting for 405 trials cannot replace validation on fresh data.
 
 ## The showcase, exactly
 
@@ -109,9 +112,10 @@ Each piece holds its own option slot and nothing caps them together, so up to th
 
 | Piece | Rule |
 | --- | --- |
-| Camarilla breakout (N38, round 3) | From the previous session's high H, low L and close C: H4 = C + 1.1 (H − L) / 2, L4 = C − 1.1 (H − L) / 2. A close above H4 buys the call, below L4 the put, from 10:00 with the last signal before 15:00. Sell on a close back inside H3 / L3 (C ± a quarter of 1.1 (H − L)), or at 15:30. Re-armed after a close back inside H4 / L4. N171 buys 0.25 expected moves out of the money; N172 buys 0.5 in the money. |
+| Camarilla breakout (N38, round 3) | From the previous session's high H, low L and close C: H4 = C + 1.1 (H − L) / 2, L4 = C − 1.1 (H − L) / 2. A close above H4 buys the call, below L4 the put, from 10:00 with the last signal before 15:00. Sell on a close back inside H3 / L3 (C ± a quarter of 1.1 (H − L)), or at 15:30. Re-armed after a close back inside H4 / L4. Options 0.25 expected moves out of the money (N210, N171). |
+| Alpha158 vote (N210, round 13) | The mean of five Qlib Alpha158 factors over the last 20 M5 candles: RSV (2 × where the close sits in the 20-candle range − 1), IMXD (whether the high came after the low), CNTD (up candles minus down candles, as shares), SUMD (net move ÷ the sum of the moves' sizes) and sign(slope) × R² of the closes. Each runs about −1 to +1. A Camarilla call needs the vote above 0 at its signal candle, a put below 0. |
 | Z-score momentum (N23, round 2) | Every 15 minutes from 10:00 to 15:00, z = ln(close ÷ 09:30 open) ÷ (VXN × √variance time since 09:30). Above +0.6 buy the call, below −0.6 the put, 0.5 expected moves in the money (N173). Sell when z is back through 0 at a 15-minute mark, or at 15:30. The next signal can open at once. |
-| Calm-day strangle | Only on sessions whose prior VXN close is below its median of the previous 60 sessions. At 10:00, and separately at 10:30, sell a call and a put 1.5 expected moves out of the money. Buy the pair back when it costs 1.5× the credit (N172's 10:00 strangle: 2×); otherwise both expire at 16:00. |
+| Calm-day strangle | Only on sessions whose prior VXN close is below its median of the previous 60 sessions. At 10:00, and separately at 10:30, sell a call and a put 1.5 expected moves out of the money. Buy the pair back when it costs 1.5× the credit; otherwise both expire at 16:00. |
 | Expected move | Spot × at-the-money volatility × √(variance left to 16:00). Strikes rounded to $1. |
 | Costs | $0.01 half spread plus $0.40 commission and fees per contract, on each side. |
 
@@ -119,15 +123,14 @@ Each piece holds its own option slot and nothing caps them together, so up to th
 
 | Piece | Trades | A session | Average 1R a contract | Average, 2020 → 2026 | Largest 1R | Average premium or credit |
 | --- | --- | --- | --- | --- | --- | --- |
+| Camarilla with the vote, 0.25 out (N210) | 1,354 | 0.79 | $88 | $63 → $153 | $425 | $86 premium |
 | Camarilla, 0.25 out (N171) | 1,399 | 0.82 | $89 | $64 → $155 | $425 | $87 premium |
-| Camarilla, 0.5 in the money (N172) | 1,399 | 0.82 | $210 | $152 → $371 | $1,067 | $208 premium |
 | Z-score, 0.5 in the money (N173) | 1,819 | 1.06 | $222 | $162 → $378 | $1,040 | $221 premium |
-| Two strangles, stop 1.5× (N171, N173) | 1,788 (894 each) | 1.05 | $23 | $19 → $35 | $54 | $35 credit a pair ($21–$53 for the middle 80%) |
-| Two strangles, 10:00 stop 2× (N172) | 1,788 | 1.05 | $32 | $25 → $51 | $101 | $35 credit a pair |
+| Two strangles, stop 1.5× (all three) | 1,788 (894 each) | 1.05 | $23 | $19 → $35 | $54 | $35 credit a pair ($21–$53 for the middle 80%) |
 
-- **Equal R a slot means unequal contracts.** A strangle's 1R is about a quarter of a Camarilla option's ($23 against $89). Risking the same on every slot means selling about four strangle pairs for each breakout option in N171, and six to ten for the in-the-money breakouts of N172 and N173.
+- **Equal R a slot means unequal contracts.** A strangle's 1R is about a quarter of a Camarilla option's ($23 against $88–$89). Risking the same on every slot means selling about four strangle pairs for each breakout option in N210 and N171, and about ten for N173's in-the-money z-score options.
 - **Naked selling needs margin, not just the premium.** Under standard Reg T rules, a naked short option needs about 20% of the underlying less the out-of-the-money amount, plus its premium; a strangle needs that for one side plus the other side's premium. At 2026's average QQQ ($684) that is roughly $13,000 a pair. Portfolio margin is lower, and many brokers allow naked 0DTE selling only at their highest options level. Several pairs a slot is a large account.
-- **The strangles keep the credit 61% of the time.** The rest are bought back at the stop: 691 of N171's 1,788 pairs.
+- **The strangles keep the credit 61% of the time.** The rest are bought back at the stop: 691 of the 1,788 pairs.
 - **The worst drawdowns were 4.6R to 7.0R a slot** (model, marked each minute). On a slot sized to risk $100 a trade, that is $460 to $700.
 
 ## Showcase results in detail
@@ -136,25 +139,26 @@ Every figure here is read from [`results/verify.json`](results/verify.json) (the
 
 ### Showcase by period (model, R a slot)
 
-| Period | N171 | N173 | N172 |
+| Period | N210 | N171 | N173 |
 | --- | --- | --- | --- |
-| 2020–2023 | +217.5R, PF 1.76, DD 7.0R, 1,927 trades | +173.4R, PF 1.60, DD 4.6R, 2,194 trades | +155.9R, PF 1.68, DD 5.1R, 1,927 trades |
-| 2024–2025 | +117.5R, PF 1.93, DD 4.0R, 860 trades | +109.1R, PF 1.93, DD 3.2R, 975 trades | +78.3R, PF 1.77, DD 3.6R, 860 trades |
-| 2026 to 30 Nov | +61.1R, PF 2.17, DD 4.9R, 400 trades | +65.3R, PF 2.43, DD 3.2R, 438 trades | +49.3R, PF 2.27, DD 2.9R, 400 trades |
-| Jan 2020 – Nov 2026 | **+396.2R**, PF 1.85, DD 7.0R, 3,187 trades | **+347.8R**, PF 1.77, DD 4.6R, 3,607 trades | **+283.5R**, PF 1.77, DD 5.1R, 3,187 trades |
+| 2020–2023 | +213.3R, PF 1.76, DD 7.0R, 1,902 trades | +217.5R, PF 1.76, DD 7.0R, 1,927 trades | +173.4R, PF 1.60, DD 4.6R, 2,194 trades |
+| 2024–2025 | +120.4R, PF 1.98, DD 4.0R, 845 trades | +117.5R, PF 1.93, DD 4.0R, 860 trades | +109.1R, PF 1.93, DD 3.2R, 975 trades |
+| 2026 to 30 Nov | +60.3R, PF 2.17, DD 5.4R, 395 trades | +61.1R, PF 2.17, DD 4.9R, 400 trades | +65.3R, PF 2.43, DD 3.2R, 438 trades |
+| Jan 2020 – Nov 2026 | **+393.9R**, PF 1.87, DD 7.0R, 3,142 trades | **+396.2R**, PF 1.85, DD 7.0R, 3,187 trades | **+347.8R**, PF 1.77, DD 4.6R, 3,607 trades |
 
 - **The quietest years were 2020 and 2023.** 2026 has been as strong as any year.
 - **The edge did not fade.** The profit factor is highest in 2026, the opposite of round 9's three, whose 2026 was their thinnest year.
+- **The vote's trade-off.** N210 gives up 4.2R a slot on 2020–2023 and gains 2.9R on 2024–2025, against N171.
 
 ### Showcase robustness (model, R a slot)
 
 <p align="center">
-  <img src="docs/assets/showcase-stress.png" alt="R per slot under every stress test for N171, N173 and N172: green every year positive, teal positive with a losing year, red a loss; only the flat smile for N173 and N172 is red" width="900">
+  <img src="docs/assets/showcase-stress.png" alt="R per slot under every stress test for N210, N171 and N173: green every year positive, teal positive with a losing year, red a loss; only the flat smile for N173 is red" width="900">
 </p>
 
-- **61 of the 63 stressed runs make money.** The two losers are N173 and N172 with a flat smile.
+- **68 of the 69 stressed runs make money.** The one loser is N173 with a flat smile.
 - **These strategies want dearer options.** Volatility ×1.1 and ×1.2 raise their R and ×0.9 lowers it, the reverse of round 9's buyers.
-- **Costs bite but do not sink them.** With $0.02 half spreads and $0.65 fees they keep +183R to +256R; with $0.05, +31R to +51R.
+- **Costs bite but do not sink them.** With $0.02 half spreads and $0.65 fees they keep +217R to +256R; with $0.05, +31R to +51R.
 - **The smile and the put wing are where they are fragile.** Strike, exit time and entry window all leave them comfortably positive.
 - **The neighbourhood holds.** All 243 neighbouring settings of each are profitable in every year from 2020 to 2026 on the model.
 
@@ -162,37 +166,41 @@ Every figure here is read from [`results/verify.json`](results/verify.json) (the
 
 Each year from 2023, the best of the 243 settings on the three years before it is traded on the unseen year. The table shows R a year on the tuning years, then on the unseen year:
 
-| Unseen year | N171 | N173 | N172 |
+| Unseen year | N210 | N171 | N173 |
 | --- | --- | --- | --- |
-| 2023 | +54.2R → +27.7R | +41.7R → +14.5R | +37.9R → +20.2R |
-| 2024 | +50.4R → +41.9R | +39.9R → +31.2R | +35.3R → +28.8R |
-| 2025 | +51.8R → +27.8R | +36.1R → +45.4R | +32.6R → +21.6R |
-| 2026 to 30 Nov | +47.3R → +67.2R | +37.5R → +71.1R | +32.3R → +51.1R |
-| **Efficiency** | **82%** | **107%** | **90%** |
+| 2023 | +55.0R → +25.8R | +54.2R → +27.7R | +41.7R → +14.5R |
+| 2024 | +48.6R → +44.1R | +50.4R → +41.9R | +39.9R → +31.2R |
+| 2025 | +50.6R → +29.5R | +51.8R → +27.8R | +36.1R → +45.4R |
+| 2026 to 30 Nov | +47.3R → +66.3R | +47.3R → +67.2R | +37.5R → +71.1R |
+| **Efficiency** | **84%** | **82%** | **107%** |
 
 - **Every unseen year is positive for all three.**
-- **On the model, the verification suite's anchored walk-forward agrees.** Re-picking every year from 2021 earns +435.4R a slot for N171, against +353.9R for the fixed setting.
+- **On the model, the verification suite's anchored walk-forward agrees.** Re-picking every year from 2021 earns +436.8R a slot for N210 and +435.4R for N171, against +350.3R and +353.9R for their fixed settings.
 
 ### Showcase luck and fragility
 
 - **Random direction.** A seeded coin picks each breakout's direction; the strangles are unchanged.
   - None of the 600 coin-flip runs reaches its strategy.
-  - Their medians are 82% (N171), 93% (N173) and 86% (N172) of the real totals, so the strangles carry most of the R and the breakout's direction adds the rest.
-- **Weekly bootstrap.** Over 362 weeks, the 95% intervals of R per trade are +0.319 to +0.428 (N171), +0.248 to +0.330 (N173) and +0.227 to +0.307 (N172), and all stay above zero on 2020–2023 alone.
-- **Deflated Sharpe.** At 385 trials the model scores are all 1.000. The OPRA fit scores are 1.000, 0.999 and 0.997.
-- **Not dependent on a few big days.** Without the best 5% of trades they still make +152.3R, +187.2R and +148.6R a slot. Round 9's three lose 337R to 460R that way.
-- **Short losing runs.** The longest losing streaks were 15, 12 and 15 trades (July 2020). The longest waits for a new equity high were 78 days (N171, 28 January – 16 April 2026), 65 days (N173, 25 February – 30 April 2020) and 75 days (N172, early 2026).
+  - Their medians are 83% (N210), 82% (N171) and 93% (N173) of the real totals, so the strangles carry most of the R and the breakout's direction adds the rest.
+- **Weekly bootstrap.** Over 362 weeks, the 95% intervals of R per trade are +0.322 to +0.432 (N210), +0.319 to +0.428 (N171) and +0.248 to +0.330 (N173), and all stay above zero on 2020–2023 alone.
+- **Deflated Sharpe.** At 405 trials the model scores are all 1.000. The OPRA fit scores are 0.997, 0.996 and 0.991.
+- **Not dependent on a few big days.** Without the best 5% of trades they still make +159.4R, +152.3R and +187.2R a slot. Round 9's three lose 337R to 460R that way.
+- **Short losing runs.** The longest losing streaks were 15, 15 and 12 trades (July 2020). The longest waits for a new equity high were 78 days for N210 and N171 (28 January – 16 April 2026) and 65 days for N173 (25 February – 30 April 2020).
 
 ## The quant scorecard
 
-[`scorecard.py`](scorecard.py) tests Round 9’s top three and all strategies from Rounds 10–12 from January 2020 through November 2026. [The results](results/scorecard.json) cover the original model and a second version calibrated to OPRA call quotes. Both simulate prices over the full period.
+[`scorecard.py`](scorecard.py) tests Round 9’s top three and all strategies from Rounds 10–13 from January 2020 through November 2026. [The results](results/scorecard.json) cover the original model and a second version calibrated to OPRA call quotes. Both simulate prices over the full period.
 
 | Test | Pass when |
 | --- | --- |
-| 1. Parameter sensitivity | The 8 settings next to the chosen one on its two main parameters: 7 or 8 of them make money. Keltner strategies: channel EMA ×0.8 / ×1 / ×1.2 × band −0.25 / 0 / +0.25 ATR. Strangles: strike −0.25 / 0 / +0.25 expected moves × buy-back stop −0.25 / 0 / +0.25 × the credit. Round 12 and mixes holding pivot or z-score breakouts: strike × first entry −15 / 0 / +15 minutes, on every member. |
+| 1. Parameter sensitivity | The 8 settings next to the chosen one on its two main parameters: 7 or 8 of them make money. Keltner strategies: channel EMA ×0.8 / ×1 / ×1.2 × band −0.25 / 0 / +0.25 ATR. Strangles: strike −0.25 / 0 / +0.25 expected moves × buy-back stop −0.25 / 0 / +0.25 × the credit. Rounds 12–13 and mixes holding pivot, z-score or Alpha158 breakouts: strike × first entry −15 / 0 / +15 minutes, on every member. |
 | 2. Walk-forward efficiency | Tune on 3 years (the best of the 243 neighbouring settings), trade the next, unseen year, for 2023–2026. R a year unseen ÷ R a year tuned is 50% or more. |
 | 3. Monte Carlo reshuffle | The same trades in 20,000 random orders, at 1% of the account per option slot (so 1/3% an option when three can be open): at most 1 in 20 orders falls past a 15% drawdown (15R a slot). |
-| 4. Deflated Sharpe ratio | At least 0.95, using the dispersion of all 195 strategies’ 2024 Sharpe ratios. The 385 trials include 20 original strategies, 197 logged variants and 168 strategies added after Round 2. The seven Round 2 picks are already in the logged variants. |
+| 4. Deflated Sharpe ratio | At least 0.95, using the dispersion of all 215 strategies’ 2024 Sharpe ratios. The 405 trials include 20 original strategies, 197 logged variants and 188 strategies added after Round 2. The seven Round 2 picks are already in the logged variants. |
+
+<p align="center">
+  <img src="docs/assets/scorecard.png" alt="Every strategy the scorecard ran, round 9's top 3 and rounds 10 to 13: Sharpe ratio at real-quote prices, coloured by tests passed; N171, N172, N173, N210, N211 and N214 pass all four" width="900">
+</p>
 
 **Real quotes.** The model's option prices were checked against real 0DTE QQQ calls (the OPRA grid: 96 sessions, November 2025 to June 2026, 10:00 to 14:45). The model priced far-out calls too high early in the day: 1.5 expected moves out at 10:00, its bid was a median 1.7× the real *ask*.
 
@@ -213,28 +221,28 @@ Three limits:
 
 At real prices the breakouts do slightly better, because the model priced near-the-money calls about 6% dearer than the market. They still fail on the same two tests:
 - **The reshuffle fails on sizing, not edge.** The 15% limit would hold at about 0.3% of the account a trade.
-- **The deflated Sharpe fails.** All three fall below the 0.95 cutoff after accounting for 385 trials.
+- **The deflated Sharpe fails.** All three fall below the 0.95 cutoff after accounting for 405 trials.
 
 ### Round 10: ten strategies built for the scorecard, on the model
 
 The user's brief (16 December 2026): ten new strategies whose only goal is the four tests, with no kill line and no goal. 49 variants were scanned (Q401–Q449) and every one was logged to [`results/search.jsonl`](results/search.jsonl):
 
 - **Keltner tweaks topped out near a 2.0 Sharpe.** That held through strikes, stops, filters and channel speeds.
-- **Selling premium went further.** N18's calm-day short strangle moved against the breakouts (correlation −0.23). Moved further out with a tighter stop, it passed on the model.
+- **Selling premium went further.** N18's calm-day short strangle moved against the breakouts (correlation −0.23). Moved further out with a tighter stop, it passed on the model at the time (365 tries); at 405 tries two of the ten still do, N165 and N167.
 - **Nine of the ten are that strangle.** N168 runs N142 beside it.
 
 | Strategy | R a slot (model) | Model: 1 · 2 · 3 · 4 | Model passed | Real quotes: R a slot | Real: 1. Sensitivity | 2. WFE | 3. Reshuffle past 15R (95th pct) | 4. DSR (Sharpe) | **Real quotes passed** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| N161 Calm-day strangle 1.5 moves out, stop 1.5x | +322.6R | 8/8 · 114% · 0.2% · 0.988 | **4 of 4** | +203.0R | 7 of 8 | 138% | 4.7% (14.9R) | 0.085 (2.52) | 3 of 4 |
-| N162 Calm-day strangle 1.5 moves out, stop 2x | +197.6R | 8/8 · 119% · 0.0% · 0.874 | 3 of 4 | +140.7R | 8 of 8 | 136% | 0.5% (11.5R) | 0.087 (2.49) | 3 of 4 |
-| N163 Calm-day strangle 1.5 moves out, stop 1.75x | +249.6R | 8/8 · 122% · 0.1% · 0.968 | **4 of 4** | +181.8R | 8 of 8 | 116% | 0.6% (12.0R) | 0.252 (2.77) | 3 of 4 |
-| N164 Calm-day strangle 1.25 moves out, stop 1.5x | +281.6R | 8/8 · 114% · 1.7% · 0.709 | 3 of 4 | +205.2R | 8 of 8 | 138% | 8.2% (16.1R) | 0.049 (2.42) | 2 of 4 |
-| N165 Calm-VXN strangle 1.5 moves out, stop 1.5x, no band filter | +407.8R | 8/8 · 120% · 0.5% · 1.000 | **4 of 4** | +260.5R | 8 of 8 | 136% | 8.0% (15.9R) | 0.299 (2.84) | 2 of 4 |
-| N166 Calm-day strangle 1.5 moves out, calm over 120 sessions | +309.6R | 8/8 · 99% · 0.2% · 0.975 | **4 of 4** | +197.8R | 7 of 8 | 111% | 5.0% (15.0R) | 0.072 (2.49) | 3 of 4 |
-| N167 Calm-day strangles at 10:00 and 11:00 (two slots) | +293.5R | 8/8 · 145% · 0.0% · 1.000 | **4 of 4** | +175.6R | 8 of 8 | 162% | 0.0% (9.0R) | 0.172 (2.68) | 3 of 4 |
-| N168 N142 and a calm-day strangle (two slots) | +418.0R | 8/8 · 97% · 4.5% · 0.665 | 3 of 4 | +380.7R | 8 of 8 | 75% | 14.8% (17.5R) | 0.167 (2.76) | 2 of 4 |
-| N169 Calm-day strangle 1.75 moves out, stop 2x | +173.2R | 8/8 · 119% · 0.1% · 0.674 | 3 of 4 | +112.6R | 8 of 8 | 136% | 1.2% (12.5R) | 0.010 (2.09) | 3 of 4 |
-| N170 Calm-day strangle 1.25 moves out, stop 1.75x | +218.3R | 8/8 · 122% · 0.4% · 0.616 | 3 of 4 | +140.5R | 8 of 8 | 116% | 6.0% (15.5R) | 0.005 (2.04) | 2 of 4 |
+| N161 Calm-day strangle 1.5 moves out, stop 1.5x | +322.6R | 8/8 · 114% · 0.2% · 0.926 | 3 of 4 | +203.0R | 7 of 8 | 138% | 4.7% (14.9R) | 0.015 (2.52) | 3 of 4 |
+| N162 Calm-day strangle 1.5 moves out, stop 2x | +197.6R | 8/8 · 119% · 0.0% · 0.655 | 3 of 4 | +140.7R | 8 of 8 | 136% | 0.5% (11.5R) | 0.017 (2.49) | 3 of 4 |
+| N163 Calm-day strangle 1.5 moves out, stop 1.75x | +249.6R | 8/8 · 122% · 0.1% · 0.858 | 3 of 4 | +181.8R | 8 of 8 | 116% | 0.6% (12.0R) | 0.074 (2.77) | 3 of 4 |
+| N164 Calm-day strangle 1.25 moves out, stop 1.5x | +281.6R | 8/8 · 114% · 1.7% · 0.390 | 3 of 4 | +205.2R | 8 of 8 | 138% | 8.2% (16.1R) | 0.007 (2.42) | 2 of 4 |
+| N165 Calm-VXN strangle 1.5 moves out, stop 1.5x, no band filter | +407.8R | 8/8 · 120% · 0.5% · 0.995 | **4 of 4** | +260.5R | 8 of 8 | 136% | 8.0% (15.9R) | 0.092 (2.84) | 2 of 4 |
+| N166 Calm-day strangle 1.5 moves out, calm over 120 sessions | +309.6R | 8/8 · 99% · 0.2% · 0.873 | 3 of 4 | +197.8R | 7 of 8 | 111% | 5.0% (15.0R) | 0.011 (2.49) | 3 of 4 |
+| N167 Calm-day strangles at 10:00 and 11:00 (two slots) | +293.5R | 8/8 · 145% · 0.0% · 0.995 | **4 of 4** | +175.6R | 8 of 8 | 162% | 0.0% (9.0R) | 0.039 (2.68) | 3 of 4 |
+| N168 N142 and a calm-day strangle (two slots) | +418.0R | 8/8 · 97% · 4.5% · 0.268 | 3 of 4 | +380.7R | 8 of 8 | 75% | 14.8% (17.5R) | 0.021 (2.76) | 2 of 4 |
+| N169 Calm-day strangle 1.75 moves out, stop 2x | +173.2R | 8/8 · 119% · 0.1% · 0.386 | 3 of 4 | +112.6R | 8 of 8 | 136% | 1.2% (12.5R) | 0.001 (2.09) | 3 of 4 |
+| N170 Calm-day strangle 1.25 moves out, stop 1.75x | +218.3R | 8/8 · 122% · 0.4% · 0.311 | 3 of 4 | +140.5R | 8 of 8 | 116% | 6.0% (15.5R) | 0.000 (2.04) | 2 of 4 |
 
 With calibrated prices, all ten fall below the deflated Sharpe threshold. Under a flat volatility smile every standalone strangle loses money. Wider spreads also eliminate most of the gains.
 
@@ -250,11 +258,11 @@ Breakouts earn on days that run and strangles on days that don't. Two strangle t
 
 | Strategy | R a slot (model) | Model: 1 · 2 · 3 · 4 | Model passed | Real quotes: R a slot | Real: 1. Sensitivity | 2. WFE | 3. Reshuffle past 15R (95th pct) | 4. DSR (Sharpe) | **Real quotes passed** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **N171** Camarilla breakouts and calm-day strangles at 10:00 and 10:30 (three slots) | +396.2R | 8/8 · 97% · 0.0% · 1.000 | **4 of 4** | +319.6R | 8 of 8 | 82% | 0.0% (8.4R) | 1.000 (4.27) | **4 of 4** |
-| **N172** Camarilla breakouts in the money and two strangles (three slots) | +283.5R | 8/8 · 103% · 0.0% · 1.000 | **4 of 4** | +222.9R | 8 of 8 | 90% | 0.0% (6.7R) | 0.997 (4.14) | **4 of 4** |
-| **N173** Z-score momentum in the money and two strangles (three slots) | +347.8R | 8/8 · 107% · 0.0% · 1.000 | **4 of 4** | +263.9R | 8 of 8 | 107% | 0.0% (7.4R) | 0.999 (4.24) | **4 of 4** |
-| **N174** Camarilla breakouts and a 10:30 strangle (two slots) | +390.4R | 8/8 · 81% · 0.4% · 0.999 | **4 of 4** | +349.1R | 8 of 8 | 63% | 1.7% (13.3R) | 0.940 (3.54) | 3 of 4 |
-| N175 Calm-day strangles at 10:00 and 10:30 (two slots) | +397.5R | 8/8 · 121% · 0.0% · 1.000 | **4 of 4** | +259.9R | 8 of 8 | 134% | 0.0% (8.8R) | 0.741 (3.28) | 3 of 4 |
+| **N171** Camarilla breakouts and calm-day strangles at 10:00 and 10:30 (three slots) | +396.2R | 8/8 · 97% · 0.0% · 1.000 | **4 of 4** | +319.6R | 8 of 8 | 82% | 0.0% (8.4R) | 0.996 (4.27) | **4 of 4** |
+| **N172** Camarilla breakouts in the money and two strangles (three slots) | +283.5R | 8/8 · 103% · 0.0% · 1.000 | **4 of 4** | +222.9R | 8 of 8 | 90% | 0.0% (6.7R) | 0.979 (4.14) | **4 of 4** |
+| **N173** Z-score momentum in the money and two strangles (three slots) | +347.8R | 8/8 · 107% · 0.0% · 1.000 | **4 of 4** | +263.9R | 8 of 8 | 107% | 0.0% (7.4R) | 0.991 (4.24) | **4 of 4** |
+| **N174** Camarilla breakouts and a 10:30 strangle (two slots) | +390.4R | 8/8 · 81% · 0.4% · 0.990 | **4 of 4** | +349.1R | 8 of 8 | 63% | 1.7% (13.3R) | 0.731 (3.54) | 3 of 4 |
+| N175 Calm-day strangles at 10:00 and 10:30 (two slots) | +397.5R | 8/8 · 121% · 0.0% · 1.000 | **4 of 4** | +259.9R | 8 of 8 | 134% | 0.0% (8.8R) | 0.436 (3.28) | 3 of 4 |
 
 **N171, N172 and N173 pass all four tests in both pricing models.** N171 is Camarilla breakouts (round 3's N38) plus calm-VXN strangles at 10:00 and 10:30, three slots:
 - **+319.6R a slot at real quotes** (+396.2R on the model).
@@ -266,7 +274,7 @@ What would sink them, from the verification suite (model prices, R a slot):
 - **They survive wider spreads.** With $0.05 spreads and $0.65 fees (a fast market) they keep +30R to +84R; with $0.02, +183R to +269R.
 - **The put wing matters.** With the put wing of one-day options at the close (c = 0.06), they keep +102R to +229R.
 - **The edge is not one lucky direction.** None of 200 random-direction controls reached any of them.
-- **N174 misses one test.** Its fitted walk-forward efficiency is 63% and its deflated Sharpe is 0.940.
+- **N174 misses one test.** Its fitted walk-forward efficiency is 63% and, at 405 tries, its deflated Sharpe is 0.731.
 
 **Execution risk.** The OPRA fit covers calls only, over seven months. Intraday bid and ask quotes for the puts, as well as achievable stop fills, remain unchecked.
 
@@ -274,7 +282,7 @@ The reshuffle drawdown is measured on closed trades in exit order. 2026 counts a
 
 ## Round 12
 
-**Seven of 20 passed three tests under the OPRA fit. None passed four.** N194 alone passed all four on the original model. It combines a pullback trade with short strangles based on balanced pressure and clustered closes. After calibration, its deflated Sharpe fell from 0.989 to 0.098. It also lost 31.67R per slot in the separate stress test with a $0.05 half spread and a $0.65 fee.
+**Seven of 20 pass three tests under the OPRA fit. None pass four.** At 385 tries N194 alone passed all four on the original model. It combines a pullback trade with short strangles based on balanced pressure and clustered closes. With round 13's 20 tries counted (405), its deflated Sharpe is 0.929 on the model and 0.018 under the OPRA fit, so it passes three on both. It also lost 31.67R per slot in the separate stress test with a $0.05 half spread and a $0.65 fee.
 
 We kept all 20 entries. The table shows cumulative R per slot from January 2020 through November 2026. The last column uses the original model with the higher costs above. The two scores count tests passed out of four.
 
@@ -298,12 +306,12 @@ We kept all 20 entries. The table shows cumulative R per slot from January 2020 
 | N191 | N184 + N185 | 2 | +174.39 | 3/4 | +112.03 | 3/4 | -49.17 |
 | N192 | N176 + N184 + N187 | 3 | +163.17 | 3/4 | +111.16 | 3/4 | -33.06 |
 | N193 | N177 + N186 + N185 | 3 | +147.68 | 3/4 | +98.26 | 3/4 | -28.13 |
-| N194 | N180 + N186 + N187 | 3 | +176.61 | 4/4 | +112.35 | 3/4 | -31.67 |
+| N194 | N180 + N186 + N187 | 3 | +176.61 | 3/4 | +112.35 | 3/4 | -31.67 |
 | N195 | N181 + N184 + N183 | 3 | +135.28 | 3/4 | +87.48 | 3/4 | -31.71 |
 
 ### Rules and research
 
-The [rules](strategies.py#L1940) use six completed five-minute bars and the preceding close at 10:30 or 11:00 New York time. A missing or incomplete bar cancels the entry. The short strangles also require the previous VXN close to fall below its preceding 60-session median.
+The [rules](strategies.py#L1949) use six completed five-minute bars and the preceding close at 10:30 or 11:00 New York time. A missing or incomplete bar cancels the entry. The short strangles also require the previous VXN close to fall below its preceding 60-session median.
 
 - **N176–N181** buy a call or put half an expected move in the money and exit at 15:30.
 - **N182–N187** sell a call and a put 1.5 expected moves out, with a stop at 1.5 times the credit and expiry at 16:00.
@@ -314,6 +322,53 @@ The 243 settings vary the lookback (5, 6 or 7 bars), signal threshold (±0.10), 
 [Qlib Alpha158](https://github.com/microsoft/qlib/blob/v0.9.7/qlib/contrib/data/loader.py) supplied the price features. We stored versioned snapshots in [ArcticDB](https://github.com/man-group/ArcticDB) and used [D-Tale](https://github.com/man-group/dtale) to inspect 2019 feature distributions. [RD-Agent’s correlation routine](https://github.com/microsoft/RD-Agent/blob/484776c211e4fbbeef03e0ec00d6bbee7362a4f4/rdagent/scenarios/qlib/developer/factor_runner.py#L35-L44) checked overlap in the 12 entry calendars across 247 tradable sessions in 2019. N176 and N182 had an entry correlation of −0.37, and N177 and N183 had −0.47. The correlations measure how often the rules flag the same days.
 
 The optional [research check](research_round12.py) reproduces those diagnostics and checks all 12 individual signals against Qlib. It ran offline with Python 3.11, pyqlib 0.9.7, ArcticDB 7.3.0, D-Tale 3.23.0 and the linked RD-Agent checkout on the Python path. Run `python research_round12.py` in that research environment. It writes snapshots under `data/round12`. The strategies and scorecard use the regular project dependencies.
+
+## Round 13: Qlib, RD-Agent, D-Tale and ArcticDB on the winners
+
+The user's brief (20 December 2026): 20 new strategies drawn from Microsoft's [Qlib](https://github.com/microsoft/qlib) and [RD-Agent](https://github.com/microsoft/RD-Agent) and Man Group's [ArcticDB](https://github.com/man-group/ArcticDB) and [D-Tale](https://github.com/man-group/dtale), some new on their own and some mixing new pieces with the winners. Round 12 was written at the same time by another agent with the same brief, so round 13 starts at N196.
+
+**Three of the 20 pass all four tests at real quotes: N210, N211 and N214.** Ten pass all four on the model. Two of the three are near copies of earlier winners:
+- **N210 is N171 and N211 is N173**, each with a vote of five Alpha158 factors as a filter on the breakout. The vote rarely disagrees with a breakout, so they correlate 0.99 and 1.0 day by day with their parents. RD-Agent's own rule drops a new factor that correlates 0.99 with a kept one; by it, both are duplicates.
+- **N214 is the one new pass.** It swaps N171's Camarilla breakouts for Alpha158 range-position (RSV) breakouts half a move in the money, beside the same two strangles. Its deflated Sharpe at real quotes is 0.950, exactly on the line.
+
+The [rules](strategies.py#L2089), each with its idea and source, follow round 12's in `strategies.py`. What each repository gave:
+- **Qlib.** The [Alpha158](https://github.com/microsoft/qlib/blob/main/qlib/contrib/data/loader.py) factor expressions (RSV, IMXD, CNTD, SUMD, KLEN, KSFT, RSQR, RESI) at its windows, on 5-minute candles with overnight history. Its `AverageEnsemble` (an equal-weight vote) and its rolling workflow: a ridge regression of the rest-of-session return on 16 features, refitted each month on the 252 sessions before it.
+- **D-Tale.** Its outlier rule ([`calc_outlier_range`](https://github.com/man-group/dtale/blob/master/dtale/views.py): Tukey's fences, Q1 − 1.5 IQR and Q3 + 1.5 IQR), used as a breakout on the move since the open (N204) and to skip strangles on sessions whose gap or previous range is an outlier (N205).
+- **RD-Agent.** Its factor loop: propose, code, test, keep what beats the best so far. Batch A (N196–N205) was written before any of it ran; batch B (N206–N215) after, from batch A's results at real quotes, mixing its best pieces with N171, N173 and N149.
+- **ArcticDB.** No trading rule. [`snapshot.py`](snapshot.py) stores the 2,700,345 minute bars, 2,000 daily VXN rows and 75,282 OPRA quotes this round ran on in a versioned local library and pins them in the snapshot `round13`. [`results/snapshot.json`](results/snapshot.json) records each version and SHA-256 hash, so a later test can read back exactly these rows.
+
+| Strategy | R a slot (model) | Model: 1 · 2 · 3 · 4 | Model passed | Real quotes: R a slot | Real: 1. Sensitivity | 2. WFE | 3. Reshuffle past 15R (95th pct) | 4. DSR (Sharpe) | **Real quotes passed** |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| N196 Alpha158 IMXD: the high after the low | +225.2R | 8/8 · 21% · 100.0% · 0.000 | 1 of 4 | +280.2R | 8 of 8 | 29% | 100.0% (78.8R) | 0.000 (1.00) | 1 of 4 |
+| N197 Alpha158 RSV: a close at the top of 60 candles | +337.3R | 8/8 · 36% · 100.0% · 0.000 | 1 of 4 | +385.9R | 8 of 8 | 48% | 100.0% (47.8R) | 0.000 (1.66) | 1 of 4 |
+| N198 Alpha158 CNTD: more up candles than down | +226.8R | 8/8 · 20% · 100.0% · 0.000 | 1 of 4 | +261.9R | 8 of 8 | 28% | 100.0% (43.7R) | 0.000 (1.25) | 1 of 4 |
+| N199 Alpha158 SUMD: net move over the path | +148.1R | 8/8 · 57% · 100.0% · 0.000 | 2 of 4 | +170.6R | 8 of 8 | 57% | 100.0% (48.8R) | 0.000 (1.00) | 2 of 4 |
+| N200 Alpha158 KLEN and KSFT: a wide candle closing at its end | +230.0R | 8/8 · 41% · 100.0% · 0.000 | 1 of 4 | +256.5R | 8 of 8 | 45% | 100.0% (73.5R) | 0.000 (1.02) | 1 of 4 |
+| N201 Alpha158 RSQR and RESI: a pullback to a straight line | -1.8R | 4/8 · 37% · 100.0% · 0.000 | 0 of 4 | +18.2R | 5 of 8 | 42% | 100.0% (56.4R) | 0.000 (0.18) | 0 of 4 |
+| N202 Qlib ensemble: five Alpha158 factors vote | +242.3R | 8/8 · 42% · 100.0% · 0.000 | 1 of 4 | +288.4R | 8 of 8 | 50% | 100.0% (72.8R) | 0.000 (1.06) | 2 of 4 |
+| N203 Qlib rolling model: Alpha158 features, refitted each month | +270.9R | 8/8 · 50% · 100.0% · 0.000 | 2 of 4 | +316.7R | 8 of 8 | 63% | 100.0% (44.1R) | 0.000 (1.58) | 2 of 4 |
+| N204 D-Tale outliers: a move since the open past Tukey's fence | +15.7R | 8/8 · 174% · 66.4% · 0.000 | 2 of 4 | +16.1R | 8 of 8 | 169% | 69.5% (27.1R) | 0.000 (0.26) | 2 of 4 |
+| N205 Calm-VXN strangles at 10:00 and 10:30, outlier sessions skipped (two slots) | +383.2R | 8/8 · 122% · 0.0% · 1.000 | **4 of 4** | +248.9R | 8 of 8 | 135% | 0.0% (8.8R) | 0.339 (3.18) | 3 of 4 |
+| N206 N171 plus the Qlib rolling model (four slots) | +364.9R | 8/8 · 87% · 0.0% · 1.000 | **4 of 4** | +318.9R | 8 of 8 | 62% | 0.0% (8.3R) | 0.911 (3.76) | 3 of 4 |
+| N207 N173 plus the Qlib rolling model (four slots) | +328.6R | 8/8 · 96% · 0.0% · 1.000 | **4 of 4** | +277.1R | 8 of 8 | 70% | 0.0% (7.7R) | 0.864 (3.70) | 3 of 4 |
+| N208 Alpha158 RSV breakouts and two calm-day strangles (three slots) | +377.5R | 8/8 · 94% · 0.0% · 1.000 | **4 of 4** | +301.9R | 8 of 8 | 93% | 0.2% (10.7R) | 0.802 (3.62) | 3 of 4 |
+| N209 Qlib rolling model and two calm-day strangles (three slots) | +355.3R | 8/8 · 102% · 0.0% · 1.000 | **4 of 4** | +278.9R | 8 of 8 | 88% | 0.1% (9.8R) | 0.737 (3.56) | 3 of 4 |
+| **N210** Camarilla breakouts the Alpha158 vote agrees with, and two strangles (three slots) | +393.9R | 8/8 · 96% · 0.0% · 1.000 | **4 of 4** | +316.7R | 8 of 8 | 84% | 0.0% (8.2R) | 0.997 (4.30) | **4 of 4** |
+| **N211** Z-score momentum the vote agrees with, in the money, and two strangles (three slots) | +348.0R | 8/8 · 107% · 0.0% · 1.000 | **4 of 4** | +264.0R | 8 of 8 | 106% | 0.0% (7.4R) | 0.991 (4.24) | **4 of 4** |
+| N212 One slot: three speeds with the Alpha158 vote | +516.6R | 8/8 · 70% · 100.0% · 0.000 | 2 of 4 | +565.3R | 8 of 8 | 72% | 100.0% (48.4R) | 0.000 (1.94) | 2 of 4 |
+| N213 The SOTA pool: Camarilla, z-score, rolling model and two strangles (five slots) | +341.6R | 8/8 · 85% · 0.0% · 0.996 | **4 of 4** | +309.4R | 8 of 8 | 67% | 0.0% (6.8R) | 0.843 (3.65) | 3 of 4 |
+| **N214** Alpha158 RSV breakouts in the money and two strangles (three slots) | +326.9R | 8/8 · 108% · 0.0% · 1.000 | **4 of 4** | +241.8R | 8 of 8 | 108% | 0.0% (8.0R) | 0.950 (3.95) | **4 of 4** |
+| N215 Rolling model and RSV breakouts with two strangles (four slots) | +350.8R | 8/8 · 88% · 0.0% · 0.970 | **4 of 4** | +305.6R | 8 of 8 | 62% | 0.1% (9.8R) | 0.413 (3.27) | 3 of 4 |
+
+What batch A showed (real quotes, R a slot, January 2020 – November 2026):
+- **Alpha158 factors trade like round 9's breakouts.** Alone they make +171R to +386R a slot with Sharpe ratios of 1.0 to 1.7, and every one loses 2026. They pass parameter sensitivity but fail the reshuffle and the deflated Sharpe.
+- **The rolling model (N203) is the least like the old winners.** +316.7R a slot, Sharpe 1.58, correlation 0.44 with N149, but it loses 2021 and 2026.
+- **Two ideas did not work.** The pullback to a straight line (N201) is about flat, and the Tukey breakout (N204) trades rarely and makes +16R.
+- **D-Tale's outlier filter changed little.** N205's strangles track N175's at 0.98 and their Sharpe ratio is slightly lower (3.18 against 3.28).
+
+What batch B showed: every mix is positive in every year at real quotes, with Sharpe ratios of 3.3 to 4.3. By RD-Agent's keep-the-best rule only N210 beats its parent, by 0.03 of Sharpe. Adding the rolling model to N171 or N173 (N206, N207) lowered the Sharpe ratio to 3.7–3.8 and the deflated Sharpe below 0.95. The vote did nothing for N149 (N212: 2 of 4, as before).
+
+The same tests and limits as rounds 10–12 apply here: puts are priced by the model, the real-quote fit is seven months of calls, and every year from 2020 was seen while choosing batch B.
 
 ## Round 9: the highest R per slot
 
@@ -565,9 +620,9 @@ flowchart TB
     PREP --> ENG["engine.run(strategy)<br/>signals · strike · option value each minute"]
     SRCH["search.py (round 2)<br/>77 variants → results/search.jsonl"] -->|"picks N21–N27"| STR
     ENG --> SRCH
-    STR["strategies.py<br/>195 strategies"] --> RUN["run.py<br/>Rounds 1–9 use a return cutoff · Rounds 10–12 run in full"]
+    STR["strategies.py<br/>215 strategies"] --> RUN["run.py<br/>Rounds 1–9 use a return cutoff · Rounds 10–13 run in full"]
     ENG --> RUN
-    RUN --> RES["results/results.json<br/>195 entries · 11 Round 9 survivors"]
+    RUN --> RES["results/results.json<br/>215 entries · 11 Round 9 survivors"]
     RES --> VER["verify.py<br/>NasdaqBacktests' suite on survivors and scorecard entries<br/>stress · window · 243 neighbours · walk-forward<br/>coin flips · bootstrap · DSR · fragility"]
     OB -->|"OPRA 0DTE call asks"| RC["realcheck.py<br/>calls at real asks vs the model"]
     VER --> SC["scorecard.py<br/>model and OPRA fit"]
@@ -1043,7 +1098,7 @@ KC1’s +221.6R was a bug: four new families did not apply the 10:00–15:00 ent
 
 ## Dashboard and API
 
-The All 195 tab lists every strategy and shows both scores for Rounds 10–12. The verdict, trades and robustness tabs still focus on the Round 9 leaders by R per slot (N149, N142 and N115). See [the scorecard](results/scorecard.json) for the full rankings.
+The All 215 tab lists every strategy and shows both scores for Rounds 10–13. The verdict, trades and robustness tabs still focus on the Round 9 leaders by R per slot (N149, N142 and N115). See [the scorecard](results/scorecard.json) for the full rankings.
 
 ```sh
 python app.py
@@ -1058,7 +1113,7 @@ Opens `http://127.0.0.1:8767`. The server binds to localhost only, and answers o
 | Tab | What it shows |
 | --- | --- |
 | Verdict | Headline metrics for the selected strategy, the bottom line, the top 3 side by side by year from 2020, the equity curve with 2024’s kill test shaded, results by period and net R by year. |
-| All 195 | Results, sources and trade types for the entire catalog. The result column distinguishes the early cutoff from later model and OPRA fit scores. |
+| All 215 | Results, sources and trade types for the entire catalog. The result column distinguishes the early cutoff from later model and OPRA fit scores. |
 | Robustness | The real-money check, then every stress test by family (costs, the option model, strike, exit, entry window), with each year from 2020 to 2026. |
 | Luck tests | Coin-flip histogram, weekly bootstrap (2020–2026 and 2020–2023 alone), deflated Sharpe, how the strategy trades, and the distribution of R per option. |
 | Trades | Every option, filterable by year, type, result and playbook. Click one to draw that session’s QQQ candles with EMA16, the noise band, the strike, entry and exit. Deep link: `#trades=2024-04-04`. |
@@ -1067,7 +1122,7 @@ Opens `http://127.0.0.1:8767`. The server binds to localhost only, and answers o
 The **strategy picker** switches every tab. Add `?s=N115` to the URL to open on a strategy. The session chart always draws the noise band and EMA16; the Keltner channel and the z-score are not drawn.
 
 <p align="center">
-  <img src="docs/assets/dashboard-all.png" alt="Earlier dashboard with the first 160 strategies: every strategy's 2024 result against the kill line and its total if it survived" width="900">
+  <img src="docs/assets/dashboard-all.png" alt="Dashboard All 215 tab: the scoreboard summary for rounds 1 to 13, then every strategy in the order written with its 2024 result against the kill line and its total if it survived" width="900">
 </p>
 
 | Endpoint | Behaviour |
@@ -1095,11 +1150,12 @@ All of it is built by OptionsBacktests’ `fetch_data.py` and published month by
 ```text
 NakedOptionsBacktests/
 ├── engine.py            option model, single-option and pair pricing, the trade loop, portfolios, statistics
-├── strategies.py        all 195 strategies, in the order written, with the idea, source and exact rules of each
+├── strategies.py        all 215 strategies, in the order written, with the idea, source and exact rules of each
 ├── search.py            round 2: every searched variant, by batch -> results/search.jsonl
 ├── run.py               the kill rule (+127R a slot in 2024), the survivors from 2020, the ranking -> results/results.json
 ├── verify.py            verification suite for survivors and scorecard strategies -> results/verify.json
-├── scorecard.py         four tests on Round 9’s top three and Rounds 10–12 -> results/scorecard.json
+├── scorecard.py         four tests on Round 9’s top three and Rounds 10–13 -> results/scorecard.json
+├── snapshot.py          round 13: the bars, VXN file and OPRA grid frozen in a versioned ArcticDB library -> results/snapshot.json
 ├── research_round12.py  optional offline comparison with Qlib and entry overlap analysis
 ├── realcheck.py         single calls at real OPRA asks vs the model -> results/realcheck.json
 ├── report.py            dashboard data and README charts -> results/dashboard.json, docs/assets/
@@ -1107,7 +1163,7 @@ NakedOptionsBacktests/
 ├── test_engine.py       self-checks: parity, intrinsic value, no strike arbitrage, R bounds, stops, new signals
 ├── ui/                  index.html, app.js, style.css (FearGreedFlow dark), Chart.js, Inter
 ├── data/                vol_profile.json and sources.json; the bars are read from OptionsBacktests' data folder
-├── results/             results.json, search.jsonl, verify.json, scorecard.json, realcheck.json, dashboard.json
+├── results/             results.json, search.jsonl, verify.json, scorecard.json, realcheck.json, dashboard.json, snapshot.json
 └── docs/assets/         charts and dashboard screenshots used here
 ```
 
@@ -1117,6 +1173,7 @@ NakedOptionsBacktests/
 
 - Python **3.10 or newer**.
 - `numpy`, `pandas`, `scipy`, `pandas_market_calendars` and `matplotlib` (see [`requirements.txt`](requirements.txt)).
+- Optional: `arcticdb` for [`snapshot.py`](snapshot.py) only.
 - A modern browser. No Node.js, build step or API keys.
 
 ### Look at the results
@@ -1138,11 +1195,13 @@ Clone [Nasdaq-QQQ-Options-Data](https://github.com/Darthh/Nasdaq-QQQ-Options-Dat
 git clone https://github.com/Darthh/Nasdaq-QQQ-Options-Data.git ../Nasdaq-QQQ-Options-Data
 python ../Nasdaq-QQQ-Options-Data/rebuild.py
 python test_engine.py     # self-checks
-python run.py --all       # run all 195 strategies with their round-specific rules
+python run.py --all       # run all 215 strategies with their round-specific rules
 python verify.py          # the verification suite for the 11 survivors: 5,286 runs (about an hour on 20 cores)
 python verify.py N161 N162 N163 N164 N165 N166 N167 N168 N169 N170 N171 N172 N173 N174 N175   # rounds 10 and 11
 python verify.py N176 N177 N178 N179 N180 N181 N182 N183 N184 N185 N186 N187 N188 N189 N190 N191 N192 N193 N194 N195   # round 12
-python scorecard.py       # the four-test quant scorecard, model and real quotes (about an hour)
+python verify.py N196 N197 N198 N199 N200 N201 N202 N203 N204 N205 N206 N207 N208 N209 N210 N211 N212 N213 N214 N215   # round 13
+python scorecard.py       # the four-test quant scorecard, model and real quotes (about two hours)
+python snapshot.py round13   # optional (pip install arcticdb): freeze the data in a versioned ArcticDB library
 python realcheck.py       # single calls at real OPRA asks vs the model
 python report.py          # dashboard data and README charts (round 9's top 3 and the showcase)
 python app.py
@@ -1160,8 +1219,9 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 | `python run.py [--all \| N115 N125 ...]` | Run the protocol for new strategies and earlier survivors (strategies already killed keep their rows), for every strategy with `--all`, or only the named ones; write every row and the top 3 to `results/results.json`. |
 | `python search.py <batch> [...]` | Run round 2’s named batches and append each new variant to `results/search.jsonl`; `--count` prints how many have been tried. |
 | `python verify.py [N115 ...]` | NasdaqBacktests’ verification suite on January 2020 – November 2026 (every survivor by default), in parallel on every core but four; entries in `results/verify.json` are replaced by key. |
-| `python scorecard.py` | The four-test quant scorecard (parameter sensitivity, walk-forward efficiency, Monte Carlo reshuffle, deflated Sharpe) on the top 3 and rounds 10–12, on the model (from `results/verify.json`) and at real-quote prices (`realcheck.opra_fit`, the 243 settings run again); writes `results/scorecard.json`. |
+| `python scorecard.py` | The four-test quant scorecard (parameter sensitivity, walk-forward efficiency, Monte Carlo reshuffle, deflated Sharpe) on the top 3 and rounds 10–13, on the model (from `results/verify.json`) and at real-quote prices (`realcheck.opra_fit`, the 243 settings run again); writes `results/scorecard.json`. With keys (`python scorecard.py N196 ...`) only those are scored in full; the rest keep tests 1–3 and re-run 3–4, so the deflated Sharpe counts every new try. |
 | `python realcheck.py` | Single calls at real OPRA asks against the model. |
+| `python snapshot.py [name]` | Write the minute bars, the daily VXN file and the OPRA grid to a local ArcticDB library (`data/arctic`, not committed) as new versions when they changed, pin them in a named snapshot and record versions, row counts and SHA-256 hashes in `results/snapshot.json`. Needs `pip install arcticdb`. |
 | `python report.py` | Rebuild `results/dashboard.json` and the charts in `docs/assets/`. |
 | `python export_site.py --site <web root>` | Write the 17 signals' rules and results (the best of each kind plus the new top strategies of rounds 7 and 8), and a test fixture, for [feargreedflow.com](https://feargreedflow.com/signal-lab)'s Signal lab and GEX 1m chart. |
 | `python test_engine.py` | Put-call parity, intrinsic value, no strike arbitrage, bought options never below −1R, stops fill at their level or worse, one position at a time, and the newer signals stay inside their window. |
@@ -1207,6 +1267,10 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 - C. Brown (1999), *Technical Analysis for the Trading Professional*. RSI ranges.
 - P. J. Kaufman (1995), *Smarter Trading*. The efficiency ratio.
 - D. Bailey & M. López de Prado (2014), *The Deflated Sharpe Ratio*, Journal of Portfolio Management 40(5).
+- Microsoft Qlib, [github.com/microsoft/qlib](https://github.com/microsoft/qlib): the Alpha158 factor expressions (`qlib/contrib/data/loader.py`), `AverageEnsemble` and the rolling workflow (rounds 12–13).
+- Microsoft RD-Agent, [github.com/microsoft/RD-Agent](https://github.com/microsoft/RD-Agent): the propose, code, test, keep-the-best loop and its 0.99 duplicate-factor rule (rounds 12–13).
+- Man Group D-Tale, [github.com/man-group/dtale](https://github.com/man-group/dtale): the outlier range, Tukey's fences at 1.5 IQR (`calc_outlier_range`, round 13).
+- Man Group ArcticDB, [github.com/man-group/ArcticDB](https://github.com/man-group/ArcticDB): versioned data snapshots (`research_round12.py`, `snapshot.py`).
 - NasdaqBacktests: [github.com/Darthh/NasdaqBacktests](https://github.com/Darthh/NasdaqBacktests). OptionsBacktests: [github.com/Darthh/OptionsBacktests](https://github.com/Darthh/OptionsBacktests).
 
 ## Contributing and license
