@@ -1849,9 +1849,12 @@ _SR = ("At {at}, only if VXN is below its median of the previous {calm} sessions
        "otherwise hold to the 16:00 expiry.")
 
 
+def _once_at(at, **kwargs):
+    return Spec(window_start=at, window_end=at[:3] + f"{int(at[3:]) + 1:02d}", rearm="once", **kwargs)
+
+
 def _strangle_spec(at="10:00", offset=1.5, stop=1.5):
-    return Spec(window_start=at, window_end=at[:3] + f"{int(at[3:]) + 1:02d}", rearm="once", pair=True, sell=True,
-                offset=offset, stop=stop, exit_time="16:00")
+    return _once_at(at, pair=True, sell=True, offset=offset, stop=stop, exit_time="16:00")
 
 
 def _str(key, name, idea, at="10:00", inside=True, calm=60, offset=1.5, stop=1.5, source=_STR):
@@ -1936,4 +1939,144 @@ STRATEGIES += [
          _S("N175a"), _S("N175b", "10:30")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 175
+# ---------------------------------------------------------------- round 12: intraday Alpha158 factors
+
+def morning_factor(d, spec, factor, threshold, n=6):
+    """One decision on completed M5 bars. The extra close is the anchor for n price changes."""
+    k = _slot(spec.window_start)
+    if k < n:
+        raise ValueError("the factor needs n changes within the cash session")
+    j = d["J"][:, k - n:k + 1]
+    valid = (j >= 0).all(axis=1) & (d["n5"][j] == 5).all(axis=1)
+    c = d["C"][:, k - n:k + 1]
+    o, h, l = (d[field][j[:, 1:]] for field in ("o5", "h5", "l5"))
+    last = c[:, -1]
+    width = h - l
+    high, low = h.max(axis=1), l.min(axis=1)
+    valid &= high > low
+    location = 2 * (last - low) / (high - low + 1e-12) - 1
+    order = (h.argmax(axis=1) - l.argmin(axis=1)) / n
+    body = (last - o[:, -1]) / (width[:, -1] + 1e-12)
+    steps = np.diff(c, axis=1)
+    flow = (last - c[:, 0]) / (np.abs(steps).sum(axis=1) + 1e-12)
+    pressure = ((2 * c[:, 1:] - h - l) / (width + 1e-12)).mean(axis=1)
+    if factor == "sequence":
+        side = np.sign(location) * ((np.abs(location) >= threshold) & (order * location > 0))
+    elif factor == "breadth":
+        balance = np.sign(steps).mean(axis=1)
+        side = np.sign(flow) * ((np.abs(flow) >= threshold) & (np.sign(flow) * balance >= 0.3))
+    elif factor == "wick":
+        lower = (np.minimum(last, o[:, -1]) - l[:, -1]) / (width[:, -1] + 1e-12)
+        upper = (h[:, -1] - np.maximum(last, o[:, -1])) / (width[:, -1] + 1e-12)
+        side = np.where((lower > threshold) & (location < 0), 1, 0)
+        side = np.where((upper > threshold) & (location > 0), -1, side)
+    elif factor == "thrust":
+        side = np.where((last > c[:, :-1].max(axis=1)) & (body > threshold), 1, 0)
+        side = np.where((last < c[:, :-1].min(axis=1)) & (body < -threshold), -1, side)
+    elif factor == "pullback":
+        side = np.sign(order) * ((np.abs(order) >= threshold) & (order * body < 0) & (order * location > 0))
+    elif factor == "gap":
+        gap = d["O"] - d["P"]
+        side = np.sign(pressure) * ((np.abs(pressure) >= threshold) & (pressure * gap < 0)
+                                    & (pressure * (last - d["P"]) > 0))
+    elif factor == "center":
+        side = np.abs(location) < threshold
+    elif factor == "churn":
+        side = np.abs(flow) < threshold
+    elif factor == "cooling":
+        half = n // 2
+        side = width[:, -half:].sum(axis=1) < threshold * width[:, :half].sum(axis=1)
+    elif factor == "alternation":
+        side = (steps[:, 1:] * steps[:, :-1] < 0).mean(axis=1) >= threshold
+    elif factor == "balance":
+        side = np.abs(pressure) < threshold
+    elif factor == "cluster":
+        side = c[:, 1:].std(axis=1, ddof=1) < threshold * width.mean(axis=1)
+    else:
+        raise ValueError(f"unknown morning factor: {factor}")
+    if spec.sell:
+        valid &= _gate(d, "calm", 60, 1)[:, 0]
+    long, short = _empty(d), _empty(d)
+    long[:, k], short[:, k] = valid & (side > 0), valid & (side < 0)
+    return dict(long=long, short=short, inside=_empty(d), atr=E.on_grid(d, d["atr5"]))
+
+
+def _morning(key, name, at, factor, threshold, idea, rule, sell=False):
+    if sell:
+        spec = _strangle_spec(at)
+        trade = ("Require prior VXN below its preceding 60-session median. Sell a strangle 1.5 expected moves "
+                 "out, buy back at 1.5x credit or settle at 16:00.")
+    else:
+        spec = _once_at(at, offset=-0.5, exit_time="15:30")
+        trade = "Buy a call for up or a put for down, 0.5 expected moves in the money. Exit at 15:30."
+    return Strategy(key, name, idea, f"At {at}, use six completed M5 bars. {rule} {trade}", morning_factor, spec,
+                    dict(factor=factor, threshold=threshold, n=6), source="Round 12, intraday Qlib Alpha158 adaptations")
+
+
+STRATEGIES += [
+    _morning("N176", "Ordered range extension", "10:30", "sequence", 0.65,
+             "A late extreme with a close near it may signal continuation.",
+             "Up in the top 17.5% of the range with the high after the low. Reverse for down."),
+    _morning("N177", "Directional vote and distance", "11:00", "breadth", 0.45,
+             "Require agreement between the number and the size of moves.",
+             "Follow the net move if it covers at least 45% of the path and the signed bar count agrees by at least 30%."),
+    _morning("N178", "Wick rejection", "10:30", "wick", 0.4,
+             "A rejection wick on the weak side of the range may start a reversal.",
+             "Up below the range midpoint with a final lower wick over 40% of its bar. Mirror for down."),
+    _morning("N179", "Body-confirmed close break", "11:00", "thrust", 0.5,
+             "Require a decisive candle to confirm a new closing extreme.",
+             "Up above all six prior closes with a rising body over half the candle. Mirror for down."),
+    _morning("N180", "Orderly pullback", "10:30", "pullback", 0.5,
+             "Buy a countertrend bar that holds the trend half of the range.",
+             "Up if the high follows the low by at least three bars and a red candle closes above midpoint. Mirror for down."),
+    _morning("N181", "Gap failure with sustained pressure", "11:00", "gap", 0.2,
+             "Confirm a gap reversal with repeated closes near the same side of each bar.",
+             "Up after a gap down if above the prior close and mean signed close location (-1 to 1) is at least 0.2. Mirror for down."),
+    _morning("N182", "Centered range strangle", "10:30", "center", 0.5,
+             "Avoid selling when price is testing either boundary.",
+             "Require a close in the middle half of the six-bar range.", sell=True),
+    _morning("N183", "Two-way flow strangle", "11:00", "churn", 0.45,
+             "Sell when movement cancels out across bars.",
+             "Require net distance below 45% of the total absolute close-to-close path.", sell=True),
+    _morning("N184", "Falling range strangle", "10:30", "cooling", 0.9,
+             "Look for early activity subsiding before selling premium.",
+             "Require the last three bar ranges to sum to less than 90% of the first three.", sell=True),
+    _morning("N185", "Alternating returns strangle", "11:00", "alternation", 0.55,
+             "Frequent direction changes may identify a two-sided market.",
+             "Require at least 55% of adjacent close changes to have opposite signs.", sell=True),
+    _morning("N186", "Balanced pressure strangle", "10:30", "balance", 0.25,
+             "Avoid consistent buying or selling within candles.",
+             "Require mean signed close location within each bar (-1 to 1) strictly between -0.25 and 0.25.", sell=True),
+    _morning("N187", "Clustered closes strangle", "11:00", "cluster", 0.75,
+             "Look for overlapping prices despite intrabar movement.",
+             "Require sample deviation of closes below 75% of mean bar range.", sell=True),
+]
+
+
+def _combine(key, name, idea, *keys, cap=0):
+    members = tuple(next(s for s in STRATEGIES if s.key == k) for k in keys)
+    slots = "Use one slot for mutually exclusive entries." if cap else "Each uses its own slot."
+    return Strategy(key, name, idea, f"Run {' and '.join(keys)} unchanged. {slots}", None,
+                    Spec(max_open=cap), members=members, source="Round 12, " + " + ".join(keys))
+
+
+STRATEGIES += [
+    _combine("N188", "Range extension or centered premium",
+             "Buy ordered extensions and sell only in the middle of the range.", "N176", "N182", cap=1),
+    _combine("N189", "Directional vote or two-way premium",
+             "Use the path ratio to separate drift from churn.", "N177", "N183", cap=1),
+    _combine("N190", "Rejection then close break",
+             "Allow an early fade and a later continuation without selling options.", "N178", "N179"),
+    _combine("N191", "Cooling then alternating premium",
+             "Test two independent entry times for range contraction and direction changes.", "N184", "N185"),
+    _combine("N192", "Range extension with cooling and clustering",
+             "Pair a trend entry with range contraction and overlapping closes.", "N176", "N184", "N187"),
+    _combine("N193", "Directional vote with balance and alternation",
+             "Combine a directional vote with two tests of two-sided trade.", "N177", "N186", "N185"),
+    _combine("N194", "Pullback with balance and clustering",
+             "Buy orderly pullbacks alongside neutral candle and price dispersion signals.", "N180", "N186", "N187"),
+    _combine("N195", "Gap failure with cooling and churn",
+             "Add a gap reversal to two entries seeking fading price movement.", "N181", "N184", "N183"),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 195

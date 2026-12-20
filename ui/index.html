@@ -13,7 +13,7 @@
     <div>
       <div class="bt-eyebrow"><span class="bt-pro">Research</span> QQQ · 0DTE naked options · <span id="eyebrow-span">Jan 2020 to Nov 2026</span></div>
       <h1>Do the best same-day QQQ option strategies hold from 2020?</h1>
-      <p><span class="n-tried">27</span> strategies built on NasdaqBacktests’, OptionsBacktests’ and new rules, each trading single 0DTE QQQ options: bought (a call for a long signal, a put for a short one) or sold naked. Round 1’s <span class="n-r1">20</span> were written before any ran, and every strategy must now earn <span class="kill-r">+115R</span> a slot in 2024 or be killed (+25R when round 1 ran). Round 2’s <span class="n-r2">7</span> came out of a logged search of <span class="n-searched">77</span> variants; rounds 3 to 8 wrote 133 more from popular quant rules, position rules and rules for each side. Since round 6 every strategy is measured per option slot (net R ÷ the most options open at once); since round 7 a strategy that loses money in any year is killed, however much it made in total. Round 9 took the survivors of a <span class="kill-r">+127R</span> line and the 2024–2026 test back to January 2020, through NasdaqBacktests’ verification suite.</p>
+      <p><span class="n-tried">195</span> strategies trade same-day QQQ calls and puts. The first 160 went through the Round 9 selection process. The remaining strategies use the four-test scorecard. The All <span class="n-tried">195</span> tab includes both groups.</p>
     </div>
     <div class="bt-heading-actions">
       <div class="verdict-pill" id="verdict-pill" aria-live="polite">Loading…</div>
@@ -80,10 +80,10 @@
       <div role="tabpanel" id="tab-all" hidden>
         <section class="bt-panel bt-callout" id="all-callout"></section>
         <section class="bt-panel">
-          <div class="bt-panel-title"><h2>Every strategy, in the order written</h2><span>2024 decides</span></div>
+          <div class="bt-panel-title"><h2>Every strategy, in the order written</h2><span>Rounds 1–9 and scorecard results</span></div>
           <div class="bt-chart tall"><canvas id="all-chart" aria-label="2024 net R and full-period net R for every strategy"></canvas></div>
           <div class="bt-table-wrap" style="margin-top:12px"><table id="all-table"></table></div>
-          <p class="bt-help">Bought options: 1R is the premium paid, costs included, the most a trade can lose. Sold options: 1R is the loss at the option stop, (stop − 1) × credit plus both sides’ costs; a jump through the stop can lose more. Killed strategies never ran on 2025–2026.</p>
+          <p class="bt-help">Bought options: 1R is the premium paid, costs included, the most a trade can lose. Sold options: 1R is the loss at the option stop, (stop − 1) × credit plus both sides’ costs; a jump through the stop can lose more. Rounds 10–12 use the scorecard regardless of the 2024 result.</p>
         </section>
         <section class="bt-panel" style="margin-top:16px">
           <div class="bt-panel-title"><h2>Round 2: every searched variant</h2><span id="search-sub"></span></div>

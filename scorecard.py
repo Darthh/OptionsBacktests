@@ -1,4 +1,4 @@
-"""The quant scorecard: four tests a fund runs before it trades a backtest, on the top 3 and round 10's strategies.
+"""The quant scorecard: four tests on the round 9 top 3 and all strategies from round 10 onward.
 Writes results/scorecard.json. Run after verify.py:  python scorecard.py
 
   1 parameter sensitivity : the 8 settings next to the chosen one on its two main parameters (channel EMA x0.8 / x1.2
@@ -15,7 +15,7 @@ Writes results/scorecard.json. Run after verify.py:  python scorecard.py
 Real quotes: all four tests again with every option priced as the OPRA grid quoted (Nov 2025 - Jun 2026, calls,
 10:00-14:45): realcheck.opra_fit scales the model's time value by the median real / model ratio for that hour and
 strike (the model sold calls 1.5 moves out at 10:00 about 1.7x too dear). Puts take the at-the-money ratio.
-Mixes holding a breakout that is neither Keltner nor a strangle vary strike and first entry in test 1.
+Round 12 and mixes with non-Keltner breakouts vary strike and first entry in test 1.
 Tests 1, 2 read results/verify.json (and run the 243 settings again at real quotes); tests 3, 4 run each strategy.
 The showcase (README, report.py): the 3 with the most tests passed at real quotes, then on the model, then the
 highest Sharpe ratio at real quotes. R is not a criterion.

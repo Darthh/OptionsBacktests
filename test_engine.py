@@ -136,6 +136,48 @@ def test_verify_variant():
     assert V.variant(V.BY["N149"], {}) == V.BY["N149"]
 
 
+def test_round12():
+    import strategies as ST
+    from run import round_of
+    from verify import BY, variant
+
+    singles = [BY[f"N{i}"] for i in range(176, 188)]
+    mixes = [BY[f"N{i}"] for i in range(188, 196)]
+    assert [round_of(k) for k in ("N170", "N171", "N175", "N176", "N195")] == [10, 11, 11, 12, 12]
+    assert len({s.params["factor"] for s in singles}) == 12
+    assert all(len(s.members) >= 2 and all(m in singles for m in s.members) for s in mixes)
+    d = E.load()
+    activity = {}
+    for s in singles:
+        sig = s.signals(d, s.spec)
+        k = ST._slot(s.spec.window_start)
+        active = sig["long"] | sig["short"]
+        assert np.flatnonzero(active.any(axis=0)).tolist() == [k]
+        assert not (sig["long"] & sig["short"]).any()
+        activity[s.key] = active[:, k]
+        if s.spec.sell:
+            assert not sig["short"].any() and s.spec.pair and s.spec.stop > 1
+            assert not (activity[s.key] & ~ST._gate(d, "calm", 60, 1)[:, 0]).any()
+        # Removing later closes cannot change the decision. A missing decision bar must suppress it.
+        partial = dict(d, C=d["C"].copy(), J=d["J"].copy())
+        partial["C"][:, k + 1:] = np.nan
+        i = np.flatnonzero(active[:, k])[0]
+        partial["J"][i, k] = -1
+        check = s.signals(partial, s.spec)
+        for side in ("long", "short"):
+            expected = sig[side].copy()
+            expected[i, k] = False
+            np.testing.assert_array_equal(check[side], expected)
+    for key in ("N188", "N189"):
+        a, b = BY[key].members
+        assert BY[key].spec.max_open == 1 and not (activity[a.key] & activity[b.key]).any()
+    shifted = variant(BY["N194"], dict(start=-15, ema=1.2, band=0.25, off=0.25))
+    assert [m.spec.window_start for m in shifted.members] == ["10:15", "10:15", "10:45"]
+    assert [m.spec.offset for m in shifted.members] == [-0.25, 1.75, 1.75]
+    assert [m.params["threshold"] for m in shifted.members] == [0.6, 0.35, 0.85]
+    assert all(m.params["n"] == 7 for m in shifted.members)
+
+
 if __name__ == "__main__":
     test_pricing()
     print("pricing ok")
@@ -152,3 +194,5 @@ if __name__ == "__main__":
         print("per-side rules ok")
         test_verify_variant()
         print("verify variants ok")
+        test_round12()
+        print("round 12 signals and combinations ok")
