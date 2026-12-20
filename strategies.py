@@ -234,12 +234,15 @@ def vol_expansion(d, spec, q_min=1.0, ema=16, slope=3):
     return dict(long=long, short=short, inside=_empty(d), atr=hb["atr"])
 
 
-def timed_entry(d, spec, at="10:00", inside_band=False, calm_days=0, q_min=0.0, q_max=np.inf):
+def timed_entry(d, spec, at="10:00", inside_band=False, calm_days=0, q_min=0.0, q_max=np.inf, tukey=0):
     """One entry a session at `at`, for a call-and-put pair (the direction is ignored). Optional filters: the close
     is inside the noise band; VXN is below its median of the previous `calm_days` sessions; the variance realised
-    since 09:30 is between q_min and q_max times what VXN's clock expected by then."""
+    since 09:30 is between q_min and q_max times what VXN's clock expected by then; with tukey, no session whose gap
+    or previous range is an outlier against the `tukey` sessions before (_outlier_day, round 13)."""
     k = _slot(at)
     ok = (d["J"][:, k] >= 0) & np.isfinite(d["C"][:, k])
+    if tukey:
+        ok &= ~_outlier_day(d, tukey)
     with np.errstate(invalid="ignore"):
         if inside_band:
             upper, lower = _band(d)
@@ -1732,6 +1735,9 @@ def _gate(d, name, arg, side):
         if name == "opex":    # not a monthly expiration day (the third Friday)
             days = d["days"]
             return col(~((days.weekday == 4) & (days.day >= 15) & (days.day <= 21)))
+        if name == "vote":    # round 13: the Alpha158 vote (_vote) beyond arg with the side
+            v = _g(d, _vote())
+            return v > arg if side > 0 else v < -arg
     raise ValueError(name)
 
 
@@ -1854,11 +1860,12 @@ def _strangle_spec(at="10:00", offset=1.5, stop=1.5):
                 offset=offset, stop=stop, exit_time="16:00")
 
 
-def _str(key, name, idea, at="10:00", inside=True, calm=60, offset=1.5, stop=1.5, source=_STR):
+def _str(key, name, idea, at="10:00", inside=True, calm=60, offset=1.5, stop=1.5, source=_STR, tukey=0):
     rules = _SR.format(at=at, calm=calm, off=offset, stop=stop,
                        band=" and the close is inside the noise band" if inside else "")
     return Strategy(key=key, name=name, source=source, idea=idea, rules=rules, fn=timed_entry,
-                    params=dict(at=at, inside_band=inside, calm_days=calm), spec=_strangle_spec(at, offset, stop))
+                    params=dict(at=at, inside_band=inside, calm_days=calm, **({"tukey": tukey} if tukey else {})),
+                    spec=_strangle_spec(at, offset, stop))
 
 
 STRATEGIES += [
@@ -1936,4 +1943,285 @@ STRATEGIES += [
          _S("N175a"), _S("N175b", "10:30")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 175
+
+# ---------------------------------------------------------------- round 13: Qlib, RD-Agent, D-Tale, ArcticDB (2026-12-20)
+# The user: 20 new strategies from Microsoft's Qlib and RD-Agent and Man Group's ArcticDB and D-Tale, new ones alone
+# and new ones mixed with the winners. N176-N195 are left to round 12, written by another agent at the same time.
+#   Qlib     : factors from Alpha158 (qlib/contrib/data/loader.py) on M5 candles, overnight included, at its windows;
+#              its AverageEnsemble (an equal-weight vote) and its rolling workflow (a model refitted on a moving window).
+#   D-Tale   : its outlier rule (dtale/views.py, calc_outlier_range): Tukey's fences, Q1 - 1.5 IQR and Q3 + 1.5 IQR.
+#   RD-Agent : its factor loop: propose, code, test, keep what beats the best so far (a new factor that correlates
+#              0.99 with a kept one is dropped, factor_runner.deduplicate_new_factors). Batch A (N196-N205) was
+#              written before any of it ran; batch B (N206-N215) after, from batch A's results.
+#   ArcticDB : snapshot.py stores the bars and quotes this round ran on as a versioned library; no trading rule.
+_QL = "Microsoft Qlib, Alpha158 factors (github.com/microsoft/qlib)"
+_DT = "Man Group D-Tale's outlier rule (github.com/man-group/dtale)"
+FACTORS = ("rsv", "imxd", "cntd", "sumd", "trend")
+
+
+@lru_cache(maxsize=32)
+def _alpha(name: str, n: int = 20) -> np.ndarray:
+    """One Alpha158 factor on every M5 candle, from it and the n - 1 candles before, scaled to about -1..1:
+      rsv   : 2 x ($close - Min($low, n)) / (Max($high, n) - Min($low, n)) - 1
+      imxd  : (IdxMax($high, n) - IdxMin($low, n)) / n  (positive: the high came after the low)
+      cntd  : Mean($close > Ref($close, 1), n) - Mean($close < Ref($close, 1), n)
+      sumd  : (SUMP - SUMN): the sum of the n moves over the sum of their sizes
+      trend : sign(Slope($close, n)) x Rsquare($close, n)
+      resi  : Resi($close, n), the last close's distance from the fitted line, in ATR14 (Qlib divides by $close)"""
+    d = E.load()
+    c, h, l = d["c5"], d["h5"], d["l5"]
+    s = pd.Series(c)
+    dc, t = s.diff(), pd.Series(np.arange(len(c), dtype=float))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        if name == "rsv":
+            lo, hi = pd.Series(l).rolling(n).min().values, pd.Series(h).rolling(n).max().values
+            return 2 * (c - lo) / (hi - lo + 1e-12) - 1
+        if name == "imxd":
+            w = np.lib.stride_tricks.sliding_window_view
+            return np.r_[np.full(n - 1, np.nan), (w(h, n).argmax(1) - w(l, n).argmin(1)) / n]
+        if name == "cntd":
+            return np.sign(dc).rolling(n).mean().values
+        if name == "sumd":
+            return (dc.rolling(n).sum() / dc.abs().rolling(n).sum()).values
+        if name == "trend":
+            r = s.rolling(n).corr(t).values
+            return np.sign(r) * r * r
+        if name == "resi":  # the line at the last candle: mean + slope x (n - 1) / 2
+            b = s.rolling(n).cov(t) / t.rolling(n).var()
+            return ((s - s.rolling(n).mean() - b * (n - 1) / 2) / pd.Series(d["atr5"])).values
+    raise ValueError(name)
+
+
+@lru_cache(maxsize=4)
+def _vote(n: int = 20) -> np.ndarray:
+    """Qlib's AverageEnsemble on five Alpha158 factors: their plain mean, -1 (all say down) to +1 (all say up)."""
+    return np.mean([_alpha(f, n) for f in FACTORS], axis=0)
+
+
+def _cross(d, spec, x, x_in, x_out=0.0):
+    """Trades on an M5 series x centred on 0: crossing above x_in opens a long, below -x_in a short; out when it falls
+    back through x_out (rises through -x_out)."""
+    X, prev, J = _g(d, x), _g(d, np.r_[np.nan, x[:-1]]), d["J"]
+    win = _win(d, spec)
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & (X > x_in) & (prev <= x_in), short=win & (X < -x_in) & (prev >= -x_in),
+                    inside=_empty(d), atr=_g(d, d["atr5"]), exit_long=(J >= 0) & (X < x_out),
+                    exit_short=(J >= 0) & (X > -x_out))
+
+
+def alpha_cross(d, spec, factor="vote", n=20, x_in=0.5, x_out=0.0):
+    """An Alpha158 factor (or the vote) crossing above x_in buys the call, below -x_in the put; out back through x_out."""
+    return _cross(d, spec, _vote(n) if factor == "vote" else _alpha(factor, n), x_in, x_out)
+
+
+def wide_candle(d, spec, klen=1.5, ksft=0.6):
+    """Alpha158's KLEN and KSFT2 on one M5 candle: a range over klen x ATR14 that closes near its top ((2C - H - L) /
+    (H - L) above ksft) buys the call, near its bottom the put. QQQ stop at the candle's midpoint."""
+    h, l, c = (_g(d, d[k]) for k in ("h5", "l5", "c5"))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        k2 = (2 * c - h - l) / (h - l + 1e-12)
+        big = _win(d, spec) & (h - l > klen * _g(d, d["atr5"]))
+        long, short = big & (k2 > ksft), big & (k2 < -ksft)
+    return dict(long=long, short=short, inside=_empty(d), atr=_g(d, d["atr5"]),
+                stop=np.where(long | short, (h + l) / 2, np.nan))
+
+
+def line_pullback(d, spec, n=20, rsqr=0.5, depth=1.0):
+    """Alpha158's BETA, RSQR and RESI together: in a straight rising line (sign(slope) x R^2 above rsqr) a close more
+    than `depth` ATR14 under it buys the call; in a falling one, a close as far over it the put. Out when a close
+    crosses the line."""
+    tr, rs, J = _g(d, _alpha("trend", n)), _g(d, _alpha("resi", n)), d["J"]
+    win = _win(d, spec)
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & (tr > rsqr) & (rs < -depth), short=win & (tr < -rsqr) & (rs > depth),
+                    inside=_empty(d), atr=_g(d, d["atr5"]), exit_long=(J >= 0) & (rs > 0),
+                    exit_short=(J >= 0) & (rs < 0))
+
+
+def rolling_model(d, spec, every=30, train=252, z_in=1.0, lam=0.1):
+    """Qlib's rolling workflow: at each mark (10:00-14:30, every `every` minutes) 15 Alpha158 features (FACTORS at 10,
+    20 and 60 candles) and the standardised move since the open predict ln(15:30 close / close) with a ridge
+    regression, refitted at each month's first session on the `train` sessions before it (their 15:30 closes are
+    known by then). Prediction over the in-sample spread above z_in buys the call, below -z_in the put; out at a mark
+    where it changes sign."""
+    mk = _marks(every, "10:00", "14:30")
+    with np.errstate(invalid="ignore"):
+        X = np.stack([_g(d, _alpha(f, n)) for f in FACTORS for n in (10, 20, 60)]
+                     + [np.clip(z_move(d), -5, 5)], -1)[:, mk]
+        y = np.log(d["C"][:, [_slot("15:30")]] / d["C"])[:, mk]
+    month = np.asarray(d["days"].to_period("M").astype(str))
+    starts = np.flatnonzero(np.r_[True, month[1:] != month[:-1]])
+    pred = np.full(y.shape, np.nan)
+    for a, b in zip(starts, np.r_[starts[1:], len(month)]):
+        if a < train:
+            continue
+        A, t = X[a - train:a].reshape(-1, X.shape[-1]), y[a - train:a].ravel()
+        ok = np.isfinite(A).all(1) & np.isfinite(t)
+        A, t = A[ok], t[ok]
+        mu, sd = A.mean(0), A.std(0) + 1e-12
+        Z = (A - mu) / sd
+        w = np.linalg.solve(Z.T @ Z + lam * len(Z) * np.eye(Z.shape[1]), Z.T @ (t - t.mean()))
+        scale = (Z @ w).std() + 1e-12
+        pred[a:b] = (((X[a:b] - mu) / sd) @ w + t.mean()) / scale
+    P = np.full(d["C"].shape, np.nan)
+    P[:, mk] = pred
+    J, win = d["J"], _win(d, spec)
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & (P > z_in), short=win & (P < -z_in), inside=_empty(d), atr=_g(d, d["atr5"]),
+                    exit_long=(J >= 0) & (P < 0), exit_short=(J >= 0) & (P > 0))
+
+
+def _fences(x: np.ndarray, lookback: int, k: float = 1.5):
+    """D-Tale's outlier range, per column: Tukey's fences on the `lookback` rows before each row (not the row)."""
+    q = lambda p: pd.DataFrame(x).rolling(lookback, min_periods=lookback // 2).quantile(p).shift(1).values
+    q1, q3 = q(0.25), q(0.75)
+    return q1 - k * (q3 - q1), q3 + k * (q3 - q1)
+
+
+def tukey_break(d, spec, lookback=60, every=15):
+    """D-Tale's outlier rule on the move since the open: ln(close / 09:30 open) over the upper Tukey fence of the same
+    clock slot in the `lookback` sessions before buys the call, under the lower fence the put, at marks every `every`
+    minutes; out at a mark back inside the fences, re-armed inside them."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        x = np.log(d["C"] / d["O"][:, None])
+    lo, hi = _fences(x, lookback)
+    J = d["J"]
+    mk = _marks(every, "10:00", "15:00")[None, :] & (J >= 0)
+    with np.errstate(invalid="ignore"):
+        return dict(long=mk & _win(d, spec) & (x > hi), short=mk & _win(d, spec) & (x < lo),
+                    inside=(J >= 0) & (x >= lo) & (x <= hi), atr=_g(d, d["atr5"]),
+                    exit_long=mk & (x <= hi), exit_short=mk & (x >= lo))
+
+
+def _outlier_day(d, lookback=60) -> np.ndarray:
+    """D-Tale's outlier rule on what is known at 09:30: the overnight gap ln(open / previous close) or the previous
+    session's range ln(high / low) outside Tukey's fences of the `lookback` sessions before."""
+    H, L, _ = _prior_day(d)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        x = np.column_stack([np.log(d["O"] / d["P"]), np.log(H[:, 0] / L[:, 0])])
+    lo, hi = _fences(x, lookback)
+    with np.errstate(invalid="ignore"):
+        return ((x < lo) | (x > hi)).any(axis=1)
+
+
+_X = "Out when it falls back through 0 (the mirror for puts), or at 15:30; the option 0.25 expected moves out of the money."
+STRATEGIES += [
+    # ---- batch A: written before any of it ran
+    _s("N196", "Alpha158 IMXD: the high after the low", _QL,
+       "Where the extremes sit in time says which way the stretch went: a high made after the low is an advance.",
+       "IMXD = (IdxMax(high, 20) - IdxMin(low, 20)) / 20 on M5 candles; crossing above +0.5 buys the call, below -0.5 "
+       "the put. " + _X, alpha_cross, dict(factor="imxd", n=20, x_in=0.5), rearm="always"),
+    _s("N197", "Alpha158 RSV: a close at the top of 60 candles", _QL,
+       "A close in the top 5% of five hours' range is a breakout Qlib scores on every stock.",
+       "RSV = (close - lowest low of 60) / (highest high - lowest low); above 0.95 buys the call, under 0.05 the put. "
+       "Out when RSV crosses 0.5, or 15:30.", alpha_cross, dict(factor="rsv", n=60, x_in=0.9), rearm="always"),
+    _s("N198", "Alpha158 CNTD: more up candles than down", _QL,
+       "A trend is many small moves one way, not one big candle: count them.",
+       "CNTD = share of the last 20 M5 closes up minus share down; above +0.3 buys the call, below -0.3 the put. " + _X,
+       alpha_cross, dict(factor="cntd", n=20, x_in=0.3), rearm="always"),
+    _s("N199", "Alpha158 SUMD: net move over the path", _QL,
+       "Half the distance travelled kept as net move is a straight market; options pay for straight.",
+       "SUMD = sum of the last 20 M5 moves / sum of their sizes; above +0.5 buys the call, below -0.5 the put. " + _X,
+       alpha_cross, dict(factor="sumd", n=20, x_in=0.5), rearm="always"),
+    _s("N200", "Alpha158 KLEN and KSFT: a wide candle closing at its end", _QL,
+       "A candle half again as wide as usual that closes at its extreme is an order flow imbalance, not noise.",
+       "An M5 candle whose range is over 1.5 x ATR14 and whose (2 x close - high - low) / range is above 0.6 buys the "
+       "call (below -0.6 the put). QQQ stop at the candle's midpoint; else 15:30.", wide_candle, rearm="always"),
+    _s("N201", "Alpha158 RSQR and RESI: a pullback to a straight line", _QL,
+       "In a clean trend a dip of an ATR below the line is the trend's own noise, and it reverts to the line.",
+       "When the last 20 M5 closes fit a rising line with R^2 above 0.5, a close more than 1 x ATR14 under the line "
+       "buys the call (the mirror the put). Out when a close crosses the line, or 15:30.", line_pullback,
+       rearm="always"),
+    _s("N202", "Qlib ensemble: five Alpha158 factors vote", _QL + "; its AverageEnsemble",
+       "No single factor is reliable; their average is steadier, as Qlib averages its models.",
+       "The mean of RSV, IMXD, CNTD, SUMD and sign(slope) x R^2 over 20 M5 candles; crossing above +0.5 buys the "
+       "call, below -0.5 the put. " + _X, alpha_cross, dict(factor="vote", n=20, x_in=0.5), rearm="always"),
+    _s("N203", "Qlib rolling model: Alpha158 features, refitted each month", _QL + "; its rolling workflow",
+       "Let the data weight the factors, refitted each month on the year before so it follows the market's regime.",
+       "At 10:00-14:30 every 30 minutes, a ridge regression of the rest-of-session return (to 15:30) on 15 Alpha158 "
+       "features and the move since the open, fitted on the 252 sessions before each month. A forecast more than one "
+       "in-sample spread up buys the call (down the put); out at a mark where it changes sign, or 15:30.",
+       rolling_model, rearm="always"),
+    _s("N204", "D-Tale outliers: a move since the open past Tukey's fence", _DT,
+       "D-Tale flags a value past Q3 + 1.5 IQR as an outlier; a session move that far past its usual range is news, "
+       "and news days trend.",
+       "Every 15 minutes from 10:00, ln(close / 09:30 open) above Q3 + 1.5 IQR of the same time's value over the 60 "
+       "sessions before buys the call, below Q1 - 1.5 IQR the put. Out at a mark back inside the fences, or 15:30.",
+       tukey_break),
+    Strategy(key="N205", name="Calm-VXN strangles at 10:00 and 10:30, outlier sessions skipped (two slots)", source=_DT,
+             idea="N175 sold premium on every calm session; skip the ones whose gap or previous range D-Tale would "
+                  "flag, the days that move more than the calm says.",
+             rules=_STR_RULE.format(at="10:00", stop="1.5").capitalize() + "; and the same at 10:30. Neither on a "
+                   "session whose overnight gap or previous range is past Tukey's fences of the 60 sessions before. "
+                   "Each holds its own option slot.",
+             fn=None, spec=Spec(offset=1.5, exit_time="16:00"),
+             members=(_str("N205a", "10:00", "", inside=False, tukey=60),
+                      _str("N205b", "10:30", "", at="10:30", inside=False, tukey=60))),
+]
+
+# ---- batch B: written after batch A ran, as RD-Agent's loop does: the round's results come back as feedback, the
+# next proposals build on them, and a proposal is kept only if it beats the best so far (its parent winner, here by
+# Sharpe ratio at real quotes; scorecard.py reports it). Batch A at real quotes: the rolling model (N203) is the
+# least correlated with the Keltner winners (0.44 with N149), RSV (N197) the strongest factor alone; both lose 2026,
+# as every Alpha158 breakout did. The outlier filter (N205) tracked N175 at 0.98 and did not beat it.
+_RD = "Microsoft RD-Agent's loop on batch A's results"
+_copy = lambda src, key, **spec: replace(next(s for s in STRATEGIES if s.key == src), key=key,
+                                         spec=replace(next(s for s in STRATEGIES if s.key == src).spec, **spec))
+VOTE = ("vote", 0.0)
+_N38, _N23 = (next(s for s in STRATEGIES if s.key == k) for k in ("N38", "N23"))
+_voted = lambda src, key, **spec: replace(src, key=key, fn=sided, spec=replace(src.spec, **spec),
+                                          params=dict(base=src.fn, **src.params, calls=(VOTE,), puts=(VOTE,)))
+_STRANGLES = _STR_RULE.format(at="10:00", stop="1.5") + "; and the same at 10:30"
+
+
+def _mix13(key, name, idea, rules, *members):
+    return Strategy(key=key, name=name, source=_RD, idea=idea, rules=rules + " Each holds its own option slot.",
+                    fn=None, spec=Spec(offset=0.25, exit_time="15:30"), members=members)
+
+
+STRATEGIES += [
+    _mix13("N206", "N171 plus the Qlib rolling model (four slots)",
+           "N171, the best at real quotes, with batch A's least-correlated new signal on a fourth slot.",
+           "N171's three playbooks (Camarilla breakouts, " + _STRANGLES + ") and N203's rolling-model trades.",
+           _PIV("N206a"), _S("N206b"), _S("N206c", "10:30"), _copy("N203", "N206d")),
+    _mix13("N207", "N173 plus the Qlib rolling model (four slots)", "N206's idea on N173.",
+           "N173's three playbooks (z-score momentum 0.5 moves in the money, " + _STRANGLES + ") and N203's trades.",
+           _ZS("N207a", -0.5), _S("N207b"), _S("N207c", "10:30"), _copy("N203", "N207d")),
+    _mix13("N208", "Alpha158 RSV breakouts and two calm-day strangles (three slots)",
+           "N171's shape with batch A's strongest factor in place of the Camarilla pivots.",
+           "N197's RSV breakouts (top / bottom 5% of 60 candles, out at the middle); " + _STRANGLES + ".",
+           _copy("N197", "N208a"), _S("N208b"), _S("N208c", "10:30")),
+    _mix13("N209", "Qlib rolling model and two calm-day strangles (three slots)",
+           "N171's shape with the rolling model as the breakout.",
+           "N203's rolling-model trades; " + _STRANGLES + ".",
+           _copy("N203", "N209a"), _S("N209b"), _S("N209c", "10:30")),
+    _mix13("N210", "Camarilla breakouts the Alpha158 vote agrees with, and two strangles (three slots)",
+           "N171 with Qlib's ensemble as a filter: a pivot break only when the five factors lean its way.",
+           "N38's Camarilla breakouts, a call only while the five-factor vote is above 0 and a put only while it is "
+           "below; " + _STRANGLES + ".", _voted(_N38, "N210a"), _S("N210b"), _S("N210c", "10:30")),
+    _mix13("N211", "Z-score momentum the vote agrees with, in the money, and two strangles (three slots)",
+           "N210's filter on N173.",
+           "N23's z-score momentum 0.5 moves in the money, only with the five-factor vote; " + _STRANGLES + ".",
+           _voted(_N23, "N211a", offset=-0.5), _S("N211b"), _S("N211c", "10:30")),
+    _cap("N212", "One slot: three speeds with the Alpha158 vote", _RD,
+         "N149, round 9's best per slot, with the vote as a second opinion on every break.",
+         "N149's rules (Keltner 2 ATR on EMA30, EMA40 and EMA20 sharing one option; calls only while the day is up), "
+         "and every entry only while the five-factor vote leans its way. " + CAP_RULE, 1,
+         *(KS8(f"N212{c}", e, (DAY, VOTE), (VOTE,)) for c, e in zip("abc", (30, 40, 20)))),
+    _mix13("N213", "The SOTA pool: Camarilla, z-score, rolling model and two strangles (five slots)",
+           "RD-Agent keeps a pool of the best factors and adds a new one only if it brings something: here every "
+           "breakout that passed at real quotes plus batch A's least-correlated new one.",
+           "N38's Camarilla breakouts; N23's z-score momentum 0.5 moves in the money; N203's rolling-model trades; "
+           + _STRANGLES + ".", _PIV("N213a"), _ZS("N213b", -0.5), _copy("N203", "N213c"), _S("N213d"),
+           _S("N213e", "10:30")),
+    _mix13("N214", "Alpha158 RSV breakouts in the money and two strangles (three slots)",
+           "N208 with N172's lesson: a breakout option half a move in the money is steadier.",
+           "N197's RSV breakouts with the option 0.5 expected moves in the money; " + _STRANGLES + ".",
+           _copy("N197", "N214a", offset=-0.5), _S("N214b"), _S("N214c", "10:30")),
+    _mix13("N215", "Rolling model and RSV breakouts with two strangles (four slots)",
+           "Batch A's two best new signals (daily correlation 0.50 at real quotes) beside N171's strangles.",
+           "N203's rolling-model trades; N197's RSV breakouts; " + _STRANGLES + ".",
+           _copy("N203", "N215a"), _copy("N197", "N215b"), _S("N215c"), _S("N215d", "10:30")),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 195
