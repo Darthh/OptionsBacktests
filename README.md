@@ -18,6 +18,7 @@ This repository trades [NasdaqBacktests](https://github.com/Darthh/NasdaqBacktes
 
 - **Rounds 1–9** used a return cutoff. [N149, N142 and N115](#round-9-the-highest-r-per-slot) led by R per slot.
 - **Rounds 10–13** use the [four-test scorecard](#the-quant-scorecard). [Round 12](#round-12) adds six directional rules, six short strangles and eight combinations. [Round 13](#round-13-qlib-rd-agent-d-tale-and-arcticdb-on-the-winners) adds Qlib Alpha158 factors, a rolling model and D-Tale's outlier rule, alone and mixed with the winners.
+- **[The top 5](#the-top-5) are the strategies that pass all four tests on the model and at real quotes, ranked by R a slot:** N171, N210, N211, N173 and N214.
 - **[The showcase](#the-showcase-most-tests-passed) is the three that pass the most of those tests.** They mix a breakout that buys options with calm-day short strangles that sell them.
 
 **1R** is the most one trade is set to lose: for a bought option, the premium plus costs; for a sold pair, what buying it back at its stop costs, net of the credit, plus costs. Results are in **R per option slot**: net R divided by the most options open at once.
@@ -26,6 +27,7 @@ This repository trades [NasdaqBacktests](https://github.com/Darthh/NasdaqBacktes
 
 ## Contents
 
+- [The top 5](#the-top-5)
 - [The showcase: most tests passed](#the-showcase-most-tests-passed)
 - [The showcase, exactly](#the-showcase-exactly)
 - [What it takes to run the showcase](#what-it-takes-to-run-the-showcase)
@@ -56,6 +58,22 @@ This repository trades [NasdaqBacktests](https://github.com/Darthh/NasdaqBacktes
 - [Sources](#sources)
 - [Contributing and license](#contributing-and-license)
 
+## The top 5
+
+**To make the top 5, a strategy must pass all four tests of the [quant scorecard](#the-quant-scorecard) twice: on the option model and with options priced as real quotes showed.** Only those are ranked, by R per option slot from January 2020 to November 2026 (the user's rule, 20 December 2026). [`scorecard.py`](scorecard.py) writes the list as `top5` in [`results/scorecard.json`](results/scorecard.json).
+
+| # | Strategy | Round | Slots | R a slot, model | R a slot, real quotes | Sharpe, real quotes | Deflated Sharpe, real quotes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | **N171** Camarilla breakouts and calm-day strangles at 10:00 and 10:30 | 11 | 3 | +396.2R | +319.6R | 4.27 | 0.996 |
+| 2 | **N210** Camarilla breakouts the Alpha158 vote agrees with, and two strangles | 13 | 3 | +393.9R | +316.7R | 4.30 | 0.997 |
+| 3 | **N211** Z-score momentum the vote agrees with, in the money, and two strangles | 13 | 3 | +348.0R | +264.0R | 4.24 | 0.991 |
+| 4 | **N173** Z-score momentum in the money and two strangles | 11 | 3 | +347.8R | +263.9R | 4.24 | 0.991 |
+| 5 | **N214** Alpha158 RSV breakouts in the money and two strangles | 13 | 3 | +326.9R | +241.8R | 3.95 | 0.950 |
+
+- **Six strategies qualify.** The sixth is N172 (+283.5R a slot on the model, +222.9R at real quotes).
+- **The ten highest R per slot do not qualify.** N149, N212, N142, N115, N145, N141, N146, N148, N129 and N126 make +451R to +519R a slot, but each passes 2 of 4 ([the top 10 by R](#the-top-10-by-r-2-of-4-on-the-model-and-at-real-quotes)).
+- **The five are two ideas.** All sell the same calm-day strangles at 10:00 and 10:30 beside a breakout. N210 is N171 with a vote of five Alpha158 factors (daily correlation 0.99), and N211 is N173 with it (1.0); N211 and N173 are 0.1R a slot apart at real quotes.
+
 ## The showcase: most tests passed
 
 **N210, N171 and N173 pass all four tests on both the original model and the model fitted to OPRA call quotes.**
@@ -64,7 +82,7 @@ They are ranked by tests passed, not by R. [`scorecard.py`](scorecard.py) orders
 - **N210 (round 13) is N171 with a filter, not a new idea.** It takes N171's Camarilla breakouts only while a vote of five Qlib Alpha158 factors leans the same way. With it N210 makes 1,354 breakout trades to N171's 1,399, and the two correlate 0.99 day by day at real quotes. It leads on the Sharpe ratio at real quotes, 4.30 against 4.27, a difference no test here can tell from noise.
 - **Three more pass all four at real quotes.** In order: N211 (round 13: N173 with the same vote, correlation 1.0), N172 and N214 (round 13: Alpha158 range-position breakouts in the money plus the two strangles, deflated Sharpe exactly at the 0.95 line).
 - **N174 now passes 3 of 4.** At 405 tries its deflated Sharpe at real quotes is 0.731.
-- **Round 9's top 3 by R (N149, N142, N115) pass 2 of 4.**
+- **The ten highest R per slot (N149, N212, N142, N115, N145, N141, N146, N148, N129, N126) all pass 2 of 4.**
 
 Each showcase strategy runs two ideas side by side, every piece on its own option slot:
 - **A breakout that buys a call or a put when the market runs.** N210 and N171 use Camarilla pivot breakouts (N210 only with the vote); N173 uses z-score momentum.
@@ -189,7 +207,7 @@ Each year from 2023, the best of the 243 settings on the three years before it i
 
 ## The quant scorecard
 
-[`scorecard.py`](scorecard.py) tests Round 9’s top three and all strategies from Rounds 10–13 from January 2020 through November 2026. [The results](results/scorecard.json) cover the original model and a second version calibrated to OPRA call quotes. Both simulate prices over the full period.
+[`scorecard.py`](scorecard.py) tests the ten highest R per slot and all strategies from Rounds 10–13 from January 2020 through November 2026. [The results](results/scorecard.json) cover the original model and a second version calibrated to OPRA call quotes. Both simulate prices over the full period.
 
 | Test | Pass when |
 | --- | --- |
@@ -199,7 +217,7 @@ Each year from 2023, the best of the 243 settings on the three years before it i
 | 4. Deflated Sharpe ratio | At least 0.95, using the dispersion of all 215 strategies’ 2024 Sharpe ratios. The 405 trials include 20 original strategies, 197 logged variants and 188 strategies added after Round 2. The seven Round 2 picks are already in the logged variants. |
 
 <p align="center">
-  <img src="docs/assets/scorecard.png" alt="Every strategy the scorecard ran, round 9's top 3 and rounds 10 to 13: Sharpe ratio at real-quote prices, coloured by tests passed; N171, N172, N173, N210, N211 and N214 pass all four" width="900">
+  <img src="docs/assets/scorecard.png" alt="Every strategy the scorecard ran, the ten highest R per slot and rounds 10 to 13: Sharpe ratio at real-quote prices, coloured by tests passed; N171, N172, N173, N210, N211 and N214 pass all four" width="900">
 </p>
 
 **Real quotes.** The model's option prices were checked against real 0DTE QQQ calls (the OPRA grid: 96 sessions, November 2025 to June 2026, 10:00 to 14:45). The model priced far-out calls too high early in the day: 1.5 expected moves out at 10:00, its bid was a median 1.7× the real *ask*.
@@ -211,17 +229,26 @@ Three limits:
 - **One sample, every year.** The fit comes from seven months and is applied to every year from 2020.
 - **Hours outside the grid are clamped.** Before 10:00 and after 14:45, the nearest hour's ratios are used.
 
-### Round 9's top 3 by R: 2 of 4, on the model and at real quotes
+### The top 10 by R: 2 of 4, on the model and at real quotes
+
+The ten strategies with the most R per slot, January 2020 to November 2026: round 9's survivors and N212 (round 13, N149 with the Alpha158 vote).
 
 | Strategy | R a slot (model) | Model: 1 · 2 · 3 · 4 | Model passed | Real quotes: R a slot | Real: 1. Sensitivity | 2. WFE | 3. Reshuffle past 15R (95th pct) | 4. DSR (Sharpe) | **Real quotes passed** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | N149 One slot: three speeds, puts always, calls with the day | +519.4R | 8/8 · 63% · 100.0% · 0.000 | 2 of 4 | +567.9R | 8 of 8 | 66% | 100.0% (48.0R) | 0.000 (1.95) | 2 of 4 |
+| N212 One slot: three speeds with the Alpha158 vote | +516.6R | 8/8 · 70% · 100.0% · 0.000 | 2 of 4 | +565.3R | 8 of 8 | 72% | 100.0% (48.4R) | 0.000 (1.94) | 2 of 4 |
 | N142 Keltner EMA30: puts always, calls on clear up days | +513.5R | 8/8 · 60% · 100.0% · 0.000 | 2 of 4 | +558.4R | 8 of 8 | 76% | 100.0% (41.5R) | 0.000 (2.00) | 2 of 4 |
 | N115 Keltner on EMA30 | +511.2R | 8/8 · 57% · 100.0% · 0.000 | 2 of 4 | +559.2R | 8 of 8 | 66% | 100.0% (48.0R) | 0.000 (1.89) | 2 of 4 |
+| N145 Keltner EMA30: calls at 2.5 ATR, puts at 2 ATR | +510.1R | 8/8 · 70% · 100.0% · 0.000 | 2 of 4 | +553.5R | 8 of 8 | 70% | 100.0% (41.7R) | 0.000 (1.99) | 2 of 4 |
+| N141 Keltner EMA30: puts always, calls with the day | +503.9R | 8/8 · 67% · 100.0% · 0.000 | 2 of 4 | +549.6R | 8 of 8 | 68% | 100.0% (45.8R) | 0.000 (1.94) | 2 of 4 |
+| N146 Keltner EMA30: puts always, calls with the day and out of chop | +491.5R | 8/8 · 65% · 100.0% · 0.000 | 2 of 4 | +534.6R | 8 of 8 | 70% | 100.0% (45.4R) | 0.000 (1.90) | 2 of 4 |
+| N148 One slot: three speeds, each with the day and out of chop | +466.5R | 8/8 · 77% · 100.0% · 0.000 | 2 of 4 | +508.3R | 8 of 8 | 68% | 100.0% (44.4R) | 0.000 (1.91) | 2 of 4 |
+| N129 One slot: the three channel speeds, each with the day | +464.2R | 8/8 · 60% · 100.0% · 0.000 | 2 of 4 | +508.8R | 8 of 8 | 63% | 100.0% (47.7R) | 0.000 (1.86) | 2 of 4 |
+| N126 Keltner on EMA30 with the day's direction | +451.0R | 8/8 · 60% · 100.0% · 0.000 | 2 of 4 | +493.3R | 8 of 8 | 62% | 100.0% (45.9R) | 0.000 (1.85) | 2 of 4 |
 
-At real prices the breakouts do slightly better, because the model priced near-the-money calls about 6% dearer than the market. They still fail on the same two tests:
-- **The reshuffle fails on sizing, not edge.** The 15% limit would hold at about 0.3% of the account a trade.
-- **The deflated Sharpe fails.** All three fall below the 0.95 cutoff after accounting for 405 trials.
+All ten pass the first two tests and fail the last two, on the model and at real prices alike (at real prices they make slightly more, because the model priced near-the-money calls about 6% dearer than the market):
+- **The reshuffle fails on sizing, not edge.** Their worst 1 in 20 drawdowns are 41.5R to 48.4R a slot, so the 15% limit would hold at about 0.3% of the account a trade.
+- **The deflated Sharpe fails.** Sharpe ratios of 1.85 to 2.00 are what the luckiest of 405 tries with no edge would show.
 
 ### Round 10: ten strategies built for the scorecard, on the model
 
