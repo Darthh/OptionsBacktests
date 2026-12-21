@@ -24,8 +24,10 @@ from holdout import HOLD
 from strategies import STRATEGIES
 
 ROOT = Path(__file__).parent
-# The site shows the best of each kind (the user's choice, 2026-12-10), plus rounds 8's and 7's new top-5 strategies
-SIGNALS = ["N149", "N145", "N148", "N142", "N146", "N139", "N129", "N126", "N140",
+# The site shows the best of each kind (the user's choice, 2026-12-10), plus rounds 8's and 7's new top-5 strategies,
+# and the top 5's first two (N171, N210: Camarilla breakouts and two calm-day strangles; the user, 2026-12-20)
+MIXES = ("N171", "N210")  # several option slots each: results are per slot, strangle trades have side 0
+SIGNALS = [*MIXES, "N149", "N145", "N148", "N142", "N146", "N139", "N129", "N126", "N140",
            "N115", "N106", "N21", "N22", "N23", "N03", "N05", "N06"]
 FIXTURE_FROM, FIXTURE_TO = "2026-10-15", "2026-11-30"   # 14+ sessions of noise-band history, then the tested ones
 FIXTURE_TESTED = 10                                     # the last sessions whose entries the fixture records
@@ -46,14 +48,18 @@ def signal_results() -> list[dict]:
         hold = E.stats(E.run(s, start=HOLD[0], end=HOLD[1], keep_paths=False))
         df = E.to_frame(res)
         sp = (s.members[0] if s.members else s).spec  # a shared slot: its playbooks' window and rearm
-        rows.append(dict(
+        n = len(s.members) if key in MIXES else 1  # each member holds its own slot: R per slot
+        pair = df["legs"].map(len) == 2
+        rows.append(dict(slots=n,
             key=key, name=s.name, source=s.source, idea=s.idea, rules=s.rules, round=round_of(key),
             offset=sp.offset, exit_time=sp.exit_time, window=[sp.window_start, sp.window_end], rearm=sp.rearm,
             stop_atr=sp.stop_atr, trail_atr=sp.trail_atr, params={k: getattr(v, "__name__", v) for k, v in s.params.items()},
-            fn=s.fn.__name__ if s.fn else "shared slot", net_r=_r(st["net_r"], 1), years={str(k): _r(v, 1) for k, v in yr.items()},
-            trades=st["trades"], win_rate=_r(st["win_rate"], 3), pf=_r(st["pf"], 2), max_dd=_r(st["max_dd"], 1),
-            expectancy=_r(st["expectancy"], 3), holdout_r=_r(hold["net_r"], 1),
-            calls_r=_r(df.loc[df.side == 1, "r"].sum(), 1), puts_r=_r(df.loc[df.side == -1, "r"].sum(), 1),
+            fn=s.fn.__name__ if s.fn else ("own slots" if n > 1 else "shared slot"), net_r=_r(st["net_r"] / n, 1),
+            years={str(k): _r(v / n, 1) for k, v in yr.items()},
+            trades=st["trades"], win_rate=_r(st["win_rate"], 3), pf=_r(st["pf"], 2), max_dd=_r(st["max_dd"] / n, 1),
+            expectancy=_r(st["expectancy"], 3), holdout_r=_r(hold["net_r"] / n, 1),
+            calls_r=_r(df.loc[(df.side == 1) & ~pair, "r"].sum() / n, 1), puts_r=_r(df.loc[(df.side == -1) & ~pair, "r"].sum() / n, 1),
+            strangles_r=_r(df.loc[pair, "r"].sum() / n, 1),
             avg_premium=_r(df["risk"].mean() * 100, 0)))
     return rows
 
@@ -68,8 +74,11 @@ def fixture() -> dict:
     sel = (d["e5"] >= t0) & (d["e5"] <= t1)
     candles = [[int(t), _r(o, 4), _r(h, 4), _r(l, 4), _r(c, 4)]
                for t, o, h, l, c in zip(d["e5"][sel], d["o5"][sel], d["h5"][sel], d["l5"][sel], d["c5"][sel])]
+    v = pd.Series(d["vol"])
+    calm = (v < v.rolling(60).median().shift(1)).values  # timed_entry's calm_days=60: VXN below its prior 60-session median
     sessions = [dict(date=str(day.date()), open=_r(d["O"][a + j], 4), prev_close=_r(d["P"][a + j], 4),
-                     vol=_r(d["vol"][a + j], 6), tradable=bool(d["tradable"][a + j])) for j, day in enumerate(days)]
+                     vol=_r(d["vol"][a + j], 6), tradable=bool(d["tradable"][a + j]), calm=bool(calm[a + j]))
+                for j, day in enumerate(days)]
     tested = [s["date"] for s in sessions][-FIXTURE_TESTED:]
     by = {s.key: s for s in STRATEGIES}
     entries = {}
@@ -78,7 +87,7 @@ def fixture() -> dict:
         entries[key] = [dict(date=pd.Timestamp(t["entry_t"] * 60_000_000_000).strftime("%Y-%m-%d"),
                              time=pd.Timestamp(t["entry_t"] * 60_000_000_000).strftime("%H:%M"),
                              exit=pd.Timestamp(t["exit_t"] * 60_000_000_000).strftime("%H:%M"),
-                             side=int(t["side"]), reason=t["reason"]) for t in res["trades"]]
+                             side=0 if len(t["legs"]) == 2 else int(t["side"]), reason=t["reason"]) for t in res["trades"]]
     prof = json.loads(E.PROFILE_FILE.read_text())
     return dict(note="Candle times are New York minutes since 1970-01-01 at each M5 candle's close (the engine's e5).",
                 candles=candles, sessions=sessions, tested=tested, entries=entries,
