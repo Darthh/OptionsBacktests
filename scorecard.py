@@ -1,5 +1,6 @@
-"""The quant scorecard: four tests on the round 9 top 3 and all strategies from round 10 onward.
-Writes results/scorecard.json. Run after verify.py:  python scorecard.py  (every strategy, about two hours), or
+"""The quant scorecard: four tests on the round 9 top 3, all strategies from round 10 onward, and any other strategy
+named once (it stays in on later runs; it needs a results/verify.json entry). Writes results/scorecard.json.
+Run after verify.py:  python scorecard.py  (every strategy, about two hours), or
 python scorecard.py N196 N197 ...  (these in full; the others keep tests 1-3, which neither data nor settings changed,
 and run tests 3-4 again: the deflated Sharpe counts every new try)
 
@@ -21,6 +22,8 @@ Round 12 and mixes with non-Keltner breakouts vary strike and first entry in tes
 Tests 1, 2 read results/verify.json (and run the 243 settings again at real quotes); tests 3, 4 run each strategy.
 The showcase (README, report.py): the 3 with the most tests passed at real quotes, then on the model, then the
 highest Sharpe ratio at real quotes. R is not a criterion.
+The top 5 (the user's rule, 20 December 2026): only strategies passing all four tests both on the model and at real
+quotes qualify; they rank by R a slot on the model, January 2020 - November 2026 (then at real quotes).
 """
 from __future__ import annotations
 
@@ -43,6 +46,13 @@ TUNE = 3  # years tuned before each unseen year
 YEAR_LEN = {2026: 11 / 12}  # 2026 runs to 30 November
 SHUFFLES, LIMIT_PCT, RISK_PCT = 20_000, 15.0, 1.0
 SHOW = 3  # strategies in the README's showcase
+TOP = 5  # the top 5: 4 of 4 on the model and at real quotes, then R a slot
+
+
+def top(rows: list) -> list:
+    """The top 5: all four tests passed on the model and at real quotes, ranked by R a slot (model, then real)."""
+    ok = [r for r in rows if r["passed"] == 4 and r["real_quotes"]["passed"] == 4]
+    return sorted(ok, key=lambda r: (-r["reshuffle"]["net_r_slot"], -r["real_quotes"]["reshuffle"]["net_r_slot"]))[:TOP]
 
 
 def max_drawdowns(r: np.ndarray, n: int, seed: int = 7) -> np.ndarray:
@@ -155,6 +165,9 @@ def main(only: list[str]) -> None:
     sr_all, trials = np.array(ver["sr_all"]), meta["trials"]
     ver = {o["key"]: o for o in ver["strategies"]}
     keys = meta["top"] + [r["key"] for r in results["strategies"] if (r.get("round") or 0) >= 10]
+    scored = [r["key"] for r in json.loads(OUT.read_text())["strategies"]] if OUT.exists() else []
+    keys += [k for k in dict.fromkeys(scored + only) if k not in keys]  # named once, kept after
+    assert all(k in ver for k in keys), [k for k in keys if k not in ver]
     f = realcheck.opra_fit()
     fit = dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"]))
     old = {r["key"]: r for r in json.loads(OUT.read_text())["strategies"]} if only and OUT.exists() else {}
@@ -180,6 +193,7 @@ def main(only: list[str]) -> None:
     print("showcase:", ", ".join(r["key"] for r in rank[:SHOW]))
     OUT.write_text(json.dumps(dict(window=FULL, limit_pct=LIMIT_PCT, risk_pct=RISK_PCT, trials=trials,
                                    showcase=[r["key"] for r in rank[:SHOW]], ranking=[r["key"] for r in rank],
+                                   top5=[r["key"] for r in top(rows)],
                                    real_fit=dict(hours=f["hours"], zs=f["zs"], ratios=f["ratios"]), strategies=rows),
                               indent=1))
 
