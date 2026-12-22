@@ -277,7 +277,7 @@ It is easier in one. The video's deflated Sharpe compares a strategy with the be
 - **They do not pass everything.** Shuffled in whole days, 9.8% and 8.8% of orders go past 15%, against a limit of 5%. Neither clears this repository's own deflated Sharpe bar.
 - **The rest miss on drawdown or on luck.** Every one still makes money and passes the walk-forward. N171 is close to break-even.
 - **A third luck bar disagrees at model prices.** Using the spread of all 225 strategies over the same seven years, 9 of the 11 fall below 0.95 on the model. All pass it at real call quotes and none at real put prices.
-- **Six unseen sessions.** The price file runs to 8 December 2026, after every strategy was chosen. From 1 December, 10 of the 11 lost money, from −1.8R to +0.3R a slot at real call quotes. Stretches of six sessions that bad came up 5% to 26% of the time since 2020, so this says little either way.
+- **Six unseen sessions.** The price file runs to 8 December 2026, and no strategy was chosen or tested on the sessions after 30 November. From 1 December, 10 of the 11 lost money, from −1.8R to +0.3R a slot at real call quotes. Stretches of six sessions that bad came up 5% to 26% of the time since 2020, so this says little either way.
 
 ## The quant scorecard
 
