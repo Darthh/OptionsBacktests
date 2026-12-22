@@ -20,10 +20,12 @@ Real quotes: all four tests again with every option priced as the OPRA grid quot
 strike (the model sold calls 1.5 moves out at 10:00 about 1.7x too dear). Puts take the at-the-money ratio.
 Round 12 and mixes with non-Keltner breakouts vary strike and first entry in test 1.
 Tests 1, 2 read results/verify.json (and run the 243 settings again at real quotes); tests 3, 4 run each strategy.
-The showcase (README, report.py): the 3 with the most tests passed at real quotes, then on the model, then the
-highest Sharpe ratio at real quotes. R is not a criterion.
+Put check: tests 3, 4 and R by year once more, with put strikes also priced as real put quotes showed
+(realcheck.put_fit: one-day puts at the close). It is not one of the four tests; it shows what a pass that sells puts
+rests on, because at those prices a put 1.5 moves out brings in about half of what "real quotes" assumes.
 The top 5 (the user's rule, 20 December 2026): only strategies passing all four tests both on the model and at real
-quotes qualify; they rank by R a slot on the model, January 2020 - November 2026 (then at real quotes).
+quotes qualify; they rank by R a slot on the model, January 2020 - November 2026 (then at real quotes). The first 3
+are the README's (`showcase`, drawn by report.py).
 """
 from __future__ import annotations
 
@@ -45,7 +47,7 @@ OUT = E.ROOT / "results" / "scorecard.json"
 TUNE = 3  # years tuned before each unseen year
 YEAR_LEN = {2026: 11 / 12}  # 2026 runs to 30 November
 SHUFFLES, LIMIT_PCT, RISK_PCT = 20_000, 15.0, 1.0
-SHOW = 3  # strategies in the README's showcase
+SHOW = 3  # the README's strategies: the first of the top 5
 TOP = 5  # the top 5: 4 of 4 on the model and at real quotes, then R a slot
 
 
@@ -115,12 +117,14 @@ def luck(s, sr_all: np.ndarray, trials: int, fit: dict | None = None) -> tuple[d
         res = E.run(s, start=FULL[0], end=FULL[1], keep_paths=False)
     n = slots(s)
     r = E.to_frame(res).sort_values("exit_t")["r"].values / n
+    by_year = E.yearly(res)
     dd, limit = max_drawdowns(r, SHUFFLES), LIMIT_PCT / RISK_PCT
     past, p95 = float((dd > limit).mean()), float(np.percentile(dd, 95))
     shuffle = dict(trades=len(r), slots=n, net_r_slot=round(float(r.sum()), 2), shuffles=SHUFFLES, limit_r=limit,
                    past_limit=round(past, 4), actual_dd_r=round(_dd(r), 2), median_dd_r=round(float(np.median(dd)), 2),
                    p95_dd_r=round(p95, 2), worst_dd_r=round(float(dd.max()), 2),
-                   risk_pct_to_pass=round(LIMIT_PCT / p95, 2), passed=past <= 0.05)
+                   risk_pct_to_pass=round(LIMIT_PCT / p95, 2), passed=past <= 0.05,
+                   yearly={str(y): round(by_year.get(y, 0.0) / n, 2) for y in YEARS})
     x = session_r(res, *FULL)
     d = float(deflated_sharpe(x, sr_all, trials))
     return shuffle, dict(trials=trials, sharpe_annual=round(float(x.mean() / x.std() * np.sqrt(252)), 2),
@@ -145,9 +149,14 @@ def real_grids(keys: list[str], fit: dict) -> dict:
     return grids
 
 
-def scorecard(key: str, grid: list, sr_all: np.ndarray, trials: int, fit: dict | None = None) -> dict:
+def _luck(a):
+    key, sr_all, trials, fit = a
+    return luck(BY[key], sr_all, trials, fit)
+
+
+def scorecard(key: str, grid: list, lucky: tuple) -> dict:
     row = dict(sensitivity=sensitivity(key, grid), walk_forward=walk_forward(grid))
-    row["reshuffle"], row["deflated_sharpe"] = luck(BY[key], sr_all, trials, fit)
+    row["reshuffle"], row["deflated_sharpe"] = lucky
     row["passed"] = sum(row[t]["passed"] for t in TESTS)
     return row
 
@@ -169,32 +178,38 @@ def main(only: list[str]) -> None:
     keys += [k for k in dict.fromkeys(scored + only) if k not in keys]  # named once, kept after
     assert all(k in ver for k in keys), [k for k in keys if k not in ver]
     f = realcheck.opra_fit()
-    fit = dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"]))
+    fit, p = dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"])), realcheck.put_fit()
+    put_fit = dict(PRICE_FIT=(p["taus"], p["zs"], p["ratios"]))
     old = {r["key"]: r for r in json.loads(OUT.read_text())["strategies"]} if only and OUT.exists() else {}
     fresh = [k for k in keys if k in only or k not in old]
     grids = real_grids(fresh, fit)
+    with Pool(max(1, min(12, (os.cpu_count() or 8) - 4)), initializer=_spread) as pool:
+        lucky = pool.map(_luck, [(k, sr_all, trials, x) for x in (None, fit, put_fit) for k in keys], chunksize=1)
+    lucky = {k: lucky[i::len(keys)] for i, k in enumerate(keys)}  # each: on the model, at real quotes, put check
     rows = []
     for k in keys:
         rnd = next(r.get("round") for r in results["strategies"] if r["key"] == k)
         if k in fresh:
             row = dict(key=k, name=BY[k].name, round=rnd, net_r=ver[k]["base"]["net_r"],
-                       **scorecard(k, ver[k]["neighbourhood"]["grid"], sr_all, trials))
-            row["real_quotes"] = scorecard(k, grids[k], sr_all, trials, fit)
+                       **scorecard(k, ver[k]["neighbourhood"]["grid"], lucky[k][0]))
+            row["real_quotes"] = scorecard(k, grids[k], lucky[k][1])
         else:
             row = old[k]
-            for part, ff in ((row, None), (row["real_quotes"], fit)):
-                part["reshuffle"], part["deflated_sharpe"] = luck(BY[k], sr_all, trials, ff)
+            for part, x in ((row, lucky[k][0]), (row["real_quotes"], lucky[k][1])):
+                part["reshuffle"], part["deflated_sharpe"] = x
                 part["passed"] = sum(part[t]["passed"] for t in TESTS)
+        row["put_check"] = dict(zip(("reshuffle", "deflated_sharpe"), lucky[k][2]))
         rows.append(row)
-        print(f"{k}: model: {line(row)}\n      real quotes: {line(row['real_quotes'])}", flush=True)
-    # the README's showcase: most tests passed at real quotes, then on the model, then the Sharpe ratio at real quotes
-    rank = sorted(rows, key=lambda r: (-r["real_quotes"]["passed"], -r["passed"],
-                                       -r["real_quotes"]["deflated_sharpe"]["sharpe_annual"]))
-    print("showcase:", ", ".join(r["key"] for r in rank[:SHOW]))
+        c = row["put_check"]
+        print(f"{k}: model: {line(row)}\n      real quotes: {line(row['real_quotes'])}\n      put check: "
+              f"{c['reshuffle']['net_r_slot']:+.1f}R a slot, SR {c['deflated_sharpe']['sharpe_annual']}, DSR "
+              f"{c['deflated_sharpe']['value']}", flush=True)
+    best = [r["key"] for r in top(rows)]
+    print("top:", ", ".join(best))
     OUT.write_text(json.dumps(dict(window=FULL, limit_pct=LIMIT_PCT, risk_pct=RISK_PCT, trials=trials,
-                                   showcase=[r["key"] for r in rank[:SHOW]], ranking=[r["key"] for r in rank],
-                                   top5=[r["key"] for r in top(rows)],
-                                   real_fit=dict(hours=f["hours"], zs=f["zs"], ratios=f["ratios"]), strategies=rows),
+                                   showcase=best[:SHOW], top5=best,
+                                   real_fit=dict(hours=f["hours"], zs=f["zs"], ratios=f["ratios"]),
+                                   put_wing=json.loads(realcheck.OUT.read_text())["put_wing"], strategies=rows),
                               indent=1))
 
 if __name__ == "__main__":
