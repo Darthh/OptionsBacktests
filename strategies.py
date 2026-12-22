@@ -664,7 +664,7 @@ def vol_breakout(d, spec, k=0.5):
     return dict(long=long, short=short, inside=_empty(d), atr=_g(d, d["atr5"]), stop=stop)
 
 
-def pivots(d, spec, kind="floor"):
+def pivots(d, spec, kind="floor", width=1.1):
     """Pivot-point breakouts from the previous session. floor: a close above R1 = 2P - L is a long, below S1 = 2P - H
     a short, out on a close back through the pivot P = (H + L + C) / 3. camarilla: above H4 = C + 1.1 (H - L) / 2 a
     long, below L4 a short, out back inside H3 / L3 (a quarter of the range). Re-armed inside the levels."""
@@ -673,7 +673,7 @@ def pivots(d, spec, kind="floor"):
         P = (H + L + Cl) / 3
         hi, lo, xl, xs = 2 * P - L, 2 * P - H, P, P
     else:
-        r = 1.1 * (H - L)
+        r = width * (H - L)
         hi, lo, xl, xs = Cl + r / 2, Cl - r / 2, Cl + r / 4, Cl - r / 4
     C, win, J = d["C"], _win(d, spec), d["J"]
     with np.errstate(invalid="ignore"):

@@ -25,6 +25,7 @@
 - [The top 3 in detail](#the-top-3-in-detail)
 - [The put prices](#the-put-prices)
 - [The tests, and why](#the-tests-and-why)
+- [The video's tests, word for word](#the-videos-tests-word-for-word)
 - [The quant scorecard](#the-quant-scorecard)
 - [Round 12](#round-12)
 - [Round 13: Qlib, RD-Agent, D-Tale and ArcticDB on the winners](#round-13-qlib-rd-agent-d-tale-and-arcticdb-on-the-winners)
@@ -74,7 +75,7 @@ To be ranked, a strategy must pass all four [tests](#the-tests-and-why) twice: o
 
 **R** is the most one trade is set to lose, costs included, so +100R is one hundred times that risk. **A slot** is room for one open option. Dividing by slots stops a strategy from looking better just by holding more at once.
 
-> **The weak spot: put prices.** These strategies sell puts, and there are no free intraday quotes for same-day puts, so "real quotes" above covers calls only. The nearest real evidence is one-day puts at the close. They sold for about 54% of the model's price at the distance sold here. At those prices the top 3 still make +194R to +200R a slot, but **none of the 74 strategies scored passes the deflated Sharpe test**. Treat the 4 of 4 as unproven until real same-day put quotes confirm it.
+> **The weak spot: put prices.** These strategies sell puts, and there are no free intraday quotes for same-day puts, so "real quotes" above covers calls only. The nearest real evidence is one-day puts at the close. They sold for about 54% of the model's price at the distance sold here. At those prices the top 3 still make +194R to +200R a slot, but **none of the 74 strategies scored passes this repository's deflated Sharpe test**. Two outside the top 3, N224 and N225, pass all four tests there with [an easier version of it](#the-videos-tests-word-for-word). Treat the 4 of 4 as unproven until real same-day put quotes confirm it.
 
 ## The top 10
 
@@ -94,7 +95,7 @@ The 14 strategies that pass all four tests on the model and at real call quotes,
 | 10 | **N171** Camarilla breakouts and calm-day strangles at 10:00 and 10:30 | 3 | +396.2R | +319.6R | +32.5R | 4.27 | 0.976 |
 
 - **The first nine share one idea:** calm-day short puts and stormy-day breakouts in the same slots. [Round 14](#round-14-every-slot-working-every-day) explains it.
-- **None passes at real put prices.** The sixth column is the same trades with put prices taken from [real one-day puts](#the-put-prices).
+- **None passes the scorecard at real put prices,** though [N224 passes the video's version of the tests](#the-videos-tests-word-for-word). The sixth column is the same trades with put prices taken from [real one-day puts](#the-put-prices).
 
 ## How they trade
 
@@ -214,7 +215,7 @@ The real same-day quotes cover calls only, so "real call quotes" leaves far puts
 
 - **The method works on calls.** One-day calls at the close land near the real same-day calls at 10:00, so its answer for puts deserves weight.
 - **At the distance sold here, 1.5 moves, real puts cost 54% of the model's price.** The scorecard reruns every strategy at those prices as `put_check`.
-- **None of the 74 scored strategies then passes the deflated Sharpe test.** The best Sharpe ratio is 2.2 (N224). N171, the leader before round 14, falls from +320R to +33R a slot.
+- **None of the 74 scored strategies then passes this repository's deflated Sharpe test.** The best Sharpe ratio is 2.2 (N224). N171, the leader before round 14, falls from +320R to +33R a slot.
 - **The passes need far puts at roughly 90% to 95% of the model's price.** Real same-day put quotes would settle it.
 
 ## The tests, and why
@@ -229,6 +230,54 @@ A good backtest proves little when hundreds were tried, so each test rules out o
 | **Deflated Sharpe** | Is it just the luckiest of many tries? The Sharpe ratio is marked down for all 519 variants tested. | At least 0.95 | 0.998 | 0.996 | 0.997 |
 
 One more check, not part of the score: the same trades priced again with real put quotes. That is the third R row in the first table.
+
+## The video's tests, word for word
+
+The four tests come from a TikTok video, "The quant scorecard" by kwaant. [`recheck.py`](recheck.py) runs them on the top 10, and on N225, the one round 14 strategy outside it, exactly as the video words them. That is stricter than the scorecard in three ways:
+
+- **Every setting is nudged on its own,** up and down: 18 to 44 versions of each strategy, where the scorecard moves two settings.
+- **Trades are also shuffled in whole days.** Losses on the same day come together, and shuffling single trades pulls them apart.
+- **All four tests also run at real put prices.**
+
+It is easier in one. The video's deflated Sharpe compares a strategy with the best of 519 tries that have no edge at all. This repository's bar is higher, because it uses how widely its own strategies' one-year Sharpe ratios spread. The code reproduces the video's two examples (about 0.85 and 0.99).
+
+**On the model and at real call quotes, all 11 pass 4 of 4,** with the video's bar and with this repository's. At real call quotes:
+
+| Strategy | R a slot | 1. Nudged settings that make money | 2. Walk-forward | 3. Orders past 15%: trades · whole days | 4. Deflated Sharpe: video's bar · this repository's bar | Passed, as the video words it |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| **N216** | +516R | 30 of 30 | 90% | 0.0% · 0.2% | 1.000 · 0.998 | **4 of 4** |
+| **N218** | +513R | 32 of 32 | 96% | 0.0% · 0.1% | 1.000 · 0.996 | **4 of 4** |
+| **N217** | +514R | 39 of 39 | 96% | 0.0% · 0.1% | 1.000 · 0.997 | **4 of 4** |
+| **N219** | +509R | 42 of 42 | 95% | 0.0% · 0.1% | 1.000 · 0.999 | **4 of 4** |
+| **N220** | +509R | 32 of 32 | 91% | 0.0% · 0.1% | 1.000 · 0.999 | **4 of 4** |
+| **N221** | +494R | 30 of 30 | 91% | 0.0% · 0.0% | 1.000 · 1.000 | **4 of 4** |
+| **N222** | +482R | 44 of 44 | 99% | 0.0% · 0.0% | 1.000 · 0.998 | **4 of 4** |
+| **N223** | +469R | 42 of 42 | 97% | 0.0% · 0.0% | 1.000 · 1.000 | **4 of 4** |
+| **N224** | +434R | 30 of 30 | 75% | 0.0% · 0.0% | 1.000 · 0.999 | **4 of 4** |
+| **N171** | +320R | 18 of 18 | 82% | 0.0% · 0.0% | 1.000 · 0.976 | **4 of 4** |
+| **N225** | +410R | 30 of 30 | 83% | 0.0% · 0.0% | 1.000 · 0.999 | **4 of 4** |
+
+**At real call and put quotes, two still pass as the video words it: N224 and N225.**
+
+| Strategy | R a slot | 1. Nudged settings that make money | 2. Walk-forward | 3. Orders past 15%: trades · whole days | 4. Deflated Sharpe: video's bar · this repository's bar | Passed, as the video words it |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| **N216** | +197R | 30 of 30 | 84% | 16.9% · 61.2% | 0.934 · 0.000 | 2 of 4 |
+| **N218** | +194R | 32 of 32 | 100% | 19.2% · 63.0% | 0.917 · 0.000 | 2 of 4 |
+| **N217** | +200R | 39 of 39 | 80% | 4.9% · 56.6% | 0.942 · 0.000 | 3 of 4 |
+| **N219** | +194R | 42 of 42 | 78% | 3.6% · 48.9% | 0.946 · 0.000 | 3 of 4 |
+| **N220** | +190R | 32 of 32 | 85% | 17.5% · 56.6% | 0.934 · 0.000 | 2 of 4 |
+| **N221** | +175R | 30 of 30 | 86% | 18.0% · 49.2% | 0.917 · 0.000 | 2 of 4 |
+| **N222** | +168R | 44 of 44 | 98% | 2.4% · 54.0% | 0.870 · 0.000 | 3 of 4 |
+| **N223** | +156R | 42 of 42 | 88% | 2.5% · 40.2% | 0.885 · 0.000 | 3 of 4 |
+| **N224** | +217R | 30 of 30 | 66% | 2.4% · 9.8% | 0.999 · 0.000 | **4 of 4** |
+| **N171** | +33R | 16 of 18 | 57% | 92.8% · 90.7% | 0.026 · 0.000 | 2 of 4 |
+| **N225** | +195R | 30 of 30 | 70% | 1.3% · 8.8% | 0.998 · 0.000 | **4 of 4** |
+
+- **Why those two hold up.** They trade Camarilla breakouts every day, so less of their profit comes from selling puts. They also pass with the put wing priced a second way (c = 0.06 in the smile).
+- **They do not pass everything.** Shuffled in whole days, 9.8% and 8.8% of orders go past 15%, against a limit of 5%. Neither clears this repository's own deflated Sharpe bar.
+- **The rest miss on drawdown or on luck.** Every one still makes money and passes the walk-forward. N171 is close to break-even.
+- **A third luck bar disagrees at model prices.** Using the spread of all 225 strategies over the same seven years, 9 of the 11 fall below 0.95 on the model. All pass it at real call quotes and none at real put prices.
+- **Six unseen sessions.** The price file runs to 8 December 2026, and no strategy was chosen or tested on the sessions after 30 November. From 1 December, 10 of the 11 lost money, from −1.8R to +0.3R a slot at real call quotes. Stretches of six sessions that bad came up 5% to 26% of the time since 2020, so this says little either way.
 
 ## The quant scorecard
 
@@ -1026,6 +1075,7 @@ OptionsBacktests/
 ├── run.py               the kill rule (+127R a slot in 2024), the survivors from 2020, the ranking -> results/results.json
 ├── verify.py            verification suite for survivors and scorecard strategies -> results/verify.json
 ├── scorecard.py         four tests on Round 9’s top three and Rounds 10–14, and the put check -> results/scorecard.json
+├── recheck.py           the video's four tests, word for word, on the top 10 at three price levels -> results/recheck.json
 ├── snapshot.py          round 13: the bars, VXN file and OPRA grid frozen in a versioned ArcticDB library -> results/snapshot.json
 ├── research_round12.py  optional offline comparison with Qlib and entry overlap analysis
 ├── realcheck.py         single calls at real OPRA asks vs the model, and the real put wing -> results/realcheck.json
@@ -1034,7 +1084,7 @@ OptionsBacktests/
 ├── test_engine.py       self-checks: parity, intrinsic value, no strike arbitrage, R bounds, stops, new signals
 ├── ui/                  index.html, app.js, style.css (FearGreedFlow dark), Chart.js, Inter
 ├── data/                vol_profile.json and sources.json; the bars are read from OptionsBacktests' data folder
-├── results/             results.json, search.jsonl, verify.json, scorecard.json, realcheck.json, dashboard.json, snapshot.json
+├── results/             results.json, search.jsonl, verify.json, scorecard.json, recheck.json, realcheck.json, dashboard.json, snapshot.json
 └── docs/assets/         charts and dashboard screenshots used here
 ```
 
@@ -1074,6 +1124,7 @@ python verify.py N196 N197 N198 N199 N200 N201 N202 N203 N204 N205 N206 N207 N20
 python verify.py N216 N217 N218 N219 N220 N221 N222 N223 N224 N225   # round 14
 python realcheck.py       # calls at real OPRA asks vs the model, and the real put wing
 python scorecard.py       # the four tests on the model and at real quotes, and the put check
+python recheck.py N225    # the video's tests, word for word, on the top 10 and N225 (about three minutes)
 python snapshot.py round13   # optional (pip install arcticdb): freeze the data in a versioned ArcticDB library
 python report.py          # dashboard data and README charts
 python app.py
@@ -1094,6 +1145,7 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 | `python search.py <batch> [...]` | Run round 2’s named batches and append each new variant to `results/search.jsonl`; `--count` prints how many have been tried. |
 | `python verify.py [N115 ...]` | NasdaqBacktests’ verification suite on January 2020 – November 2026 (every survivor by default), in parallel on every core but four; entries in `results/verify.json` are replaced by key. |
 | `python scorecard.py` | The four-test quant scorecard (parameter sensitivity, walk-forward efficiency, Monte Carlo reshuffle, deflated Sharpe) on round 9’s top 3 and rounds 10–14, on the model (from `results/verify.json`) and at real-quote prices (`realcheck.opra_fit`, the 243 settings run again); writes `results/scorecard.json`. With keys (`python scorecard.py N196 ...`) only those are scored in full; the rest keep tests 1–3 and re-run 3–4, so the deflated Sharpe counts every new try. |
+| `python recheck.py [N225 ...]` | The video’s four tests, word for word, on the top 10 and any strategy named, at three price levels; writes `results/recheck.json`. |
 | `python realcheck.py` | Single calls at real OPRA asks against the model, and the put wing from real one-day puts at the close. |
 | `python snapshot.py [name]` | Write the minute bars, the daily VXN file and the OPRA grid to a local ArcticDB library (`data/arctic`, not committed) as new versions when they changed, pin them in a named snapshot and record versions, row counts and SHA-256 hashes in `results/snapshot.json`. Needs `pip install arcticdb`. |
 | `python report.py` | Rebuild `results/dashboard.json` and the charts in `docs/assets/`. |

@@ -1,0 +1,8137 @@
+{
+ "window": [
+  "2020-01-01",
+  "2026-11-30"
+ ],
+ "trials": 519,
+ "every_run": 18870,
+ "limit_pct": 15.0,
+ "risk_pct": 1.0,
+ "shuffles": 20000,
+ "strategies": {
+  "N216": {
+   "name": "Calm-day short puts, stormy-day Camarilla and z-score (two slots)",
+   "slots": 2,
+   "prices": {
+    "model": {
+     "net_r_slot": 490.39,
+     "yearly": {
+      "2020": 56.52,
+      "2021": 76.83,
+      "2022": 81.23,
+      "2023": 57.53,
+      "2024": 73.99,
+      "2025": 73.25,
+      "2026": 71.04
+     },
+     "sharpe": 4.33,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.83
+     },
+     "shuffle_days": {
+      "past": 0.0023,
+      "p95": 11.23
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.991,
+     "dsr_same_window": 0.783,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 11,
+      "r_slot": -0.24
+     },
+     "nudged": {
+      "n": 30,
+      "profitable": 30,
+      "lowest": 404.93,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        493.84
+       ],
+       [
+        "VXN look-back 20% up",
+        507.23
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        474.49
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        404.93
+       ],
+       [
+        "sold options: buy-back 20% down",
+        597.46
+       ],
+       [
+        "sold options: buy-back 20% up",
+        414.88
+       ],
+       [
+        "sold options: time 15 minutes down",
+        489.48
+       ],
+       [
+        "sold options: time 15 minutes up",
+        471.41
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        478.37
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        487.74
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        456.94
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        496.76
+       ],
+       [
+        "Camarilla: first entry down",
+        495.13
+       ],
+       [
+        "Camarilla: first entry up",
+        490.92
+       ],
+       [
+        "Camarilla: last signal down",
+        481.92
+       ],
+       [
+        "Camarilla: last signal up",
+        495.0
+       ],
+       [
+        "Camarilla: width down",
+        503.12
+       ],
+       [
+        "Camarilla: width up",
+        466.51
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        473.86
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        513.72
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        471.79
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        495.84
+       ],
+       [
+        "z-score: first entry down",
+        482.94
+       ],
+       [
+        "z-score: first entry up",
+        488.39
+       ],
+       [
+        "z-score: last signal down",
+        485.7
+       ],
+       [
+        "z-score: last signal up",
+        490.48
+       ],
+       [
+        "z-score: z_in down",
+        491.95
+       ],
+       [
+        "z-score: z_in up",
+        487.34
+       ],
+       [
+        "z-score: every down",
+        491.52
+       ],
+       [
+        "z-score: every up",
+        486.49
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 173.6,
+        "unseen_r": 134.69
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 167.36,
+        "unseen_r": 147.17
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 164.22,
+        "unseen_r": 159.14
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 160.55,
+        "unseen_r": 153.38
+       }
+      ],
+      "tuned_r_yr": 166.43,
+      "unseen_r_yr": 151.76,
+      "efficiency": 0.912,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 516.24,
+     "yearly": {
+      "2020": 61.43,
+      "2021": 78.84,
+      "2022": 87.41,
+      "2023": 60.5,
+      "2024": 77.91,
+      "2025": 77.42,
+      "2026": 72.72
+     },
+     "sharpe": 4.48,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.67
+     },
+     "shuffle_days": {
+      "past": 0.0019,
+      "p95": 11.0
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.998,
+     "dsr_same_window": 0.998,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 11,
+      "r_slot": -0.19
+     },
+     "nudged": {
+      "n": 30,
+      "profitable": 30,
+      "lowest": 426.95,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        521.19
+       ],
+       [
+        "VXN look-back 20% up",
+        533.31
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        498.78
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        426.95
+       ],
+       [
+        "sold options: buy-back 20% down",
+        619.61
+       ],
+       [
+        "sold options: buy-back 20% up",
+        434.99
+       ],
+       [
+        "sold options: time 15 minutes down",
+        511.93
+       ],
+       [
+        "sold options: time 15 minutes up",
+        491.39
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        498.45
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        522.72
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        480.37
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        523.69
+       ],
+       [
+        "Camarilla: first entry down",
+        521.28
+       ],
+       [
+        "Camarilla: first entry up",
+        517.89
+       ],
+       [
+        "Camarilla: last signal down",
+        506.71
+       ],
+       [
+        "Camarilla: last signal up",
+        521.39
+       ],
+       [
+        "Camarilla: width down",
+        529.67
+       ],
+       [
+        "Camarilla: width up",
+        489.81
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        498.67
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        539.36
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        496.93
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        522.22
+       ],
+       [
+        "z-score: first entry down",
+        509.16
+       ],
+       [
+        "z-score: first entry up",
+        513.91
+       ],
+       [
+        "z-score: last signal down",
+        511.43
+       ],
+       [
+        "z-score: last signal up",
+        516.37
+       ],
+       [
+        "z-score: z_in down",
+        518.04
+       ],
+       [
+        "z-score: z_in up",
+        512.6
+       ],
+       [
+        "z-score: every down",
+        517.56
+       ],
+       [
+        "z-score: every up",
+        511.96
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 182.33,
+        "unseen_r": 138.89
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 175.41,
+        "unseen_r": 155.48
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 172.52,
+        "unseen_r": 163.98
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 167.04,
+        "unseen_r": 157.18
+       }
+      ],
+      "tuned_r_yr": 174.32,
+      "unseen_r_yr": 157.16,
+      "efficiency": 0.902,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 197.45,
+     "yearly": {
+      "2020": 20.5,
+      "2021": 25.42,
+      "2022": 32.85,
+      "2023": -0.39,
+      "2024": 46.01,
+      "2025": 36.22,
+      "2026": 36.84
+     },
+     "sharpe": 1.69,
+     "shuffle_trades": {
+      "past": 0.1685,
+      "p95": 17.64
+     },
+     "shuffle_days": {
+      "past": 0.6122,
+      "p95": 23.21
+     },
+     "dsr_luck": 0.934,
+     "dsr_luck_every_run": 0.67,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 11,
+      "r_slot": -0.22
+     },
+     "nudged": {
+      "n": 30,
+      "profitable": 30,
+      "lowest": 160.5,
+      "lowest_setting": "Camarilla: exit 25 minutes down",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        201.07
+       ],
+       [
+        "VXN look-back 20% up",
+        204.6
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        226.42
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        212.13
+       ],
+       [
+        "sold options: buy-back 20% down",
+        207.95
+       ],
+       [
+        "sold options: buy-back 20% up",
+        193.53
+       ],
+       [
+        "sold options: time 15 minutes down",
+        187.72
+       ],
+       [
+        "sold options: time 15 minutes up",
+        197.96
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        179.19
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        206.73
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        160.5
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        206.11
+       ],
+       [
+        "Camarilla: first entry down",
+        202.06
+       ],
+       [
+        "Camarilla: first entry up",
+        199.36
+       ],
+       [
+        "Camarilla: last signal down",
+        188.02
+       ],
+       [
+        "Camarilla: last signal up",
+        202.63
+       ],
+       [
+        "Camarilla: width down",
+        209.86
+       ],
+       [
+        "Camarilla: width up",
+        171.69
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        182.07
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        218.86
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        177.83
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        204.07
+       ],
+       [
+        "z-score: first entry down",
+        190.59
+       ],
+       [
+        "z-score: first entry up",
+        194.8
+       ],
+       [
+        "z-score: last signal down",
+        192.63
+       ],
+       [
+        "z-score: last signal up",
+        197.58
+       ],
+       [
+        "z-score: z_in down",
+        199.46
+       ],
+       [
+        "z-score: z_in up",
+        193.63
+       ],
+       [
+        "z-score: every down",
+        198.71
+       ],
+       [
+        "z-score: every up",
+        192.87
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 94.13,
+        "unseen_r": -6.01
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 64.43,
+        "unseen_r": 103.62
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 15
+        },
+        "tuned_r_yr": 82.12,
+        "unseen_r": 76.96
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 69.13,
+        "unseen_r": 81.25
+       }
+      ],
+      "tuned_r_yr": 77.45,
+      "unseen_r_yr": 65.32,
+      "efficiency": 0.843,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "strict": [
+      true,
+      true,
+      false,
+      false
+     ]
+    }
+   }
+  },
+  "N218": {
+   "name": "Calm-day short puts, stormy-day Camarilla and Keltner (two slots)",
+   "slots": 2,
+   "prices": {
+    "model": {
+     "net_r_slot": 488.03,
+     "yearly": {
+      "2020": 55.38,
+      "2021": 74.54,
+      "2022": 75.91,
+      "2023": 57.94,
+      "2024": 76.47,
+      "2025": 76.3,
+      "2026": 71.49
+     },
+     "sharpe": 4.26,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.74
+     },
+     "shuffle_days": {
+      "past": 0.0014,
+      "p95": 11.08
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.985,
+     "dsr_same_window": 0.718,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 14,
+      "r_slot": -1.82
+     },
+     "nudged": {
+      "n": 32,
+      "profitable": 32,
+      "lowest": 402.58,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        495.37
+       ],
+       [
+        "VXN look-back 20% up",
+        506.82
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        472.13
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        402.58
+       ],
+       [
+        "sold options: buy-back 20% down",
+        595.1
+       ],
+       [
+        "sold options: buy-back 20% up",
+        412.53
+       ],
+       [
+        "sold options: time 15 minutes down",
+        487.13
+       ],
+       [
+        "sold options: time 15 minutes up",
+        469.05
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        476.01
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        485.39
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        454.58
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        494.4
+       ],
+       [
+        "Camarilla: first entry down",
+        492.78
+       ],
+       [
+        "Camarilla: first entry up",
+        488.56
+       ],
+       [
+        "Camarilla: last signal down",
+        479.57
+       ],
+       [
+        "Camarilla: last signal up",
+        492.64
+       ],
+       [
+        "Camarilla: width down",
+        500.77
+       ],
+       [
+        "Camarilla: width up",
+        464.15
+       ],
+       [
+        "Keltner: strike 0.25 moves down",
+        473.16
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        506.13
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        477.14
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        481.56
+       ],
+       [
+        "Keltner: first entry down",
+        486.61
+       ],
+       [
+        "Keltner: first entry up",
+        481.73
+       ],
+       [
+        "Keltner: last signal down",
+        487.91
+       ],
+       [
+        "Keltner: last signal up",
+        487.82
+       ],
+       [
+        "Keltner: ema down",
+        475.99
+       ],
+       [
+        "Keltner: ema up",
+        491.96
+       ],
+       [
+        "Keltner: mult down",
+        493.41
+       ],
+       [
+        "Keltner: mult up",
+        477.74
+       ],
+       [
+        "Keltner: calls only on up days down",
+        493.66
+       ],
+       [
+        "Keltner: calls only on up days up",
+        485.8
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 164.83,
+        "unseen_r": 136.41
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 161.52,
+        "unseen_r": 152.93
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": 15
+        },
+        "tuned_r_yr": 158.31,
+        "unseen_r": 154.16
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 162.59,
+        "unseen_r": 166.12
+       }
+      ],
+      "tuned_r_yr": 161.81,
+      "unseen_r_yr": 155.65,
+      "efficiency": 0.962,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 512.95,
+     "yearly": {
+      "2020": 60.25,
+      "2021": 76.38,
+      "2022": 81.58,
+      "2023": 60.83,
+      "2024": 80.36,
+      "2025": 80.57,
+      "2026": 72.97
+     },
+     "sharpe": 4.4,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.58
+     },
+     "shuffle_days": {
+      "past": 0.001,
+      "p95": 10.85
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.996,
+     "dsr_same_window": 0.996,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 14,
+      "r_slot": -1.83
+     },
+     "nudged": {
+      "n": 32,
+      "profitable": 32,
+      "lowest": 423.67,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        521.76
+       ],
+       [
+        "VXN look-back 20% up",
+        532.05
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        495.49
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        423.67
+       ],
+       [
+        "sold options: buy-back 20% down",
+        616.32
+       ],
+       [
+        "sold options: buy-back 20% up",
+        431.7
+       ],
+       [
+        "sold options: time 15 minutes down",
+        508.64
+       ],
+       [
+        "sold options: time 15 minutes up",
+        488.1
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        495.17
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        519.44
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        477.08
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        520.4
+       ],
+       [
+        "Camarilla: first entry down",
+        518.0
+       ],
+       [
+        "Camarilla: first entry up",
+        514.6
+       ],
+       [
+        "Camarilla: last signal down",
+        503.42
+       ],
+       [
+        "Camarilla: last signal up",
+        518.11
+       ],
+       [
+        "Camarilla: width down",
+        526.38
+       ],
+       [
+        "Camarilla: width up",
+        486.52
+       ],
+       [
+        "Keltner: strike 0.25 moves down",
+        497.11
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        530.96
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        501.74
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        506.63
+       ],
+       [
+        "Keltner: first entry down",
+        512.2
+       ],
+       [
+        "Keltner: first entry up",
+        506.14
+       ],
+       [
+        "Keltner: last signal down",
+        512.43
+       ],
+       [
+        "Keltner: last signal up",
+        512.86
+       ],
+       [
+        "Keltner: ema down",
+        500.23
+       ],
+       [
+        "Keltner: ema up",
+        517.46
+       ],
+       [
+        "Keltner: mult down",
+        519.42
+       ],
+       [
+        "Keltner: mult up",
+        501.44
+       ],
+       [
+        "Keltner: calls only on up days down",
+        518.78
+       ],
+       [
+        "Keltner: calls only on up days up",
+        510.58
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 174.88,
+        "unseen_r": 141.09
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 170.01,
+        "unseen_r": 161.33
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 166.18,
+        "unseen_r": 170.47
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 169.5,
+        "unseen_r": 170.22
+       }
+      ],
+      "tuned_r_yr": 170.14,
+      "unseen_r_yr": 164.2,
+      "efficiency": 0.965,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 193.67,
+     "yearly": {
+      "2020": 19.24,
+      "2021": 22.92,
+      "2022": 26.94,
+      "2023": -0.13,
+      "2024": 48.45,
+      "2025": 39.23,
+      "2026": 37.03
+     },
+     "sharpe": 1.64,
+     "shuffle_trades": {
+      "past": 0.1923,
+      "p95": 18.11
+     },
+     "shuffle_days": {
+      "past": 0.6304,
+      "p95": 23.6
+     },
+     "dsr_luck": 0.917,
+     "dsr_luck_every_run": 0.617,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 14,
+      "r_slot": -1.87
+     },
+     "nudged": {
+      "n": 32,
+      "profitable": 32,
+      "lowest": 156.73,
+      "lowest_setting": "Camarilla: exit 25 minutes down",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        201.04
+       ],
+       [
+        "VXN look-back 20% up",
+        202.83
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        222.65
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        208.35
+       ],
+       [
+        "sold options: buy-back 20% down",
+        204.17
+       ],
+       [
+        "sold options: buy-back 20% up",
+        189.75
+       ],
+       [
+        "sold options: time 15 minutes down",
+        183.94
+       ],
+       [
+        "sold options: time 15 minutes up",
+        194.18
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        175.41
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        202.96
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        156.73
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        202.34
+       ],
+       [
+        "Camarilla: first entry down",
+        198.29
+       ],
+       [
+        "Camarilla: first entry up",
+        195.58
+       ],
+       [
+        "Camarilla: last signal down",
+        184.25
+       ],
+       [
+        "Camarilla: last signal up",
+        198.85
+       ],
+       [
+        "Camarilla: width down",
+        206.08
+       ],
+       [
+        "Camarilla: width up",
+        167.92
+       ],
+       [
+        "Keltner: strike 0.25 moves down",
+        179.65
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        210.14
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        182.3
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        187.53
+       ],
+       [
+        "Keltner: first entry down",
+        192.86
+       ],
+       [
+        "Keltner: first entry up",
+        186.76
+       ],
+       [
+        "Keltner: last signal down",
+        193.19
+       ],
+       [
+        "Keltner: last signal up",
+        193.55
+       ],
+       [
+        "Keltner: ema down",
+        180.78
+       ],
+       [
+        "Keltner: ema up",
+        198.36
+       ],
+       [
+        "Keltner: mult down",
+        200.25
+       ],
+       [
+        "Keltner: mult up",
+        181.96
+       ],
+       [
+        "Keltner: calls only on up days down",
+        199.54
+       ],
+       [
+        "Keltner: calls only on up days up",
+        191.25
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 82.91,
+        "unseen_r": -10.29
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 57.36,
+        "unseen_r": 118.9
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 76.83,
+        "unseen_r": 87.66
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 76.44,
+        "unseen_r": 89.75
+       }
+      ],
+      "tuned_r_yr": 73.38,
+      "unseen_r_yr": 73.03,
+      "efficiency": 0.995,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "strict": [
+      true,
+      true,
+      false,
+      false
+     ]
+    }
+   }
+  },
+  "N217": {
+   "name": "Calm-day short puts, stormy-day Camarilla, rolling model and opening range (three slots)",
+   "slots": 3,
+   "prices": {
+    "model": {
+     "net_r_slot": 487.54,
+     "yearly": {
+      "2020": 55.48,
+      "2021": 70.49,
+      "2022": 72.42,
+      "2023": 60.44,
+      "2024": 78.3,
+      "2025": 79.18,
+      "2026": 71.23
+     },
+     "sharpe": 4.27,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 6.34
+     },
+     "shuffle_days": {
+      "past": 0.0014,
+      "p95": 10.8
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.988,
+     "dsr_same_window": 0.731,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 20,
+      "r_slot": -1.79
+     },
+     "nudged": {
+      "n": 39,
+      "profitable": 39,
+      "lowest": 414.57,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        489.36
+       ],
+       [
+        "VXN look-back 20% up",
+        507.45
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        471.46
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        414.57
+       ],
+       [
+        "sold options: buy-back 20% down",
+        585.27
+       ],
+       [
+        "sold options: buy-back 20% up",
+        417.72
+       ],
+       [
+        "sold options: time 15 minutes down",
+        485.71
+       ],
+       [
+        "sold options: time 15 minutes up",
+        476.1
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        479.52
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        485.77
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        465.24
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        491.78
+       ],
+       [
+        "Camarilla: first entry down",
+        490.7
+       ],
+       [
+        "Camarilla: first entry up",
+        487.89
+       ],
+       [
+        "Camarilla: last signal down",
+        481.89
+       ],
+       [
+        "Camarilla: last signal up",
+        490.61
+       ],
+       [
+        "Camarilla: width down",
+        496.03
+       ],
+       [
+        "Camarilla: width up",
+        471.62
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        475.97
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        497.26
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        479.61
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        481.17
+       ],
+       [
+        "rolling model: z_in down",
+        490.44
+       ],
+       [
+        "rolling model: z_in up",
+        473.43
+       ],
+       [
+        "rolling model: train down",
+        488.6
+       ],
+       [
+        "rolling model: train up",
+        493.59
+       ],
+       [
+        "rolling model: lam down",
+        489.52
+       ],
+       [
+        "rolling model: lam up",
+        487.52
+       ],
+       [
+        "rolling model: every down",
+        472.64
+       ],
+       [
+        "rolling model: every up",
+        468.38
+       ],
+       [
+        "opening range: strike 0.25 moves down",
+        472.57
+       ],
+       [
+        "opening range: strike 0.25 moves up",
+        504.33
+       ],
+       [
+        "opening range: exit 25 minutes down",
+        474.0
+       ],
+       [
+        "opening range: exit 25 minutes up",
+        493.36
+       ],
+       [
+        "opening range: first entry up",
+        487.12
+       ],
+       [
+        "opening range: last signal down",
+        488.35
+       ],
+       [
+        "opening range: last signal up",
+        486.04
+       ],
+       [
+        "opening range: ib down",
+        485.48
+       ],
+       [
+        "opening range: ib up",
+        481.4
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 245.7,
+        "unseen_r": 201.09
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 239.76,
+        "unseen_r": 238.61
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 243.58,
+        "unseen_r": 246.31
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 248.93,
+        "unseen_r": 242.12
+       }
+      ],
+      "tuned_r_yr": 244.49,
+      "unseen_r_yr": 236.97,
+      "efficiency": 0.969,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 514.09,
+     "yearly": {
+      "2020": 59.52,
+      "2021": 72.98,
+      "2022": 77.78,
+      "2023": 64.11,
+      "2024": 82.74,
+      "2025": 83.75,
+      "2026": 73.23
+     },
+     "sharpe": 4.41,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 6.21
+     },
+     "shuffle_days": {
+      "past": 0.001,
+      "p95": 10.56
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.997,
+     "dsr_same_window": 0.997,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 20,
+      "r_slot": -1.77
+     },
+     "nudged": {
+      "n": 39,
+      "profitable": 39,
+      "lowest": 438.24,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        517.05
+       ],
+       [
+        "VXN look-back 20% up",
+        534.15
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        497.1
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        438.24
+       ],
+       [
+        "sold options: buy-back 20% down",
+        607.74
+       ],
+       [
+        "sold options: buy-back 20% up",
+        439.97
+       ],
+       [
+        "sold options: time 15 minutes down",
+        508.95
+       ],
+       [
+        "sold options: time 15 minutes up",
+        498.64
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        502.23
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        518.42
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        490.18
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        519.06
+       ],
+       [
+        "Camarilla: first entry down",
+        517.46
+       ],
+       [
+        "Camarilla: first entry up",
+        515.19
+       ],
+       [
+        "Camarilla: last signal down",
+        507.74
+       ],
+       [
+        "Camarilla: last signal up",
+        517.53
+       ],
+       [
+        "Camarilla: width down",
+        523.04
+       ],
+       [
+        "Camarilla: width up",
+        496.47
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        498.11
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        533.07
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        505.43
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        508.49
+       ],
+       [
+        "rolling model: z_in down",
+        517.11
+       ],
+       [
+        "rolling model: z_in up",
+        498.7
+       ],
+       [
+        "rolling model: train down",
+        514.96
+       ],
+       [
+        "rolling model: train up",
+        519.37
+       ],
+       [
+        "rolling model: lam down",
+        516.17
+       ],
+       [
+        "rolling model: lam up",
+        514.15
+       ],
+       [
+        "rolling model: every down",
+        498.9
+       ],
+       [
+        "rolling model: every up",
+        493.93
+       ],
+       [
+        "opening range: strike 0.25 moves down",
+        497.77
+       ],
+       [
+        "opening range: strike 0.25 moves up",
+        530.9
+       ],
+       [
+        "opening range: exit 25 minutes down",
+        500.15
+       ],
+       [
+        "opening range: exit 25 minutes up",
+        520.28
+       ],
+       [
+        "opening range: first entry up",
+        513.26
+       ],
+       [
+        "opening range: last signal down",
+        514.79
+       ],
+       [
+        "opening range: last signal up",
+        512.58
+       ],
+       [
+        "opening range: ib down",
+        512.18
+       ],
+       [
+        "opening range: ib up",
+        507.69
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 259.83,
+        "unseen_r": 210.34
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 252.41,
+        "unseen_r": 244.62
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 256.24,
+        "unseen_r": 256.33
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 260.22,
+        "unseen_r": 250.71
+       }
+      ],
+      "tuned_r_yr": 257.18,
+      "unseen_r_yr": 245.62,
+      "efficiency": 0.955,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 199.84,
+     "yearly": {
+      "2020": 17.13,
+      "2021": 19.52,
+      "2022": 25.63,
+      "2023": 4.67,
+      "2024": 47.81,
+      "2025": 44.92,
+      "2026": 40.16
+     },
+     "sharpe": 1.7,
+     "shuffle_trades": {
+      "past": 0.0488,
+      "p95": 14.93
+     },
+     "shuffle_days": {
+      "past": 0.5665,
+      "p95": 22.68
+     },
+     "dsr_luck": 0.942,
+     "dsr_luck_every_run": 0.685,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 20,
+      "r_slot": -1.81
+     },
+     "nudged": {
+      "n": 39,
+      "profitable": 39,
+      "lowest": 175.21,
+      "lowest_setting": "Camarilla: exit 25 minutes down",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        202.28
+       ],
+       [
+        "VXN look-back 20% up",
+        212.44
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        224.49
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        217.99
+       ],
+       [
+        "sold options: buy-back 20% down",
+        207.74
+       ],
+       [
+        "sold options: buy-back 20% up",
+        199.05
+       ],
+       [
+        "sold options: time 15 minutes down",
+        194.61
+       ],
+       [
+        "sold options: time 15 minutes up",
+        204.78
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        187.67
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        206.03
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        175.21
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        205.62
+       ],
+       [
+        "Camarilla: first entry down",
+        202.92
+       ],
+       [
+        "Camarilla: first entry up",
+        201.12
+       ],
+       [
+        "Camarilla: last signal down",
+        193.56
+       ],
+       [
+        "Camarilla: last signal up",
+        203.3
+       ],
+       [
+        "Camarilla: width down",
+        208.12
+       ],
+       [
+        "Camarilla: width up",
+        182.67
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        183.61
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        219.47
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        190.69
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        195.17
+       ],
+       [
+        "rolling model: z_in down",
+        202.32
+       ],
+       [
+        "rolling model: z_in up",
+        185.11
+       ],
+       [
+        "rolling model: train down",
+        201.12
+       ],
+       [
+        "rolling model: train up",
+        205.49
+       ],
+       [
+        "rolling model: lam down",
+        201.84
+       ],
+       [
+        "rolling model: lam up",
+        200.14
+       ],
+       [
+        "rolling model: every down",
+        185.05
+       ],
+       [
+        "rolling model: every up",
+        180.09
+       ],
+       [
+        "opening range: strike 0.25 moves down",
+        185.36
+       ],
+       [
+        "opening range: strike 0.25 moves up",
+        215.11
+       ],
+       [
+        "opening range: exit 25 minutes down",
+        185.59
+       ],
+       [
+        "opening range: exit 25 minutes up",
+        206.46
+       ],
+       [
+        "opening range: first entry up",
+        198.87
+       ],
+       [
+        "opening range: last signal down",
+        200.56
+       ],
+       [
+        "opening range: last signal up",
+        198.31
+       ],
+       [
+        "opening range: ib down",
+        198.03
+       ],
+       [
+        "opening range: ib up",
+        193.25
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 141.22,
+        "unseen_r": -2.86
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 96.88,
+        "unseen_r": 166.11
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 125.56,
+        "unseen_r": 104.38
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 131.9,
+        "unseen_r": 119.21
+       }
+      ],
+      "tuned_r_yr": 123.89,
+      "unseen_r_yr": 98.77,
+      "efficiency": 0.797,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "strict": [
+      true,
+      true,
+      false,
+      false
+     ]
+    }
+   }
+  },
+  "N219": {
+   "name": "Calm-day short puts, stormy-day Camarilla, z-score and rolling model (three slots)",
+   "slots": 3,
+   "prices": {
+    "model": {
+     "net_r_slot": 483.32,
+     "yearly": {
+      "2020": 55.92,
+      "2021": 67.64,
+      "2022": 77.36,
+      "2023": 61.15,
+      "2024": 75.98,
+      "2025": 72.14,
+      "2026": 73.12
+     },
+     "sharpe": 4.4,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 6.05
+     },
+     "shuffle_days": {
+      "past": 0.0006,
+      "p95": 10.24
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.996,
+     "dsr_same_window": 0.851,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 15,
+      "r_slot": -1.13
+     },
+     "nudged": {
+      "n": 42,
+      "profitable": 42,
+      "lowest": 410.36,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        486.99
+       ],
+       [
+        "VXN look-back 20% up",
+        503.8
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        467.24
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        410.36
+       ],
+       [
+        "sold options: buy-back 20% down",
+        581.06
+       ],
+       [
+        "sold options: buy-back 20% up",
+        413.5
+       ],
+       [
+        "sold options: time 15 minutes down",
+        481.5
+       ],
+       [
+        "sold options: time 15 minutes up",
+        471.89
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        475.31
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        481.56
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        461.02
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        487.57
+       ],
+       [
+        "Camarilla: first entry down",
+        486.49
+       ],
+       [
+        "Camarilla: first entry up",
+        483.68
+       ],
+       [
+        "Camarilla: last signal down",
+        477.68
+       ],
+       [
+        "Camarilla: last signal up",
+        486.4
+       ],
+       [
+        "Camarilla: width down",
+        491.81
+       ],
+       [
+        "Camarilla: width up",
+        467.4
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        472.3
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        498.88
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        470.93
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        486.96
+       ],
+       [
+        "z-score: first entry down",
+        478.36
+       ],
+       [
+        "z-score: first entry up",
+        481.99
+       ],
+       [
+        "z-score: last signal down",
+        480.2
+       ],
+       [
+        "z-score: last signal up",
+        483.38
+       ],
+       [
+        "z-score: z_in down",
+        484.36
+       ],
+       [
+        "z-score: z_in up",
+        481.29
+       ],
+       [
+        "z-score: every down",
+        484.08
+       ],
+       [
+        "z-score: every up",
+        480.72
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        471.76
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        493.05
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        475.4
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        476.96
+       ],
+       [
+        "rolling model: z_in down",
+        486.23
+       ],
+       [
+        "rolling model: z_in up",
+        469.22
+       ],
+       [
+        "rolling model: train down",
+        484.38
+       ],
+       [
+        "rolling model: train up",
+        489.37
+       ],
+       [
+        "rolling model: lam down",
+        485.31
+       ],
+       [
+        "rolling model: lam up",
+        483.31
+       ],
+       [
+        "rolling model: every down",
+        468.43
+       ],
+       [
+        "rolling model: every up",
+        464.17
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 245.31,
+        "unseen_r": 203.1
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 239.18,
+        "unseen_r": 231.18
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 245.9,
+        "unseen_r": 224.06
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 239.1,
+        "unseen_r": 247.95
+       }
+      ],
+      "tuned_r_yr": 242.37,
+      "unseen_r_yr": 231.39,
+      "efficiency": 0.955,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 508.82,
+     "yearly": {
+      "2020": 59.84,
+      "2021": 69.9,
+      "2022": 82.67,
+      "2023": 64.71,
+      "2024": 80.16,
+      "2025": 76.44,
+      "2026": 75.09
+     },
+     "sharpe": 4.54,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 5.93
+     },
+     "shuffle_days": {
+      "past": 0.0006,
+      "p95": 9.99
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.999,
+     "dsr_same_window": 0.999,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 15,
+      "r_slot": -1.12
+     },
+     "nudged": {
+      "n": 42,
+      "profitable": 42,
+      "lowest": 432.97,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        513.76
+       ],
+       [
+        "VXN look-back 20% up",
+        529.53
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        491.83
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        432.97
+       ],
+       [
+        "sold options: buy-back 20% down",
+        602.48
+       ],
+       [
+        "sold options: buy-back 20% up",
+        434.7
+       ],
+       [
+        "sold options: time 15 minutes down",
+        503.69
+       ],
+       [
+        "sold options: time 15 minutes up",
+        493.38
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        496.97
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        513.15
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        484.91
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        513.79
+       ],
+       [
+        "Camarilla: first entry down",
+        512.19
+       ],
+       [
+        "Camarilla: first entry up",
+        509.93
+       ],
+       [
+        "Camarilla: last signal down",
+        502.47
+       ],
+       [
+        "Camarilla: last signal up",
+        512.26
+       ],
+       [
+        "Camarilla: width down",
+        517.78
+       ],
+       [
+        "Camarilla: width up",
+        491.21
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        497.11
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        524.24
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        495.96
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        512.81
+       ],
+       [
+        "z-score: first entry down",
+        504.1
+       ],
+       [
+        "z-score: first entry up",
+        507.28
+       ],
+       [
+        "z-score: last signal down",
+        505.62
+       ],
+       [
+        "z-score: last signal up",
+        508.91
+       ],
+       [
+        "z-score: z_in down",
+        510.03
+       ],
+       [
+        "z-score: z_in up",
+        506.4
+       ],
+       [
+        "z-score: every down",
+        509.71
+       ],
+       [
+        "z-score: every up",
+        505.97
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        492.85
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        527.8
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        500.16
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        503.22
+       ],
+       [
+        "rolling model: z_in down",
+        511.84
+       ],
+       [
+        "rolling model: z_in up",
+        493.43
+       ],
+       [
+        "rolling model: train down",
+        509.7
+       ],
+       [
+        "rolling model: train up",
+        514.1
+       ],
+       [
+        "rolling model: lam down",
+        510.91
+       ],
+       [
+        "rolling model: lam up",
+        508.89
+       ],
+       [
+        "rolling model: every down",
+        493.64
+       ],
+       [
+        "rolling model: every up",
+        488.66
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 258.96,
+        "unseen_r": 212.02
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 251.4,
+        "unseen_r": 244.63
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 258.13,
+        "unseen_r": 233.29
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 249.73,
+        "unseen_r": 256.44
+       }
+      ],
+      "tuned_r_yr": 254.56,
+      "unseen_r_yr": 241.63,
+      "efficiency": 0.949,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 193.64,
+     "yearly": {
+      "2020": 17.29,
+      "2021": 16.32,
+      "2022": 30.42,
+      "2023": 5.24,
+      "2024": 45.01,
+      "2025": 37.43,
+      "2026": 41.93
+     },
+     "sharpe": 1.72,
+     "shuffle_trades": {
+      "past": 0.0357,
+      "p95": 14.41
+     },
+     "shuffle_days": {
+      "past": 0.4886,
+      "p95": 21.75
+     },
+     "dsr_luck": 0.946,
+     "dsr_luck_every_run": 0.698,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 15,
+      "r_slot": -1.16
+     },
+     "nudged": {
+      "n": 42,
+      "profitable": 42,
+      "lowest": 169.02,
+      "lowest_setting": "Camarilla: exit 25 minutes down",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        198.08
+       ],
+       [
+        "VXN look-back 20% up",
+        206.91
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        218.29
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        211.79
+       ],
+       [
+        "sold options: buy-back 20% down",
+        201.55
+       ],
+       [
+        "sold options: buy-back 20% up",
+        192.85
+       ],
+       [
+        "sold options: time 15 minutes down",
+        188.41
+       ],
+       [
+        "sold options: time 15 minutes up",
+        198.59
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        181.47
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        199.84
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        169.02
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        199.42
+       ],
+       [
+        "Camarilla: first entry down",
+        196.72
+       ],
+       [
+        "Camarilla: first entry up",
+        194.92
+       ],
+       [
+        "Camarilla: last signal down",
+        187.36
+       ],
+       [
+        "Camarilla: last signal up",
+        197.1
+       ],
+       [
+        "Camarilla: width down",
+        201.92
+       ],
+       [
+        "Camarilla: width up",
+        176.48
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        183.39
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        207.92
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        180.57
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        198.06
+       ],
+       [
+        "z-score: first entry down",
+        189.07
+       ],
+       [
+        "z-score: first entry up",
+        191.88
+       ],
+       [
+        "z-score: last signal down",
+        190.43
+       ],
+       [
+        "z-score: last signal up",
+        193.73
+       ],
+       [
+        "z-score: z_in down",
+        194.99
+       ],
+       [
+        "z-score: z_in up",
+        191.1
+       ],
+       [
+        "z-score: every down",
+        194.49
+       ],
+       [
+        "z-score: every up",
+        190.6
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        177.41
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        213.27
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        184.49
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        188.97
+       ],
+       [
+        "rolling model: z_in down",
+        196.12
+       ],
+       [
+        "rolling model: z_in up",
+        178.91
+       ],
+       [
+        "rolling model: train down",
+        194.92
+       ],
+       [
+        "rolling model: train up",
+        199.29
+       ],
+       [
+        "rolling model: lam down",
+        195.64
+       ],
+       [
+        "rolling model: lam up",
+        193.94
+       ],
+       [
+        "rolling model: every down",
+        178.85
+       ],
+       [
+        "rolling model: every up",
+        173.89
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 138.88,
+        "unseen_r": 3.01
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 94.7,
+        "unseen_r": 156.44
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 125.56,
+        "unseen_r": 81.13
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 119.98,
+        "unseen_r": 125.53
+       }
+      ],
+      "tuned_r_yr": 119.78,
+      "unseen_r_yr": 93.47,
+      "efficiency": 0.78,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "strict": [
+      true,
+      true,
+      false,
+      false
+     ]
+    }
+   }
+  },
+  "N220": {
+   "name": "Calm-day short puts, stormy-day Camarilla and stop-and-reverse (two slots)",
+   "slots": 2,
+   "prices": {
+    "model": {
+     "net_r_slot": 482.42,
+     "yearly": {
+      "2020": 59.04,
+      "2021": 74.35,
+      "2022": 78.05,
+      "2023": 61.3,
+      "2024": 73.59,
+      "2025": 69.72,
+      "2026": 66.38
+     },
+     "sharpe": 4.43,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.87
+     },
+     "shuffle_days": {
+      "past": 0.0011,
+      "p95": 10.87
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.996,
+     "dsr_same_window": 0.856,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 12,
+      "r_slot": 0.28
+     },
+     "nudged": {
+      "n": 32,
+      "profitable": 32,
+      "lowest": 396.97,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        483.77
+       ],
+       [
+        "VXN look-back 20% up",
+        496.55
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        466.53
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        396.97
+       ],
+       [
+        "sold options: buy-back 20% down",
+        589.49
+       ],
+       [
+        "sold options: buy-back 20% up",
+        406.92
+       ],
+       [
+        "sold options: time 15 minutes down",
+        481.52
+       ],
+       [
+        "sold options: time 15 minutes up",
+        463.44
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        470.41
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        479.78
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        448.97
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        488.8
+       ],
+       [
+        "Camarilla: first entry down",
+        487.17
+       ],
+       [
+        "Camarilla: first entry up",
+        482.96
+       ],
+       [
+        "Camarilla: last signal down",
+        473.96
+       ],
+       [
+        "Camarilla: last signal up",
+        487.04
+       ],
+       [
+        "Camarilla: width down",
+        495.16
+       ],
+       [
+        "Camarilla: width up",
+        458.55
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        469.28
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        503.04
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        471.6
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        491.05
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        491.91
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        481.73
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        483.06
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        483.57
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        483.25
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        486.02
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        483.12
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        480.85
+       ],
+       [
+        "stop-and-reverse: every down",
+        487.42
+       ],
+       [
+        "stop-and-reverse: every up",
+        485.09
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 170.53,
+        "unseen_r": 144.6
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 165.09,
+        "unseen_r": 149.71
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 163.76,
+        "unseen_r": 156.84
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 159.72,
+        "unseen_r": 145.76
+       }
+      ],
+      "tuned_r_yr": 164.78,
+      "unseen_r_yr": 152.4,
+      "efficiency": 0.925,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 508.59,
+     "yearly": {
+      "2020": 64.14,
+      "2021": 76.37,
+      "2022": 84.15,
+      "2023": 64.28,
+      "2024": 77.75,
+      "2025": 73.81,
+      "2026": 68.08
+     },
+     "sharpe": 4.58,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.68
+     },
+     "shuffle_days": {
+      "past": 0.0008,
+      "p95": 10.64
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.999,
+     "dsr_same_window": 0.999,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 12,
+      "r_slot": 0.34
+     },
+     "nudged": {
+      "n": 32,
+      "profitable": 32,
+      "lowest": 419.3,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        511.32
+       ],
+       [
+        "VXN look-back 20% up",
+        522.83
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        491.13
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        419.3
+       ],
+       [
+        "sold options: buy-back 20% down",
+        611.96
+       ],
+       [
+        "sold options: buy-back 20% up",
+        427.33
+       ],
+       [
+        "sold options: time 15 minutes down",
+        504.28
+       ],
+       [
+        "sold options: time 15 minutes up",
+        483.74
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        490.8
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        515.07
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        472.71
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        516.04
+       ],
+       [
+        "Camarilla: first entry down",
+        513.63
+       ],
+       [
+        "Camarilla: first entry up",
+        510.24
+       ],
+       [
+        "Camarilla: last signal down",
+        499.06
+       ],
+       [
+        "Camarilla: last signal up",
+        513.74
+       ],
+       [
+        "Camarilla: width down",
+        522.01
+       ],
+       [
+        "Camarilla: width up",
+        482.16
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        494.53
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        528.66
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        497.19
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        517.75
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        518.59
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        507.93
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        509.17
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        509.81
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        509.48
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        512.14
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        509.27
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        507.0
+       ],
+       [
+        "stop-and-reverse: every down",
+        513.74
+       ],
+       [
+        "stop-and-reverse: every up",
+        511.23
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 179.31,
+        "unseen_r": 148.89
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 173.75,
+        "unseen_r": 158.57
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 172.15,
+        "unseen_r": 161.42
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 166.31,
+        "unseen_r": 149.6
+       }
+      ],
+      "tuned_r_yr": 172.88,
+      "unseen_r_yr": 157.91,
+      "efficiency": 0.913,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 190.38,
+     "yearly": {
+      "2020": 23.3,
+      "2021": 23.0,
+      "2022": 29.64,
+      "2023": 3.43,
+      "2024": 45.96,
+      "2025": 32.81,
+      "2026": 32.25
+     },
+     "sharpe": 1.7,
+     "shuffle_trades": {
+      "past": 0.1747,
+      "p95": 17.94
+     },
+     "shuffle_days": {
+      "past": 0.5665,
+      "p95": 22.66
+     },
+     "dsr_luck": 0.934,
+     "dsr_luck_every_run": 0.673,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 12,
+      "r_slot": 0.32
+     },
+     "nudged": {
+      "n": 32,
+      "profitable": 32,
+      "lowest": 153.44,
+      "lowest_setting": "Camarilla: exit 25 minutes down",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        191.82
+       ],
+       [
+        "VXN look-back 20% up",
+        194.72
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        219.36
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        205.06
+       ],
+       [
+        "sold options: buy-back 20% down",
+        200.88
+       ],
+       [
+        "sold options: buy-back 20% up",
+        186.46
+       ],
+       [
+        "sold options: time 15 minutes down",
+        180.65
+       ],
+       [
+        "sold options: time 15 minutes up",
+        190.9
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        172.12
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        199.67
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        153.44
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        199.05
+       ],
+       [
+        "Camarilla: first entry down",
+        195.0
+       ],
+       [
+        "Camarilla: first entry up",
+        192.3
+       ],
+       [
+        "Camarilla: last signal down",
+        180.96
+       ],
+       [
+        "Camarilla: last signal up",
+        195.57
+       ],
+       [
+        "Camarilla: width down",
+        202.79
+       ],
+       [
+        "Camarilla: width up",
+        164.63
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        178.31
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        209.66
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        178.58
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        200.2
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        200.24
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        189.64
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        190.99
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        191.59
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        191.27
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        193.97
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        191.1
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        188.76
+       ],
+       [
+        "stop-and-reverse: every down",
+        195.53
+       ],
+       [
+        "stop-and-reverse: every up",
+        193.05
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 91.48,
+        "unseen_r": 4.28
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 62.29,
+        "unseen_r": 109.58
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 15
+        },
+        "tuned_r_yr": 82.21,
+        "unseen_r": 71.45
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 69.49,
+        "unseen_r": 69.84
+       }
+      ],
+      "tuned_r_yr": 76.37,
+      "unseen_r_yr": 65.14,
+      "efficiency": 0.853,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "strict": [
+      true,
+      true,
+      false,
+      false
+     ]
+    }
+   }
+  },
+  "N221": {
+   "name": "Calm-day short puts, stormy-day Camarilla and rolling model (two slots)",
+   "slots": 2,
+   "prices": {
+    "model": {
+     "net_r_slot": 470.98,
+     "yearly": {
+      "2020": 59.61,
+      "2021": 68.68,
+      "2022": 77.89,
+      "2023": 57.44,
+      "2024": 73.44,
+      "2025": 65.13,
+      "2026": 68.79
+     },
+     "sharpe": 4.58,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.58
+     },
+     "shuffle_days": {
+      "past": 0.0005,
+      "p95": 10.03
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.999,
+     "dsr_same_window": 0.936,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 10,
+      "r_slot": -1.63
+     },
+     "nudged": {
+      "n": 30,
+      "profitable": 30,
+      "lowest": 385.53,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        464.06
+       ],
+       [
+        "VXN look-back 20% up",
+        489.53
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        455.09
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        385.53
+       ],
+       [
+        "sold options: buy-back 20% down",
+        578.05
+       ],
+       [
+        "sold options: buy-back 20% up",
+        395.48
+       ],
+       [
+        "sold options: time 15 minutes down",
+        470.08
+       ],
+       [
+        "sold options: time 15 minutes up",
+        452.0
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        458.97
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        468.34
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        437.53
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        477.36
+       ],
+       [
+        "Camarilla: first entry down",
+        475.73
+       ],
+       [
+        "Camarilla: first entry up",
+        471.52
+       ],
+       [
+        "Camarilla: last signal down",
+        462.52
+       ],
+       [
+        "Camarilla: last signal up",
+        475.59
+       ],
+       [
+        "Camarilla: width down",
+        483.72
+       ],
+       [
+        "Camarilla: width up",
+        447.1
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        458.62
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        486.41
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        464.82
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        460.63
+       ],
+       [
+        "rolling model: z_in down",
+        471.64
+       ],
+       [
+        "rolling model: z_in up",
+        464.98
+       ],
+       [
+        "rolling model: train down",
+        472.95
+       ],
+       [
+        "rolling model: train up",
+        482.01
+       ],
+       [
+        "rolling model: lam down",
+        475.65
+       ],
+       [
+        "rolling model: lam up",
+        471.79
+       ],
+       [
+        "rolling model: every down",
+        463.25
+       ],
+       [
+        "rolling model: every up",
+        457.04
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 163.22,
+        "unseen_r": 128.17
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 154.0,
+        "unseen_r": 138.79
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 156.98,
+        "unseen_r": 146.27
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 154.55,
+        "unseen_r": 149.47
+       }
+      ],
+      "tuned_r_yr": 157.19,
+      "unseen_r_yr": 143.67,
+      "efficiency": 0.914,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 494.23,
+     "yearly": {
+      "2020": 64.42,
+      "2021": 70.33,
+      "2022": 83.45,
+      "2023": 60.07,
+      "2024": 76.93,
+      "2025": 68.96,
+      "2026": 70.07
+     },
+     "sharpe": 4.72,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.42
+     },
+     "shuffle_days": {
+      "past": 0.0004,
+      "p95": 9.81
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 1.0,
+     "dsr_same_window": 1.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 10,
+      "r_slot": -1.6
+     },
+     "nudged": {
+      "n": 30,
+      "profitable": 30,
+      "lowest": 404.95,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        488.61
+       ],
+       [
+        "VXN look-back 20% up",
+        513.0
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        476.77
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        404.95
+       ],
+       [
+        "sold options: buy-back 20% down",
+        597.6
+       ],
+       [
+        "sold options: buy-back 20% up",
+        412.98
+       ],
+       [
+        "sold options: time 15 minutes down",
+        489.92
+       ],
+       [
+        "sold options: time 15 minutes up",
+        469.38
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        476.45
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        500.72
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        458.36
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        501.68
+       ],
+       [
+        "Camarilla: first entry down",
+        499.28
+       ],
+       [
+        "Camarilla: first entry up",
+        495.88
+       ],
+       [
+        "Camarilla: last signal down",
+        484.7
+       ],
+       [
+        "Camarilla: last signal up",
+        499.39
+       ],
+       [
+        "Camarilla: width down",
+        507.66
+       ],
+       [
+        "Camarilla: width up",
+        467.8
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        481.23
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        509.85
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        487.71
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        484.02
+       ],
+       [
+        "rolling model: z_in down",
+        495.33
+       ],
+       [
+        "rolling model: z_in up",
+        487.51
+       ],
+       [
+        "rolling model: train down",
+        496.66
+       ],
+       [
+        "rolling model: train up",
+        504.82
+       ],
+       [
+        "rolling model: lam down",
+        498.97
+       ],
+       [
+        "rolling model: lam up",
+        495.04
+       ],
+       [
+        "rolling model: every down",
+        486.63
+       ],
+       [
+        "rolling model: every up",
+        480.23
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 171.06,
+        "unseen_r": 131.54
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 161.19,
+        "unseen_r": 148.77
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 163.84,
+        "unseen_r": 150.02
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 160.29,
+        "unseen_r": 152.46
+       }
+      ],
+      "tuned_r_yr": 164.09,
+      "unseen_r_yr": 148.8,
+      "efficiency": 0.907,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 175.02,
+     "yearly": {
+      "2020": 23.45,
+      "2021": 16.81,
+      "2022": 29.01,
+      "2023": -0.81,
+      "2024": 45.15,
+      "2025": 27.45,
+      "2026": 33.97
+     },
+     "sharpe": 1.65,
+     "shuffle_trades": {
+      "past": 0.1804,
+      "p95": 17.98
+     },
+     "shuffle_days": {
+      "past": 0.4918,
+      "p95": 21.89
+     },
+     "dsr_luck": 0.917,
+     "dsr_luck_every_run": 0.629,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 10,
+      "r_slot": -1.64
+     },
+     "nudged": {
+      "n": 30,
+      "profitable": 30,
+      "lowest": 138.08,
+      "lowest_setting": "Camarilla: exit 25 minutes down",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        168.0
+       ],
+       [
+        "VXN look-back 20% up",
+        183.93
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        204.0
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        189.7
+       ],
+       [
+        "sold options: buy-back 20% down",
+        185.52
+       ],
+       [
+        "sold options: buy-back 20% up",
+        171.1
+       ],
+       [
+        "sold options: time 15 minutes down",
+        165.29
+       ],
+       [
+        "sold options: time 15 minutes up",
+        175.54
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        156.76
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        184.31
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        138.08
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        183.69
+       ],
+       [
+        "Camarilla: first entry down",
+        179.64
+       ],
+       [
+        "Camarilla: first entry up",
+        176.94
+       ],
+       [
+        "Camarilla: last signal down",
+        165.6
+       ],
+       [
+        "Camarilla: last signal up",
+        180.21
+       ],
+       [
+        "Camarilla: width down",
+        187.43
+       ],
+       [
+        "Camarilla: width up",
+        149.27
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        164.26
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        189.7
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        168.1
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        165.46
+       ],
+       [
+        "rolling model: z_in down",
+        176.2
+       ],
+       [
+        "rolling model: z_in up",
+        168.32
+       ],
+       [
+        "rolling model: train down",
+        177.53
+       ],
+       [
+        "rolling model: train up",
+        185.93
+       ],
+       [
+        "rolling model: lam down",
+        179.74
+       ],
+       [
+        "rolling model: lam up",
+        175.89
+       ],
+       [
+        "rolling model: every down",
+        167.52
+       ],
+       [
+        "rolling model: every up",
+        161.28
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 79.89,
+        "unseen_r": -15.81
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 46.29,
+        "unseen_r": 94.04
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 15
+        },
+        "tuned_r_yr": 65.84,
+        "unseen_r": 58.69
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 61.25,
+        "unseen_r": 75.26
+       }
+      ],
+      "tuned_r_yr": 63.32,
+      "unseen_r_yr": 54.17,
+      "efficiency": 0.856,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "strict": [
+      true,
+      true,
+      false,
+      false
+     ]
+    }
+   }
+  },
+  "N222": {
+   "name": "Calm-day short puts, stormy-day Camarilla, z-score and Keltner (three slots)",
+   "slots": 3,
+   "prices": {
+    "model": {
+     "net_r_slot": 460.29,
+     "yearly": {
+      "2020": 49.35,
+      "2021": 70.01,
+      "2022": 67.41,
+      "2023": 58.18,
+      "2024": 71.58,
+      "2025": 71.45,
+      "2026": 72.32
+     },
+     "sharpe": 4.35,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 5.55
+     },
+     "shuffle_days": {
+      "past": 0.0006,
+      "p95": 10.39
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.992,
+     "dsr_same_window": 0.798,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 19,
+      "r_slot": -0.86
+     },
+     "nudged": {
+      "n": 44,
+      "profitable": 44,
+      "lowest": 387.33,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        472.46
+       ],
+       [
+        "VXN look-back 20% up",
+        477.78
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        444.22
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        387.33
+       ],
+       [
+        "sold options: buy-back 20% down",
+        558.03
+       ],
+       [
+        "sold options: buy-back 20% up",
+        390.47
+       ],
+       [
+        "sold options: time 15 minutes down",
+        458.47
+       ],
+       [
+        "sold options: time 15 minutes up",
+        448.86
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        452.28
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        458.53
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        437.99
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        464.54
+       ],
+       [
+        "Camarilla: first entry down",
+        463.46
+       ],
+       [
+        "Camarilla: first entry up",
+        460.65
+       ],
+       [
+        "Camarilla: last signal down",
+        454.65
+       ],
+       [
+        "Camarilla: last signal up",
+        463.37
+       ],
+       [
+        "Camarilla: width down",
+        468.79
+       ],
+       [
+        "Camarilla: width up",
+        444.38
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        449.27
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        475.85
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        447.9
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        463.93
+       ],
+       [
+        "z-score: first entry down",
+        455.33
+       ],
+       [
+        "z-score: first entry up",
+        458.96
+       ],
+       [
+        "z-score: last signal down",
+        457.17
+       ],
+       [
+        "z-score: last signal up",
+        460.36
+       ],
+       [
+        "z-score: z_in down",
+        461.34
+       ],
+       [
+        "z-score: z_in up",
+        458.27
+       ],
+       [
+        "z-score: every down",
+        461.05
+       ],
+       [
+        "z-score: every up",
+        457.7
+       ],
+       [
+        "Keltner: strike 0.25 moves down",
+        450.38
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        472.36
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        453.03
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        455.98
+       ],
+       [
+        "Keltner: first entry down",
+        459.35
+       ],
+       [
+        "Keltner: first entry up",
+        456.09
+       ],
+       [
+        "Keltner: last signal down",
+        460.22
+       ],
+       [
+        "Keltner: last signal up",
+        460.15
+       ],
+       [
+        "Keltner: ema down",
+        452.27
+       ],
+       [
+        "Keltner: ema up",
+        462.91
+       ],
+       [
+        "Keltner: mult down",
+        463.88
+       ],
+       [
+        "Keltner: mult up",
+        453.43
+       ],
+       [
+        "Keltner: calls only on up days down",
+        464.05
+       ],
+       [
+        "Keltner: calls only on up days up",
+        458.81
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 226.26,
+        "unseen_r": 196.35
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 233.7,
+        "unseen_r": 221.45
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 230.06,
+        "unseen_r": 220.56
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 230.75,
+        "unseen_r": 256.8
+       }
+      ],
+      "tuned_r_yr": 230.19,
+      "unseen_r_yr": 228.55,
+      "efficiency": 0.993,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 481.9,
+     "yearly": {
+      "2020": 53.0,
+      "2021": 71.68,
+      "2022": 72.02,
+      "2023": 60.83,
+      "2024": 74.84,
+      "2025": 75.54,
+      "2026": 73.98
+     },
+     "sharpe": 4.47,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 5.45
+     },
+     "shuffle_days": {
+      "past": 0.0003,
+      "p95": 10.19
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.998,
+     "dsr_same_window": 0.998,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 19,
+      "r_slot": -0.85
+     },
+     "nudged": {
+      "n": 44,
+      "profitable": 44,
+      "lowest": 406.05,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        495.19
+       ],
+       [
+        "VXN look-back 20% up",
+        499.62
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        464.91
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        406.05
+       ],
+       [
+        "sold options: buy-back 20% down",
+        575.55
+       ],
+       [
+        "sold options: buy-back 20% up",
+        407.77
+       ],
+       [
+        "sold options: time 15 minutes down",
+        476.76
+       ],
+       [
+        "sold options: time 15 minutes up",
+        466.45
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        470.04
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        486.22
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        457.98
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        486.86
+       ],
+       [
+        "Camarilla: first entry down",
+        485.26
+       ],
+       [
+        "Camarilla: first entry up",
+        483.0
+       ],
+       [
+        "Camarilla: last signal down",
+        475.54
+       ],
+       [
+        "Camarilla: last signal up",
+        485.33
+       ],
+       [
+        "Camarilla: width down",
+        490.85
+       ],
+       [
+        "Camarilla: width up",
+        464.28
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        470.18
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        497.31
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        469.03
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        485.89
+       ],
+       [
+        "z-score: first entry down",
+        477.18
+       ],
+       [
+        "z-score: first entry up",
+        480.35
+       ],
+       [
+        "z-score: last signal down",
+        478.69
+       ],
+       [
+        "z-score: last signal up",
+        481.99
+       ],
+       [
+        "z-score: z_in down",
+        483.1
+       ],
+       [
+        "z-score: z_in up",
+        479.47
+       ],
+       [
+        "z-score: every down",
+        482.78
+       ],
+       [
+        "z-score: every up",
+        479.04
+       ],
+       [
+        "Keltner: strike 0.25 moves down",
+        471.33
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        493.9
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        474.42
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        477.68
+       ],
+       [
+        "Keltner: first entry down",
+        481.39
+       ],
+       [
+        "Keltner: first entry up",
+        477.36
+       ],
+       [
+        "Keltner: last signal down",
+        481.55
+       ],
+       [
+        "Keltner: last signal up",
+        481.84
+       ],
+       [
+        "Keltner: ema down",
+        473.41
+       ],
+       [
+        "Keltner: ema up",
+        484.9
+       ],
+       [
+        "Keltner: mult down",
+        486.21
+       ],
+       [
+        "Keltner: mult up",
+        474.22
+       ],
+       [
+        "Keltner: calls only on up days down",
+        485.78
+       ],
+       [
+        "Keltner: calls only on up days up",
+        480.31
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 237.93,
+        "unseen_r": 203.2
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 244.04,
+        "unseen_r": 232.93
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 240.8,
+        "unseen_r": 229.94
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 239.73,
+        "unseen_r": 265.07
+       }
+      ],
+      "tuned_r_yr": 240.62,
+      "unseen_r_yr": 237.74,
+      "efficiency": 0.988,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 168.43,
+     "yearly": {
+      "2020": 10.59,
+      "2021": 18.62,
+      "2022": 20.02,
+      "2023": 1.61,
+      "2024": 39.95,
+      "2025": 36.79,
+      "2026": 40.85
+     },
+     "sharpe": 1.56,
+     "shuffle_trades": {
+      "past": 0.0238,
+      "p95": 13.75
+     },
+     "shuffle_days": {
+      "past": 0.5399,
+      "p95": 22.56
+     },
+     "dsr_luck": 0.87,
+     "dsr_luck_every_run": 0.521,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 19,
+      "r_slot": -0.87
+     },
+     "nudged": {
+      "n": 44,
+      "profitable": 44,
+      "lowest": 143.8,
+      "lowest_setting": "Camarilla: exit 25 minutes down",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        181.36
+       ],
+       [
+        "VXN look-back 20% up",
+        178.47
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        193.07
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        186.57
+       ],
+       [
+        "sold options: buy-back 20% down",
+        176.33
+       ],
+       [
+        "sold options: buy-back 20% up",
+        167.64
+       ],
+       [
+        "sold options: time 15 minutes down",
+        163.19
+       ],
+       [
+        "sold options: time 15 minutes up",
+        173.37
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        156.25
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        174.62
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        143.8
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        174.2
+       ],
+       [
+        "Camarilla: first entry down",
+        171.5
+       ],
+       [
+        "Camarilla: first entry up",
+        169.7
+       ],
+       [
+        "Camarilla: last signal down",
+        162.15
+       ],
+       [
+        "Camarilla: last signal up",
+        171.88
+       ],
+       [
+        "Camarilla: width down",
+        176.7
+       ],
+       [
+        "Camarilla: width up",
+        151.26
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        158.17
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        182.71
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        155.35
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        172.85
+       ],
+       [
+        "z-score: first entry down",
+        163.86
+       ],
+       [
+        "z-score: first entry up",
+        166.66
+       ],
+       [
+        "z-score: last signal down",
+        165.22
+       ],
+       [
+        "z-score: last signal up",
+        168.52
+       ],
+       [
+        "z-score: z_in down",
+        169.77
+       ],
+       [
+        "z-score: z_in up",
+        165.89
+       ],
+       [
+        "z-score: every down",
+        169.27
+       ],
+       [
+        "z-score: every up",
+        165.38
+       ],
+       [
+        "Keltner: strike 0.25 moves down",
+        159.08
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        179.41
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        160.85
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        164.33
+       ],
+       [
+        "Keltner: first entry down",
+        167.89
+       ],
+       [
+        "Keltner: first entry up",
+        163.82
+       ],
+       [
+        "Keltner: last signal down",
+        168.11
+       ],
+       [
+        "Keltner: last signal up",
+        168.35
+       ],
+       [
+        "Keltner: ema down",
+        159.83
+       ],
+       [
+        "Keltner: ema up",
+        171.55
+       ],
+       [
+        "Keltner: mult down",
+        172.81
+       ],
+       [
+        "Keltner: mult up",
+        160.62
+       ],
+       [
+        "Keltner: calls only on up days down",
+        172.34
+       ],
+       [
+        "Keltner: calls only on up days up",
+        166.81
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 112.04,
+        "unseen_r": -7.15
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 82.1,
+        "unseen_r": 144.0
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 104.58,
+        "unseen_r": 109.3
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 107.64,
+        "unseen_r": 142.98
+       }
+      ],
+      "tuned_r_yr": 101.59,
+      "unseen_r_yr": 99.35,
+      "efficiency": 0.978,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "strict": [
+      true,
+      true,
+      false,
+      false
+     ]
+    }
+   }
+  },
+  "N223": {
+   "name": "Calm-day short puts, stormy-day Camarilla, z-score and rolling model in the money (three slots)",
+   "slots": 3,
+   "prices": {
+    "model": {
+     "net_r_slot": 448.93,
+     "yearly": {
+      "2020": 52.17,
+      "2021": 66.11,
+      "2022": 68.73,
+      "2023": 57.85,
+      "2024": 69.56,
+      "2025": 64.0,
+      "2026": 70.52
+     },
+     "sharpe": 4.67,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 5.5
+     },
+     "shuffle_days": {
+      "past": 0.0001,
+      "p95": 9.39
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 1.0,
+     "dsr_same_window": 0.961,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 15,
+      "r_slot": -0.73
+     },
+     "nudged": {
+      "n": 42,
+      "profitable": 42,
+      "lowest": 375.97,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        451.58
+       ],
+       [
+        "VXN look-back 20% up",
+        466.25
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        432.85
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        375.97
+       ],
+       [
+        "sold options: buy-back 20% down",
+        546.66
+       ],
+       [
+        "sold options: buy-back 20% up",
+        379.11
+       ],
+       [
+        "sold options: time 15 minutes down",
+        447.11
+       ],
+       [
+        "sold options: time 15 minutes up",
+        437.49
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        440.92
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        447.17
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        426.63
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        453.18
+       ],
+       [
+        "Camarilla: first entry down",
+        452.1
+       ],
+       [
+        "Camarilla: first entry up",
+        449.29
+       ],
+       [
+        "Camarilla: last signal down",
+        443.29
+       ],
+       [
+        "Camarilla: last signal up",
+        452.0
+       ],
+       [
+        "Camarilla: width down",
+        457.42
+       ],
+       [
+        "Camarilla: width up",
+        433.01
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        437.91
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        464.48
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        436.53
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        452.56
+       ],
+       [
+        "z-score: first entry down",
+        443.97
+       ],
+       [
+        "z-score: first entry up",
+        447.6
+       ],
+       [
+        "z-score: last signal down",
+        445.81
+       ],
+       [
+        "z-score: last signal up",
+        448.99
+       ],
+       [
+        "z-score: z_in down",
+        449.97
+       ],
+       [
+        "z-score: z_in up",
+        446.9
+       ],
+       [
+        "z-score: every down",
+        449.69
+       ],
+       [
+        "z-score: every up",
+        446.33
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        440.69
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        459.21
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        444.82
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        442.03
+       ],
+       [
+        "rolling model: z_in down",
+        449.37
+       ],
+       [
+        "rolling model: z_in up",
+        444.93
+       ],
+       [
+        "rolling model: train down",
+        450.24
+       ],
+       [
+        "rolling model: train up",
+        456.28
+       ],
+       [
+        "rolling model: lam down",
+        452.04
+       ],
+       [
+        "rolling model: lam up",
+        449.47
+       ],
+       [
+        "rolling model: every down",
+        443.77
+       ],
+       [
+        "rolling model: every up",
+        439.64
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 225.11,
+        "unseen_r": 199.47
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 226.08,
+        "unseen_r": 216.66
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 227.37,
+        "unseen_r": 198.94
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 220.87,
+        "unseen_r": 240.01
+       }
+      ],
+      "tuned_r_yr": 224.86,
+      "unseen_r_yr": 218.32,
+      "efficiency": 0.971,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 469.42,
+     "yearly": {
+      "2020": 55.78,
+      "2021": 67.64,
+      "2022": 73.27,
+      "2023": 60.32,
+      "2024": 72.56,
+      "2025": 67.8,
+      "2026": 72.04
+     },
+     "sharpe": 4.8,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 5.4
+     },
+     "shuffle_days": {
+      "past": 0.0001,
+      "p95": 9.2
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 1.0,
+     "dsr_same_window": 1.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 15,
+      "r_slot": -0.7
+     },
+     "nudged": {
+      "n": 42,
+      "profitable": 42,
+      "lowest": 393.57,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        473.09
+       ],
+       [
+        "VXN look-back 20% up",
+        486.91
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        452.43
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        393.57
+       ],
+       [
+        "sold options: buy-back 20% down",
+        563.07
+       ],
+       [
+        "sold options: buy-back 20% up",
+        395.29
+       ],
+       [
+        "sold options: time 15 minutes down",
+        464.28
+       ],
+       [
+        "sold options: time 15 minutes up",
+        453.97
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        457.56
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        473.74
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        445.5
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        474.38
+       ],
+       [
+        "Camarilla: first entry down",
+        472.78
+       ],
+       [
+        "Camarilla: first entry up",
+        470.52
+       ],
+       [
+        "Camarilla: last signal down",
+        463.06
+       ],
+       [
+        "Camarilla: last signal up",
+        472.85
+       ],
+       [
+        "Camarilla: width down",
+        478.37
+       ],
+       [
+        "Camarilla: width up",
+        451.8
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        457.7
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        484.83
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        456.55
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        473.41
+       ],
+       [
+        "z-score: first entry down",
+        464.7
+       ],
+       [
+        "z-score: first entry up",
+        467.87
+       ],
+       [
+        "z-score: last signal down",
+        466.21
+       ],
+       [
+        "z-score: last signal up",
+        469.51
+       ],
+       [
+        "z-score: z_in down",
+        470.62
+       ],
+       [
+        "z-score: z_in up",
+        466.99
+       ],
+       [
+        "z-score: every down",
+        470.3
+       ],
+       [
+        "z-score: every up",
+        466.56
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        460.75
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        479.83
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        465.07
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        462.61
+       ],
+       [
+        "rolling model: z_in down",
+        470.15
+       ],
+       [
+        "rolling model: z_in up",
+        464.94
+       ],
+       [
+        "rolling model: train down",
+        471.04
+       ],
+       [
+        "rolling model: train up",
+        476.47
+       ],
+       [
+        "rolling model: lam down",
+        472.58
+       ],
+       [
+        "rolling model: lam up",
+        469.96
+       ],
+       [
+        "rolling model: every down",
+        464.35
+       ],
+       [
+        "rolling model: every up",
+        460.08
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 236.09,
+        "unseen_r": 205.65
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 235.51,
+        "unseen_r": 226.77
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 236.58,
+        "unseen_r": 206.66
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 228.75,
+        "unseen_r": 247.16
+       }
+      ],
+      "tuned_r_yr": 234.23,
+      "unseen_r_yr": 226.27,
+      "efficiency": 0.966,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 156.0,
+     "yearly": {
+      "2020": 13.4,
+      "2021": 14.55,
+      "2022": 21.4,
+      "2023": 1.15,
+      "2024": 37.75,
+      "2025": 28.94,
+      "2026": 38.81
+     },
+     "sharpe": 1.59,
+     "shuffle_trades": {
+      "past": 0.0246,
+      "p95": 13.82
+     },
+     "shuffle_days": {
+      "past": 0.4022,
+      "p95": 20.95
+     },
+     "dsr_luck": 0.885,
+     "dsr_luck_every_run": 0.561,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 15,
+      "r_slot": -0.72
+     },
+     "nudged": {
+      "n": 42,
+      "profitable": 42,
+      "lowest": 131.37,
+      "lowest_setting": "Camarilla: exit 25 minutes down",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        159.33
+       ],
+       [
+        "VXN look-back 20% up",
+        165.87
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        180.64
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        174.14
+       ],
+       [
+        "sold options: buy-back 20% down",
+        163.9
+       ],
+       [
+        "sold options: buy-back 20% up",
+        155.2
+       ],
+       [
+        "sold options: time 15 minutes down",
+        150.76
+       ],
+       [
+        "sold options: time 15 minutes up",
+        160.94
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        143.82
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        162.19
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        131.37
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        161.77
+       ],
+       [
+        "Camarilla: first entry down",
+        159.07
+       ],
+       [
+        "Camarilla: first entry up",
+        157.27
+       ],
+       [
+        "Camarilla: last signal down",
+        149.71
+       ],
+       [
+        "Camarilla: last signal up",
+        159.45
+       ],
+       [
+        "Camarilla: width down",
+        164.27
+       ],
+       [
+        "Camarilla: width up",
+        138.83
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        145.74
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        170.27
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        142.92
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        160.41
+       ],
+       [
+        "z-score: first entry down",
+        151.43
+       ],
+       [
+        "z-score: first entry up",
+        154.23
+       ],
+       [
+        "z-score: last signal down",
+        152.79
+       ],
+       [
+        "z-score: last signal up",
+        156.09
+       ],
+       [
+        "z-score: z_in down",
+        157.34
+       ],
+       [
+        "z-score: z_in up",
+        153.46
+       ],
+       [
+        "z-score: every down",
+        156.84
+       ],
+       [
+        "z-score: every up",
+        152.95
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        148.82
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        165.78
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        151.38
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        149.62
+       ],
+       [
+        "rolling model: z_in down",
+        156.78
+       ],
+       [
+        "rolling model: z_in up",
+        151.53
+       ],
+       [
+        "rolling model: train down",
+        157.67
+       ],
+       [
+        "rolling model: train up",
+        163.27
+       ],
+       [
+        "rolling model: lam down",
+        159.14
+       ],
+       [
+        "rolling model: lam up",
+        156.57
+       ],
+       [
+        "rolling model: every down",
+        150.99
+       ],
+       [
+        "rolling model: every up",
+        146.83
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 109.69,
+        "unseen_r": -3.64
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 71.9,
+        "unseen_r": 121.94
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 94.71,
+        "unseen_r": 70.07
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 92.16,
+        "unseen_r": 128.86
+       }
+      ],
+      "tuned_r_yr": 92.12,
+      "unseen_r_yr": 80.99,
+      "efficiency": 0.879,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      false
+     ],
+     "strict": [
+      true,
+      true,
+      false,
+      false
+     ]
+    }
+   }
+  },
+  "N224": {
+   "name": "Camarilla every day, calm-day short puts, stormy-day rolling model (three slots)",
+   "slots": 3,
+   "prices": {
+    "model": {
+     "net_r_slot": 405.79,
+     "yearly": {
+      "2020": 51.12,
+      "2021": 46.21,
+      "2022": 78.99,
+      "2023": 73.25,
+      "2024": 65.46,
+      "2025": 46.14,
+      "2026": 44.63
+     },
+     "sharpe": 4.33,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.07
+     },
+     "shuffle_days": {
+      "past": 0.0,
+      "p95": 8.78
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.994,
+     "dsr_same_window": 0.795,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 10,
+      "r_slot": -1.49
+     },
+     "nudged": {
+      "n": 30,
+      "profitable": 30,
+      "lowest": 348.82,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        403.52
+       ],
+       [
+        "VXN look-back 20% up",
+        417.31
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        395.2
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        348.82
+       ],
+       [
+        "sold options: buy-back 20% down",
+        477.17
+       ],
+       [
+        "sold options: buy-back 20% up",
+        355.46
+       ],
+       [
+        "sold options: time 15 minutes down",
+        405.19
+       ],
+       [
+        "sold options: time 15 minutes up",
+        393.14
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        392.62
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        412.83
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        366.94
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        405.59
+       ],
+       [
+        "Camarilla: first entry down",
+        411.81
+       ],
+       [
+        "Camarilla: first entry up",
+        400.63
+       ],
+       [
+        "Camarilla: last signal down",
+        396.65
+       ],
+       [
+        "Camarilla: last signal up",
+        408.44
+       ],
+       [
+        "Camarilla: width down",
+        418.51
+       ],
+       [
+        "Camarilla: width up",
+        394.03
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        394.23
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        415.52
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        397.87
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        399.43
+       ],
+       [
+        "rolling model: z_in down",
+        408.7
+       ],
+       [
+        "rolling model: z_in up",
+        391.69
+       ],
+       [
+        "rolling model: train down",
+        406.85
+       ],
+       [
+        "rolling model: train up",
+        411.84
+       ],
+       [
+        "rolling model: lam down",
+        407.78
+       ],
+       [
+        "rolling model: lam up",
+        405.78
+       ],
+       [
+        "rolling model: every down",
+        390.9
+       ],
+       [
+        "rolling model: every up",
+        386.64
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 211.09,
+        "unseen_r": 213.01
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 215.63,
+        "unseen_r": 183.12
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 237.7,
+        "unseen_r": 152.36
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 209.96,
+        "unseen_r": 153.3
+       }
+      ],
+      "tuned_r_yr": 218.6,
+      "unseen_r_yr": 179.18,
+      "efficiency": 0.82,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 434.36,
+     "yearly": {
+      "2020": 55.36,
+      "2021": 48.87,
+      "2022": 84.94,
+      "2023": 79.06,
+      "2024": 70.05,
+      "2025": 49.42,
+      "2026": 46.66
+     },
+     "sharpe": 4.5,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 6.91
+     },
+     "shuffle_days": {
+      "past": 0.0,
+      "p95": 8.56
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.999,
+     "dsr_same_window": 0.999,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 10,
+      "r_slot": -1.48
+     },
+     "nudged": {
+      "n": 30,
+      "profitable": 30,
+      "lowest": 374.84,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        432.99
+       ],
+       [
+        "VXN look-back 20% up",
+        445.97
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        422.72
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        374.84
+       ],
+       [
+        "sold options: buy-back 20% down",
+        503.27
+       ],
+       [
+        "sold options: buy-back 20% up",
+        380.19
+       ],
+       [
+        "sold options: time 15 minutes down",
+        431.49
+       ],
+       [
+        "sold options: time 15 minutes up",
+        417.79
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        412.31
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        455.58
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        392.46
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        435.91
+       ],
+       [
+        "Camarilla: first entry down",
+        440.47
+       ],
+       [
+        "Camarilla: first entry up",
+        429.51
+       ],
+       [
+        "Camarilla: last signal down",
+        423.9
+       ],
+       [
+        "Camarilla: last signal up",
+        437.43
+       ],
+       [
+        "Camarilla: width down",
+        448.79
+       ],
+       [
+        "Camarilla: width up",
+        420.4
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        418.38
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        453.33
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        425.69
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        428.76
+       ],
+       [
+        "rolling model: z_in down",
+        437.37
+       ],
+       [
+        "rolling model: z_in up",
+        418.97
+       ],
+       [
+        "rolling model: train down",
+        435.23
+       ],
+       [
+        "rolling model: train up",
+        439.63
+       ],
+       [
+        "rolling model: lam down",
+        436.44
+       ],
+       [
+        "rolling model: lam up",
+        434.42
+       ],
+       [
+        "rolling model: every down",
+        419.17
+       ],
+       [
+        "rolling model: every up",
+        414.19
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 226.86,
+        "unseen_r": 226.35
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 231.98,
+        "unseen_r": 197.17
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 253.01,
+        "unseen_r": 98.14
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 222.8,
+        "unseen_r": 160.63
+       }
+      ],
+      "tuned_r_yr": 233.66,
+      "unseen_r_yr": 174.2,
+      "efficiency": 0.746,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 217.46,
+     "yearly": {
+      "2020": 27.55,
+      "2021": 12.41,
+      "2022": 47.86,
+      "2023": 37.93,
+      "2024": 48.18,
+      "2025": 21.29,
+      "2026": 22.23
+     },
+     "sharpe": 2.21,
+     "shuffle_trades": {
+      "past": 0.0236,
+      "p95": 13.81
+     },
+     "shuffle_days": {
+      "past": 0.0975,
+      "p95": 16.31
+     },
+     "dsr_luck": 0.999,
+     "dsr_luck_every_run": 0.979,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 10,
+      "r_slot": -1.53
+     },
+     "nudged": {
+      "n": 30,
+      "profitable": 30,
+      "lowest": 174.36,
+      "lowest_setting": "Camarilla: exit 25 minutes down",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        215.2
+       ],
+       [
+        "VXN look-back 20% up",
+        222.52
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        236.77
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        227.24
+       ],
+       [
+        "sold options: buy-back 20% down",
+        224.46
+       ],
+       [
+        "sold options: buy-back 20% up",
+        214.84
+       ],
+       [
+        "sold options: time 15 minutes down",
+        210.97
+       ],
+       [
+        "sold options: time 15 minutes up",
+        217.8
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        195.89
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        242.77
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        174.36
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        220.65
+       ],
+       [
+        "Camarilla: first entry down",
+        223.11
+       ],
+       [
+        "Camarilla: first entry up",
+        212.9
+       ],
+       [
+        "Camarilla: last signal down",
+        207.19
+       ],
+       [
+        "Camarilla: last signal up",
+        220.49
+       ],
+       [
+        "Camarilla: width down",
+        229.99
+       ],
+       [
+        "Camarilla: width up",
+        205.06
+       ],
+       [
+        "rolling model: strike 0.25 moves down",
+        201.22
+       ],
+       [
+        "rolling model: strike 0.25 moves up",
+        237.09
+       ],
+       [
+        "rolling model: exit 25 minutes down",
+        208.3
+       ],
+       [
+        "rolling model: exit 25 minutes up",
+        212.78
+       ],
+       [
+        "rolling model: z_in down",
+        219.93
+       ],
+       [
+        "rolling model: z_in up",
+        202.72
+       ],
+       [
+        "rolling model: train down",
+        218.73
+       ],
+       [
+        "rolling model: train up",
+        223.1
+       ],
+       [
+        "rolling model: lam down",
+        219.45
+       ],
+       [
+        "rolling model: lam up",
+        217.75
+       ],
+       [
+        "rolling model: every down",
+        202.66
+       ],
+       [
+        "rolling model: every up",
+        197.7
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 145.36,
+        "unseen_r": 102.58
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 124.63,
+        "unseen_r": 169.32
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 182.44,
+        "unseen_r": 55.84
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 145.67,
+        "unseen_r": 60.78
+       }
+      ],
+      "tuned_r_yr": 149.53,
+      "unseen_r_yr": 99.2,
+      "efficiency": 0.663,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      false,
+      false
+     ]
+    }
+   }
+  },
+  "N171": {
+   "name": "Camarilla breakouts and calm-day strangles at 10:00 and 10:30 (three slots)",
+   "slots": 3,
+   "prices": {
+    "model": {
+     "net_r_slot": 396.21,
+     "yearly": {
+      "2020": 42.34,
+      "2021": 58.71,
+      "2022": 59.0,
+      "2023": 57.49,
+      "2024": 57.84,
+      "2025": 59.69,
+      "2026": 61.14
+     },
+     "sharpe": 5.35,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 6.53
+     },
+     "shuffle_days": {
+      "past": 0.0,
+      "p95": 7.31
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 1.0,
+     "dsr_same_window": 1.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 6,
+      "r_slot": -0.51
+     },
+     "nudged": {
+      "n": 18,
+      "profitable": 18,
+      "lowest": 315.62,
+      "lowest_setting": "sold options: buy-back 20% up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        394.62
+       ],
+       [
+        "VXN look-back 20% up",
+        403.49
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        371.36
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        335.1
+       ],
+       [
+        "sold options: buy-back 20% down",
+        504.75
+       ],
+       [
+        "sold options: buy-back 20% up",
+        315.62
+       ],
+       [
+        "sold options: time 15 minutes down",
+        391.31
+       ],
+       [
+        "sold options: time 15 minutes up",
+        374.55
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        383.04
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        403.24
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        357.36
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        396.0
+       ],
+       [
+        "Camarilla: first entry down",
+        402.22
+       ],
+       [
+        "Camarilla: first entry up",
+        391.04
+       ],
+       [
+        "Camarilla: last signal down",
+        387.07
+       ],
+       [
+        "Camarilla: last signal up",
+        398.86
+       ],
+       [
+        "Camarilla: width down",
+        408.92
+       ],
+       [
+        "Camarilla: width up",
+        384.44
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": -0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 228.14,
+        "unseen_r": 180.44
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 220.85,
+        "unseen_r": 181.57
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 216.34,
+        "unseen_r": 224.1
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 215.65,
+        "unseen_r": 247.82
+       }
+      ],
+      "tuned_r_yr": 220.25,
+      "unseen_r_yr": 212.92,
+      "efficiency": 0.967,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 319.58,
+     "yearly": {
+      "2020": 31.51,
+      "2021": 46.67,
+      "2022": 52.6,
+      "2023": 44.77,
+      "2024": 45.07,
+      "2025": 47.78,
+      "2026": 51.18
+     },
+     "sharpe": 4.27,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 8.14
+     },
+     "shuffle_days": {
+      "past": 0.0001,
+      "p95": 8.71
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.976,
+     "dsr_same_window": 0.978,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 6,
+      "r_slot": -0.49
+     },
+     "nudged": {
+      "n": 18,
+      "profitable": 18,
+      "lowest": 246.19,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        312.15
+       ],
+       [
+        "VXN look-back 20% up",
+        322.34
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        302.31
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        246.19
+       ],
+       [
+        "sold options: buy-back 20% down",
+        334.15
+       ],
+       [
+        "sold options: buy-back 20% up",
+        279.47
+       ],
+       [
+        "sold options: time 15 minutes down",
+        303.05
+       ],
+       [
+        "sold options: time 15 minutes up",
+        300.76
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        297.54
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        340.81
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        277.69
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        321.13
+       ],
+       [
+        "Camarilla: first entry down",
+        325.69
+       ],
+       [
+        "Camarilla: first entry up",
+        314.73
+       ],
+       [
+        "Camarilla: last signal down",
+        309.13
+       ],
+       [
+        "Camarilla: last signal up",
+        322.65
+       ],
+       [
+        "Camarilla: width down",
+        334.02
+       ],
+       [
+        "Camarilla: width up",
+        305.62
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": -0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 162.71,
+        "unseen_r": 83.15
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.0,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 151.1,
+        "unseen_r": 125.57
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 15
+        },
+        "tuned_r_yr": 155.4,
+        "unseen_r": 83.4
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 142.02,
+        "unseen_r": 201.5
+       }
+      ],
+      "tuned_r_yr": 152.81,
+      "unseen_r_yr": 126.03,
+      "efficiency": 0.825,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 32.52,
+     "yearly": {
+      "2020": 4.85,
+      "2021": -1.38,
+      "2022": 11.83,
+      "2023": -14.49,
+      "2024": 12.9,
+      "2025": 10.02,
+      "2026": 8.79
+     },
+     "sharpe": 0.44,
+     "shuffle_trades": {
+      "past": 0.9282,
+      "p95": 30.08
+     },
+     "shuffle_days": {
+      "past": 0.907,
+      "p95": 29.3
+     },
+     "dsr_luck": 0.026,
+     "dsr_luck_every_run": 0.002,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 6,
+      "r_slot": -0.52
+     },
+     "nudged": {
+      "n": 18,
+      "profitable": 16,
+      "lowest": -12.3,
+      "lowest_setting": "sold options: buy-back 20% down",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        26.46
+       ],
+       [
+        "VXN look-back 20% up",
+        30.26
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        52.76
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        60.73
+       ],
+       [
+        "sold options: buy-back 20% down",
+        -12.3
+       ],
+       [
+        "sold options: buy-back 20% up",
+        62.34
+       ],
+       [
+        "sold options: time 15 minutes down",
+        23.68
+       ],
+       [
+        "sold options: time 15 minutes up",
+        32.29
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        10.95
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        57.83
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        -10.58
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        35.71
+       ],
+       [
+        "Camarilla: first entry down",
+        38.17
+       ],
+       [
+        "Camarilla: first entry up",
+        27.96
+       ],
+       [
+        "Camarilla: last signal down",
+        22.25
+       ],
+       [
+        "Camarilla: last signal up",
+        35.56
+       ],
+       [
+        "Camarilla: width down",
+        45.05
+       ],
+       [
+        "Camarilla: width up",
+        20.12
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 62.64,
+        "unseen_r": 0.47
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 38.4,
+        "unseen_r": 82.62
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 15
+        },
+        "tuned_r_yr": 84.79,
+        "unseen_r": 18.31
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 15
+        },
+        "tuned_r_yr": 60.96,
+        "unseen_r": 36.27
+       }
+      ],
+      "tuned_r_yr": 61.7,
+      "unseen_r_yr": 35.15,
+      "efficiency": 0.57,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      false,
+      false
+     ],
+     "strict": [
+      true,
+      true,
+      false,
+      false
+     ]
+    }
+   }
+  },
+  "N225": {
+   "name": "Camarilla every day, calm-day short puts, stormy-day z-score (three slots)",
+   "slots": 3,
+   "prices": {
+    "model": {
+     "net_r_slot": 384.34,
+     "yearly": {
+      "2020": 45.31,
+      "2021": 50.11,
+      "2022": 72.59,
+      "2023": 70.01,
+      "2024": 59.4,
+      "2025": 43.4,
+      "2026": 43.52
+     },
+     "sharpe": 4.43,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 6.52
+     },
+     "shuffle_days": {
+      "past": 0.0,
+      "p95": 8.62
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.996,
+     "dsr_same_window": 0.861,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 11,
+      "r_slot": -0.16
+     },
+     "nudged": {
+      "n": 30,
+      "profitable": 30,
+      "lowest": 327.37,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        387.96
+       ],
+       [
+        "VXN look-back 20% up",
+        391.57
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        373.74
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        327.37
+       ],
+       [
+        "sold options: buy-back 20% down",
+        455.71
+       ],
+       [
+        "sold options: buy-back 20% up",
+        334.0
+       ],
+       [
+        "sold options: time 15 minutes down",
+        383.73
+       ],
+       [
+        "sold options: time 15 minutes up",
+        371.68
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        371.16
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        391.37
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        345.49
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        384.13
+       ],
+       [
+        "Camarilla: first entry down",
+        390.35
+       ],
+       [
+        "Camarilla: first entry up",
+        379.17
+       ],
+       [
+        "Camarilla: last signal down",
+        375.19
+       ],
+       [
+        "Camarilla: last signal up",
+        386.99
+       ],
+       [
+        "Camarilla: width down",
+        397.05
+       ],
+       [
+        "Camarilla: width up",
+        372.57
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        373.31
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        399.89
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        371.94
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        387.97
+       ],
+       [
+        "z-score: first entry down",
+        379.37
+       ],
+       [
+        "z-score: first entry up",
+        383.0
+       ],
+       [
+        "z-score: last signal down",
+        381.21
+       ],
+       [
+        "z-score: last signal up",
+        384.4
+       ],
+       [
+        "z-score: z_in down",
+        385.38
+       ],
+       [
+        "z-score: z_in up",
+        382.31
+       ],
+       [
+        "z-score: every down",
+        385.09
+       ],
+       [
+        "z-score: every up",
+        381.74
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 201.27,
+        "unseen_r": 215.91
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 216.62,
+        "unseen_r": 176.22
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 221.4,
+        "unseen_r": 143.91
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 197.25,
+        "unseen_r": 149.89
+       }
+      ],
+      "tuned_r_yr": 209.13,
+      "unseen_r_yr": 175.13,
+      "efficiency": 0.837,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 409.62,
+     "yearly": {
+      "2020": 49.31,
+      "2021": 52.29,
+      "2022": 78.17,
+      "2023": 74.95,
+      "2024": 63.1,
+      "2025": 46.41,
+      "2026": 45.38
+     },
+     "sharpe": 4.59,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 6.39
+     },
+     "shuffle_days": {
+      "past": 0.0001,
+      "p95": 8.45
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.999,
+     "dsr_same_window": 0.999,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 11,
+      "r_slot": -0.13
+     },
+     "nudged": {
+      "n": 30,
+      "profitable": 30,
+      "lowest": 350.1,
+      "lowest_setting": "sold options: strike 0.25 moves up",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        414.03
+       ],
+       [
+        "VXN look-back 20% up",
+        416.89
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        397.98
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        350.1
+       ],
+       [
+        "sold options: buy-back 20% down",
+        478.53
+       ],
+       [
+        "sold options: buy-back 20% up",
+        355.45
+       ],
+       [
+        "sold options: time 15 minutes down",
+        406.75
+       ],
+       [
+        "sold options: time 15 minutes up",
+        393.05
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        387.58
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        430.84
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        367.73
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        411.17
+       ],
+       [
+        "Camarilla: first entry down",
+        415.73
+       ],
+       [
+        "Camarilla: first entry up",
+        404.77
+       ],
+       [
+        "Camarilla: last signal down",
+        399.17
+       ],
+       [
+        "Camarilla: last signal up",
+        412.69
+       ],
+       [
+        "Camarilla: width down",
+        424.05
+       ],
+       [
+        "Camarilla: width up",
+        395.66
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        397.91
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        425.04
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        396.75
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        413.61
+       ],
+       [
+        "z-score: first entry down",
+        404.9
+       ],
+       [
+        "z-score: first entry up",
+        408.07
+       ],
+       [
+        "z-score: last signal down",
+        406.42
+       ],
+       [
+        "z-score: last signal up",
+        409.71
+       ],
+       [
+        "z-score: z_in down",
+        410.82
+       ],
+       [
+        "z-score: z_in up",
+        407.19
+       ],
+       [
+        "z-score: every down",
+        410.5
+       ],
+       [
+        "z-score: every up",
+        406.76
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 215.26,
+        "unseen_r": 227.33
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 231.19,
+        "unseen_r": 187.99
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 234.53,
+        "unseen_r": 149.04
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.0,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 208.08,
+        "unseen_r": 156.69
+       }
+      ],
+      "tuned_r_yr": 222.27,
+      "unseen_r_yr": 184.1,
+      "efficiency": 0.828,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 194.76,
+     "yearly": {
+      "2020": 21.7,
+      "2021": 16.38,
+      "2022": 41.4,
+      "2023": 34.12,
+      "2024": 41.49,
+      "2025": 18.65,
+      "2026": 21.02
+     },
+     "sharpe": 2.15,
+     "shuffle_trades": {
+      "past": 0.0134,
+      "p95": 12.99
+     },
+     "shuffle_days": {
+      "past": 0.0877,
+      "p95": 16.09
+     },
+     "dsr_luck": 0.998,
+     "dsr_luck_every_run": 0.962,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 11,
+      "r_slot": -0.15
+     },
+     "nudged": {
+      "n": 30,
+      "profitable": 30,
+      "lowest": 151.66,
+      "lowest_setting": "Camarilla: exit 25 minutes down",
+      "each": [
+       [
+        "VXN look-back 20% down",
+        198.5
+       ],
+       [
+        "VXN look-back 20% up",
+        195.25
+       ],
+       [
+        "sold options: strike 0.25 moves down",
+        214.07
+       ],
+       [
+        "sold options: strike 0.25 moves up",
+        204.54
+       ],
+       [
+        "sold options: buy-back 20% down",
+        201.76
+       ],
+       [
+        "sold options: buy-back 20% up",
+        192.14
+       ],
+       [
+        "sold options: time 15 minutes down",
+        188.27
+       ],
+       [
+        "sold options: time 15 minutes up",
+        195.1
+       ],
+       [
+        "Camarilla: strike 0.25 moves down",
+        173.19
+       ],
+       [
+        "Camarilla: strike 0.25 moves up",
+        220.07
+       ],
+       [
+        "Camarilla: exit 25 minutes down",
+        151.66
+       ],
+       [
+        "Camarilla: exit 25 minutes up",
+        197.95
+       ],
+       [
+        "Camarilla: first entry down",
+        200.41
+       ],
+       [
+        "Camarilla: first entry up",
+        190.2
+       ],
+       [
+        "Camarilla: last signal down",
+        184.49
+       ],
+       [
+        "Camarilla: last signal up",
+        197.79
+       ],
+       [
+        "Camarilla: width down",
+        207.29
+       ],
+       [
+        "Camarilla: width up",
+        182.36
+       ],
+       [
+        "z-score: strike 0.25 moves down",
+        184.5
+       ],
+       [
+        "z-score: strike 0.25 moves up",
+        209.03
+       ],
+       [
+        "z-score: exit 25 minutes down",
+        181.68
+       ],
+       [
+        "z-score: exit 25 minutes up",
+        199.17
+       ],
+       [
+        "z-score: first entry down",
+        190.19
+       ],
+       [
+        "z-score: first entry up",
+        192.99
+       ],
+       [
+        "z-score: last signal down",
+        191.54
+       ],
+       [
+        "z-score: last signal up",
+        194.85
+       ],
+       [
+        "z-score: z_in down",
+        196.1
+       ],
+       [
+        "z-score: z_in up",
+        192.22
+       ],
+       [
+        "z-score: every down",
+        195.6
+       ],
+       [
+        "z-score: every up",
+        191.71
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 130.4,
+        "unseen_r": 105.74
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 119.96,
+        "unseen_r": 144.39
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 155.75,
+        "unseen_r": 57.26
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.0,
+         "band": 0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 125.71,
+        "unseen_r": 58.3
+       }
+      ],
+      "tuned_r_yr": 132.96,
+      "unseen_r_yr": 93.37,
+      "efficiency": 0.702,
+      "passed": true
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "strict": [
+      true,
+      true,
+      false,
+      false
+     ]
+    }
+   }
+  }
+ }
+}

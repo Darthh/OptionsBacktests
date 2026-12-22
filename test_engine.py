@@ -278,6 +278,27 @@ def test_round14():
                 assert np.all(np.diff(v) > 0), "a put struck higher is worth more"
 
 
+def test_recheck():
+    """recheck.py's deflated Sharpe gives the video's own answers, its shuffles count drawdowns right, and every nudge
+    moves something without leaving calm and stormy sessions overlapping."""
+    import recheck as R
+    from statistics import NormalDist
+    from verify import BY
+    z = np.array([NormalDist().inv_cdf((i + 0.5) / 2016) for i in range(2016)])  # 8 years of sessions
+    x = z / z.std() + 1.4 / np.sqrt(252)  # the video's two strategies: Sharpe 1.4 a year
+    assert round(R.luck_bar_dsr(x, 300), 2) in (0.85, 0.86) and round(R.luck_bar_dsr(x, 10), 2) == 0.99
+    assert R.past_limit(np.array([-0.1, -0.1]), n=50)[0] == 1.0 and R.past_limit(np.array([-0.1, 0.5]), n=50)[0] == 0.0
+    r, day = np.array([-0.1, -0.1, 0.3, 0.3]), np.array([0, 0, 1, 1])
+    assert R.past_limit(r, day, 200)[0] == 1.0 > R.past_limit(r, None, 200)[0] > 0, "days keep their losses together"
+    for k in ("N171", "N217", "N218", "N220", "N224"):
+        moved = R.nudges(BY[k])
+        assert len(moved) == len({label for label, _ in moved}) >= 18
+        for label, s in moved:
+            assert s.members != BY[k].members, label
+            gates = {a for m in s.members for g, a in m.params.get("calls", ()) if g == "storm"}
+            assert not gates or gates == {m.params["calm_days"] for m in s.members if m.spec.sell}, label
+
+
 if __name__ == "__main__":
     test_pricing()
     print("pricing ok")
@@ -302,3 +323,5 @@ if __name__ == "__main__":
         print("compiled pricing and run cache ok")
         test_round14()
         print("round 14 slots and put prices ok")
+        test_recheck()
+        print("video recheck ok")
