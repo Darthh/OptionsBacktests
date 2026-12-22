@@ -1737,6 +1737,8 @@ def _gate(d, name, arg, side):
         if name == "opex":    # not a monthly expiration day (the third Friday)
             days = d["days"]
             return col(~((days.weekday == 4) & (days.day >= 15) & (days.day <= 21)))
+        if name == "vr":      # round 15: Lo & MacKinlay's variance ratio above arg: moves have been extending
+            return _g(d, _variance_ratio()) > arg
         if name == "vote":    # round 13: the Alpha158 vote (_vote) beyond arg with the side
             v = _g(d, _vote())
             return v > arg if side > 0 else v < -arg
@@ -2382,17 +2384,17 @@ _CALM_PUT = ("On calm sessions (VXN's prior close below its median of the previo
              "expected moves out of the money, buy it back at 2 x the credit or let it expire. ")
 
 
-def _put(key, at="10:00"):
+def _put(key, at="10:00", offset=1.5):
     return Strategy(key=key, name=f"calm-day short put {at}", idea="", rules="", fn=timed_entry,
                     params=dict(at=at, calm_days=60),
-                    spec=_once_at(at, sell=True, offset=1.5, stop=2.0, exit_time="16:00"))
+                    spec=_once_at(at, sell=True, offset=offset, stop=2.0, exit_time="16:00"))
 
 
-def _storm(src, key, offset=0.25):
-    """Another strategy's signals on stormy sessions only."""
-    s = next(x for x in STRATEGIES if x.key == src)
+def _storm(src, key, offset=0.25, gate=STORM):
+    """Another strategy's signals on stormy sessions only (or behind another two-sided condition of _gate)."""
+    s = src if isinstance(src, Strategy) else next(x for x in STRATEGIES if x.key == src)
     p = dict(s.params) if s.fn is sided else dict(s.params, base=s.fn)
-    p.update(calls=(*p.get("calls", ()), STORM), puts=(*p.get("puts", ()), STORM))
+    p.update(calls=(*p.get("calls", ()), gate), puts=(*p.get("puts", ()), gate))
     return replace(s, key=key, fn=sided, params=p, spec=replace(s.spec, offset=offset))
 
 
@@ -2444,4 +2446,148 @@ STRATEGIES += [
             + _ITM + ".", 3, _PIV("N225a"), _storm("N23", "N225b", -0.5), _put("N225c"), _put("N225d", "10:30")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 225
+# ---------------------------------------------------------------- round 15: passes before R (2026-12-21)
+# Rules from the quant literature and the trading-platform libraries that no earlier round used.
+
+def dual_thrust(d, spec, n=4, k=0.5):
+    """Michael Chalek's Dual Thrust: range = max(highest high - lowest close, highest close - lowest low) of the last n
+    sessions. A close above the 09:30 open + k x range is a long, below the open - k x range a short; out back through the
+    open. Re-arms between the two lines."""
+    H, L, Cl = (pd.Series(x[:, 0]) for x in _prior_day(d))
+    top, low = H.rolling(n).max() - Cl.rolling(n).min(), Cl.rolling(n).max() - L.rolling(n).min()
+    rng, O, C, J, win = np.maximum(top, low).values[:, None], d["O"][:, None], d["C"], d["J"], _win(d, spec)
+    with np.errstate(invalid="ignore"):
+        hi, lo = O + k * rng, O - k * rng
+        return dict(long=win & (C > hi), short=win & (C < lo), inside=(J >= 0) & (C <= hi) & (C >= lo),
+                    atr=_g(d, d["atr5"]), exit_long=(J >= 0) & (C < O), exit_short=(J >= 0) & (C > O))
+
+
+def r_breaker(d, spec, setup=0.35, brk=0.25):
+    """R-Breaker's trend side, from the previous session's high, low and close: sell setup = H + setup (C - L), buy setup
+    = L - setup (H - C), and break lines brk x their distance beyond them. A close past a break line follows it; out on a
+    close back through the prior close. (Its other side, fading a failed setup, added nothing here.)"""
+    H, L, Cl = _prior_day(d)
+    s_set, b_set = H + setup * (Cl - L), L - setup * (H - Cl)
+    up, dn = s_set + brk * (s_set - b_set), b_set - brk * (s_set - b_set)
+    C, J, win = d["C"], d["J"], _win(d, spec)
+    with np.errstate(invalid="ignore"):
+        return dict(long=win & (C > up), short=win & (C < dn), inside=(J >= 0) & (C <= up) & (C >= dn),
+                    atr=_g(d, d["atr5"]), exit_long=(J >= 0) & (C < Cl), exit_short=(J >= 0) & (C > Cl))
+
+
+def internal_bar_strength(d, spec, edge=0.2, at="10:00"):
+    """Internal bar strength (Pagonidis 2013): (close - low) / (high - low) of the previous session. A close near its low
+    (under edge) tends to be followed by a rise, near its high (over 1 - edge) by a fall; traded at `at`, once a day."""
+    H, L, Cl = _prior_day(d)
+    k, long, short = _slot(at), _empty(d), _empty(d)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ibs = ((Cl - L) / (H - L))[:, 0]
+        long[:, k], short[:, k] = (d["J"][:, k] >= 0) & (ibs < edge), (d["J"][:, k] >= 0) & (ibs > 1 - edge)
+    return dict(long=long, short=short, inside=_empty(d), atr=_g(d, d["atr5"]))
+
+
+def cusum_events(d, spec, h=0.5):
+    """Lopez de Prado's symmetric CUSUM filter (2018, ch. 2), from the 09:30 open: two running sums of 5-minute log
+    returns, floored and capped at 0. When one passes h daily standard deviations (VXN), both restart and the move is an
+    event: up opens a long and closes a short, down the reverse."""
+    C, J = d["C"], d["J"]
+    r = np.log(C / np.column_stack([d["O"], C[:, :-1]]))
+    lim, up, dn = h * d["vol"] / np.sqrt(252), _empty(d), _empty(d)
+    pos = neg = np.zeros(len(C))
+    for k in range(E.SLOTS):
+        x = np.nan_to_num(r[:, k])
+        pos, neg = np.maximum(pos + x, 0), np.minimum(neg + x, 0)
+        with np.errstate(invalid="ignore"):
+            up[:, k], dn[:, k] = pos > lim, neg < -lim
+        fired = up[:, k] | dn[:, k]
+        pos, neg = np.where(fired, 0, pos), np.where(fired, 0, neg)
+    win = _win(d, spec) & (J >= 0)
+    return dict(long=win & up, short=win & dn, inside=_empty(d), atr=_g(d, d["atr5"]), exit_long=dn, exit_short=up)
+
+
+@lru_cache(maxsize=4)
+def _variance_ratio(n: int = 78, q: int = 6) -> np.ndarray:
+    """Lo & MacKinlay's (1988) variance ratio on the last n M5 closes: the variance of q-candle returns over q times that
+    of one-candle returns. Above 1 moves extend, below 1 they fade."""
+    s = pd.Series(np.log(E.load()["c5"]))
+    return (s.diff(q).rolling(n).var() / (q * s.diff().rolling(n).var())).values
+
+
+# The user: rank by tests passed, not by R; ten more strategies, reusing winners and rules not used before. 76 variants
+# were logged (Q640-Q719). At real put prices (realcheck.put_fit) selling puts earns next to nothing, while options bought
+# half a move in the money earn the same at every price level. So these either sell no options at all (N231-N235) or keep
+# a breakout on every day beside the calm-day puts (N226-N230). All ten pass recheck.py's five checks at all three price
+# levels. Not kept: the same-half-hour effect (Heston, Korajczyk & Sadka 2010) lost money; a Keltner channel on
+# Kaufman's KAMA and a Kalman-filter slope were weaker than what they would replace.
+_R15 = "Round 15: tests passed before R"
+_new = lambda key, name, fn, params=None, **spec: _m(key, name, fn, params, **{"offset": -0.5, **spec})
+_DUAL = _new("DT", "Dual Thrust", dual_thrust, dict(k=0.3))
+_as = lambda s, key, **spec: replace(s, key=key, spec=replace(s.spec, **spec))
+_N23VR = lambda key: _storm("N23", key, -0.5, ("vr", 1.0))
+_RULE = dict(
+    cam="N38's Camarilla breakouts", z="N23's z-score momentum", roll="N203's rolling model", rev="N03's stop-and-reverse",
+    zvr="N23's z-score momentum, only while the variance ratio of the last 78 candles (6-candle against 1-candle returns) "
+        "is above 1", dual="Dual Thrust: a close beyond the 09:30 open +- 0.3 x the 4-session range, out back through the open",
+    brk="R-Breaker's break lines from the previous session, out back through the prior close",
+    cusum="a CUSUM filter: 5-minute returns summed since the last event pass half a daily standard deviation (VXN), out at "
+          "the opposite event", ibs="internal bar strength at 10:00: a call after a close in the bottom fifth of the "
+                                    "previous session's range, a put after one in the top fifth")
+
+
+def _fifteen(key, name, idea, daily, storm, puts, slots, *members):
+    """daily / storm: _RULE names with their strikes; puts: (times, moves out) of the calm-day short puts."""
+    at = lambda xs: "; ".join(f"{_RULE[k]} ({'half a move in' if o < 0 else 'a quarter move out of'} the money)" for k, o in xs)
+    rules = f"Every session: {at(daily)}."
+    if puts:
+        rules += (f" Stormy sessions (VXN's prior close at or above its 60-session median): {at(storm)}. Calm sessions: sell "
+                  f"the put {puts[1]:g} expected moves out of the money at {puts[0]}, bought back at 2 x the credit or left to "
+                  "expire.")
+    return Strategy(key=key, name=f"{name} ({('two', 'three', 'four', 'five')[slots - 2]} slots)", source=_R15, idea=idea,
+                    rules=rules, fn=None, spec=Spec(offset=0.25, exit_time="15:30", max_open=slots), members=members)
+
+
+_CAM_IN = lambda key: _PIV(key, -0.5)
+_N203_, _N03_ = (next(s for s in STRATEGIES if s.key == k) for k in ("N203", "N03"))
+_NEAR = "10:00 and 10:30"
+STRATEGIES += [
+    _fifteen("N226", "Z-score with a variance ratio every day, calm-day puts, stormy-day Camarilla and rolling model",
+             "One trending-market breakout every day; puts nearer the money, where real quotes are closer to the model.",
+             [("zvr", -0.5)], [("cam", 0.25), ("roll", -0.5)], (_NEAR, 1.25), 3, _N23VR("N226a"), _storm("N38", "N226b"),
+             _storm("N203", "N226c", -0.5), _put("N226d", offset=1.25), _put("N226e", "10:30", 1.25)),
+    _fifteen("N227", "Two breakouts every day, calm-day puts, three stormy-day breakouts", "The widest mix: five slots busy "
+             "on calm and stormy days alike.", [("cam", 0.25), ("zvr", -0.5)], [("roll", -0.5), ("dual", -0.5), ("rev", -0.5)],
+             ("10:00, 10:30 and 11:00", 1.5), 5, _PIV("N227a"), _N23VR("N227b"), _storm("N203", "N227c", -0.5),
+             _storm(_DUAL, "N227d", -0.5), _storm("N03", "N227e", -0.5), _put("N227f"), _put("N227g", "10:30"),
+             _put("N227h", "11:00")),
+    _fifteen("N228", "Camarilla and z-score every day, calm-day puts, stormy-day rolling model and stop-and-reverse",
+             "N224's shape with every breakout in the money and a second one on every day.", [("cam", -0.5), ("zvr", -0.5)],
+             [("roll", -0.5), ("rev", -0.5)], (_NEAR, 1.5), 4, _CAM_IN("N228a"), _N23VR("N228b"),
+             _storm("N203", "N228c", -0.5), _storm("N03", "N228d", -0.5), _put("N228e"), _put("N228f", "10:30")),
+    _fifteen("N229", "Camarilla and z-score every day, calm-day puts, stormy-day rolling model and Dual Thrust",
+             "N228 with Dual Thrust on stormy days and puts nearer the money.", [("cam", -0.5), ("zvr", -0.5)],
+             [("roll", -0.5), ("dual", -0.5)], (_NEAR, 1.25), 4, _CAM_IN("N229a"), _N23VR("N229b"),
+             _storm("N203", "N229c", -0.5), _storm(_DUAL, "N229d", -0.5), _put("N229e", offset=1.25),
+             _put("N229f", "10:30", 1.25)),
+    _fifteen("N230", "Z-score and R-Breaker every day, calm-day puts, stormy-day Camarilla and rolling model",
+             "The lowest drawdown: R-Breaker needs a bigger break than Camarilla, so it trades less.",
+             [("zvr", -0.5), ("brk", -0.5)], [("cam", -0.5), ("roll", -0.5)], (_NEAR, 1.5), 4, _N23VR("N230a"),
+             _new("N230b", "R-Breaker breaks", r_breaker), _storm("N38", "N230c", -0.5), _storm("N203", "N230d", -0.5),
+             _put("N230e"), _put("N230f", "10:30")),
+    _fifteen("N231", "Bought only: Camarilla, z-score, rolling model and Dual Thrust", "Four breakouts that disagree often, "
+             "and no option sold.", [("cam", 0.25), ("zvr", -0.5), ("roll", -0.5), ("dual", -0.5)], [], None, 4,
+             _PIV("N231a"), _N23VR("N231b"), _as(_N203_, "N231c", offset=-0.5), _as(_DUAL, "N231d")),
+    _fifteen("N232", "Bought only: Camarilla and z-score", "The two best breakouts in the money, and nothing else.",
+             [("cam", -0.5), ("zvr", -0.5)], [], None, 2, _CAM_IN("N232a"), _N23VR("N232b")),
+    _fifteen("N233", "Bought only: Camarilla, CUSUM, stop-and-reverse and internal bar strength", "A momentum pair beside a "
+             "reversal rule on the previous day's close.", [("cam", -0.5), ("cusum", -0.5), ("rev", -0.5), ("ibs", -0.5)],
+             [], None, 4, _CAM_IN("N233a"), _new("N233b", "CUSUM events", cusum_events, rearm="always"),
+             _as(_N03_, "N233c", offset=-0.5), _new("N233d", "internal bar strength", internal_bar_strength, rearm="once")),
+    _fifteen("N234", "Bought only: Camarilla, Dual Thrust and rolling model", "Yesterday's close, today's open and a fitted "
+             "model: three different anchors.", [("cam", -0.5), ("dual", -0.5), ("roll", -0.5)], [], None, 3,
+             _CAM_IN("N234a"), _as(_DUAL, "N234b"), _as(_N203_, "N234c", offset=-0.5)),
+    _fifteen("N235", "Bought only: R-Breaker, z-score and rolling model", "N234's idea with R-Breaker's wider lines and the "
+             "variance ratio.", [("brk", -0.5), ("zvr", -0.5), ("roll", -0.5)], [], None, 3,
+             _new("N235a", "R-Breaker breaks", r_breaker), _N23VR("N235b"), _as(_N203_, "N235c", offset=-0.5)),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 235

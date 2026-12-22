@@ -31,7 +31,7 @@ import pandas as pd
 
 import engine as E
 from run import FULL, OUT as RESULTS, YEAR1
-from strategies import STRATEGIES, keltner, keltner_wide_calls, morning_factor, timed_entry
+from strategies import STRATEGIES, internal_bar_strength, keltner, keltner_wide_calls, morning_factor, timed_entry
 
 OUT = E.ROOT / "results" / "verify.json"
 YEARS = tuple(range(2020, 2027))
@@ -71,7 +71,7 @@ def variant(s, v: dict):
 
     def one(m):
         sp = replace(m.spec, **plain)
-        timed = m.fn in (timed_entry, morning_factor)
+        timed = m.fn in (timed_entry, morning_factor, internal_bar_strength)
         p = dict(m.params)
         if v.get("off"):
             sp = replace(sp, offset=sp.offset + v["off"])

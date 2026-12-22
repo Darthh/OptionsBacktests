@@ -23,9 +23,7 @@ Tests 1, 2 read results/verify.json (and run the 243 settings again at real quot
 Put check: tests 3, 4 and R by year once more, with put strikes also priced as real put quotes showed
 (realcheck.put_fit: one-day puts at the close). It is not one of the four tests; it shows what a pass that sells puts
 rests on, because at those prices a put 1.5 moves out brings in about half of what "real quotes" assumes.
-The top 5 (the user's rule, 20 December 2026): only strategies passing all four tests both on the model and at real
-quotes qualify; they rank by R a slot on the model, January 2020 - November 2026 (then at real quotes). The first 3
-are the README's (`showcase`, drawn by report.py).
+recheck.py ranks the strategies (passes before R); this script only scores them.
 """
 from __future__ import annotations
 
@@ -47,14 +45,6 @@ OUT = E.ROOT / "results" / "scorecard.json"
 TUNE = 3  # years tuned before each unseen year
 YEAR_LEN = {2026: 11 / 12}  # 2026 runs to 30 November
 SHUFFLES, LIMIT_PCT, RISK_PCT = 20_000, 15.0, 1.0
-SHOW = 3  # the README's strategies: the first of the top 5
-TOP = 5  # the top 5: 4 of 4 on the model and at real quotes, then R a slot
-
-
-def top(rows: list) -> list:
-    """The top 5: all four tests passed on the model and at real quotes, ranked by R a slot (model, then real)."""
-    ok = [r for r in rows if r["passed"] == 4 and r["real_quotes"]["passed"] == 4]
-    return sorted(ok, key=lambda r: (-r["reshuffle"]["net_r_slot"], -r["real_quotes"]["reshuffle"]["net_r_slot"]))[:TOP]
 
 
 def max_drawdowns(r: np.ndarray, n: int, seed: int = 7) -> np.ndarray:
@@ -204,10 +194,7 @@ def main(only: list[str]) -> None:
         print(f"{k}: model: {line(row)}\n      real quotes: {line(row['real_quotes'])}\n      put check: "
               f"{c['reshuffle']['net_r_slot']:+.1f}R a slot, SR {c['deflated_sharpe']['sharpe_annual']}, DSR "
               f"{c['deflated_sharpe']['value']}", flush=True)
-    best = [r["key"] for r in top(rows)]
-    print("top:", ", ".join(best))
     OUT.write_text(json.dumps(dict(window=FULL, limit_pct=LIMIT_PCT, risk_pct=RISK_PCT, trials=trials,
-                                   showcase=best[:SHOW], top5=best,
                                    real_fit=dict(hours=f["hours"], zs=f["zs"], ratios=f["ratios"]),
                                    put_wing=json.loads(realcheck.OUT.read_text())["put_wing"], strategies=rows),
                               indent=1))
