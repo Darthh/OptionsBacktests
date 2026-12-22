@@ -28,13 +28,14 @@ Option prices are modelled, with OptionsBacktests' calibration (no historical in
 from __future__ import annotations
 
 import json
+import math
 import os
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.special import ndtr
+from numba import njit
 
 ROOT = Path(__file__).parent
 # the bars come from OptionsBacktests' data folder (or Nasdaq-QQQ-Options-Data's rebuild.py, which writes it)
@@ -96,12 +97,19 @@ def _minute(hhmm: str) -> int:
 
 # ---------------------------------------------------------------- option model
 
-def call(S, K, tau, vol):
-    sq = vol * np.sqrt(tau)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        d1 = (np.log(S / K) + 0.5 * sq * sq) / sq
-        c = S * ndtr(d1) - K * ndtr(d1 - sq)
-    return np.where(sq > 1e-9, c, np.maximum(S - K, 0.0))
+@njit(cache=True)
+def _call(S, K, tau, vol):
+    sq = vol * math.sqrt(tau)
+    if not sq > 1e-9:
+        return max(S - K, 0.0)
+    d1 = (math.log(S / K) + 0.5 * sq * sq) / sq
+    cdf = lambda x: 0.5 * math.erfc(-x / math.sqrt(2.0))
+    return S * cdf(d1) - K * cdf(d1 - sq)
+
+
+def call(S, K, tau, vol) -> float:
+    """Black-Scholes value of one call at zero rates."""
+    return _call(float(S), float(K), float(tau), float(vol))
 
 
 def rv_factor(q, k):
@@ -114,39 +122,70 @@ def atm_m(minute_of_day):
     return np.interp(minute_of_day, list(ATM_M), list(ATM_M.values()))
 
 
-def leg_vol(S, K, tau, vol, smile, ref=None):
-    """Volatility of the option at strike K; the smile is centred on ref (default: spot)."""
-    S = S if ref is None else ref
-    with np.errstate(divide="ignore", invalid="ignore"):
-        z = np.clip(np.nan_to_num(np.log(K / S) / (vol * np.sqrt(tau)), posinf=4, neginf=-4), -4, 4)
-    a = np.minimum(np.abs(z), np.where(z < 0, SMILE_ZMAX_PUT, SMILE_ZMAX_CALL))
-    x = np.where(z < 0, a, np.maximum(a - CALL_Z0, 0))
-    return vol * (1 + smile * np.where(z < 0, SMILE_PUT, SMILE_CALL) * x * x)
+@njit(cache=True)
+def _interp(x, xs, ys):
+    """np.interp for one x."""
+    if x <= xs[0]:
+        return ys[0]
+    for j in range(1, len(xs)):
+        if x <= xs[j]:
+            return ys[j - 1] + (ys[j] - ys[j - 1]) * (x - xs[j - 1]) / (xs[j] - xs[j - 1])
+    return ys[-1]
+
+
+@njit(cache=True)
+def _moves(S, K, tau, vol):
+    """ln(K / S) in move units (vol x sqrt(tau)); 0 when undefined."""
+    x, em = math.log(K / S), vol * math.sqrt(tau)
+    z = x / em if em > 0 else (0.0 if x == 0 else math.copysign(math.inf, x))
+    return 0.0 if math.isnan(z) else z
+
+
+@njit(cache=True)
+def _price(cp, S, K, tau, vol, smile, open_px, wing, taus, zs, ratios):
+    """Value of one option: a call if cp = 1, a put if cp = -1. The smile multiplies vol by 1 + c x^2 and is centred on
+    spot^(1 - STICKY) x open^STICKY, or on spot when open_px is 0. wing and the fit: _constants()."""
+    c_put, c_call, cap_put, cap_call, call_z0, sticky = wing
+    tau = max(tau, 0.0)
+    z = min(max(_moves(S ** (1 - sticky) * open_px ** sticky if open_px != 0 else S, K, tau, vol), -4.0), 4.0)
+    if z < 0:
+        x = min(-z, cap_put)
+        leg = vol * (1 + smile * c_put * x * x)
+    else:
+        x = max(min(z, cap_call) - call_z0, 0.0)
+        leg = vol * (1 + smile * c_call * x * x)
+    c = _call(S, K, tau, leg)
+    if len(taus):  # scale the time value (the same for the call and put at a strike) as real quotes did
+        z, t = _moves(S, K, tau, vol), min(max(tau, taus[0]), taus[-1])
+        j = min(max(np.searchsorted(taus, t) - 1, 0), len(taus) - 2)
+        w = (t - taus[j]) / (taus[j + 1] - taus[j])
+        inner = max(S - K, 0.0)
+        c = inner + (c - inner) * (_interp(z, zs, ratios[j]) * (1 - w) + _interp(z, zs, ratios[j + 1]) * w)
+    return max(c if cp > 0 else c - S + K, 0.0)  # puts by put-call parity at zero rates
+
+
+@njit(cache=True)
+def _prices(cp, S, K, tau, vol, smile, open_px, wing, taus, zs, ratios):
+    out = np.empty(len(S))
+    for i in range(len(S)):
+        out[i] = _price(cp, S[i], K[i], tau[i], vol[i], smile, open_px[i], wing, taus, zs, ratios)
+    return out
+
+
+def _constants() -> tuple:
+    """The model constants as the compiled code takes them, read at each call because verify.model() changes them.
+    PRICE_FIT is (time left, strike in move units, ratios); outside its range the nearest ratio is used, so with
+    realcheck.opra_fit, which saw calls only, strikes below the money take the at-the-money ratio; put_fit adds them."""
+    wing = tuple(map(float, (SMILE_PUT, SMILE_CALL, SMILE_ZMAX_PUT, SMILE_ZMAX_CALL, CALL_Z0, STICKY)))
+    fit = PRICE_FIT if PRICE_FIT is not None else ((), (), ((),))
+    return wing, *(np.array(x, float) for x in fit)
 
 
 def option(cp, S, K, tau, vol, smile=1.0, open_px=None):
-    """Value of one option at strike K: a call if cp = 1, a put if cp = -1."""
-    S, tau = np.asarray(S, float), np.maximum(np.asarray(tau, float), 0.0)
-    ref = None if open_px is None else S ** (1 - STICKY) * open_px ** STICKY
-    c = call(S, K, tau, leg_vol(S, K, tau, vol, smile, ref))
-    if PRICE_FIT is not None:  # scale the time value (the same for the call and put at a strike) as real quotes did
-        c = np.maximum(S - K, 0.0) + (c - np.maximum(S - K, 0.0)) * fit_ratio(S, K, tau, vol)
-    return np.maximum(c if cp > 0 else c - S + K, 0.0)  # puts by put-call parity at zero rates
-
-
-def fit_ratio(S, K, tau, vol):
-    """PRICE_FIT's ratio at this time left and strike (in move units, clamped to the fitted range: with
-    realcheck.opra_fit, which saw calls only, strikes below the money take the at-the-money ratio; put_fit adds them)."""
-    taus, zs, R = PRICE_FIT
-    with np.errstate(divide="ignore", invalid="ignore"):
-        z = np.nan_to_num(np.log(K / S) / (vol * np.sqrt(tau)))
-    rows = np.array([np.interp(z, zs, r) for r in R])  # (len(taus), *z.shape)
-    t = np.clip(tau, taus[0], taus[-1])
-    j = np.clip(np.searchsorted(taus, t) - 1, 0, len(taus) - 2)
-    w = (t - np.asarray(taus)[j]) / (np.asarray(taus)[j + 1] - np.asarray(taus)[j])
-    return rows[j] * (1 - w) + rows[j + 1] * w if np.ndim(rows[0]) == 0 else \
-        np.take_along_axis(rows, np.broadcast_to(j, rows.shape[1:])[None], 0)[0] * (1 - w) + \
-        np.take_along_axis(rows, np.broadcast_to(j + 1, rows.shape[1:])[None], 0)[0] * w
+    """Value of one option at strike K: a call if cp = 1, a put if cp = -1. Takes numbers or arrays."""
+    x = np.broadcast_arrays(*(np.asarray(a, float) for a in (S, K, tau, vol, 0.0 if open_px is None else open_px)))
+    S, K, tau, vol, ref = (a.ravel().copy() for a in x)
+    return _prices(cp, S, K, tau, vol, float(smile), ref, *_constants()).reshape(x[0].shape)
 
 
 def side_cost(spec: Spec) -> float:
