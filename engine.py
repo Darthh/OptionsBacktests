@@ -444,7 +444,10 @@ def run(strategy, spec: Spec | None = None, start: str = "2024-01-01", end: str 
     if file is not None:
         tmp = file.with_suffix(f".{os.getpid()}")
         tmp.write_bytes(pickle.dumps(res))
-        tmp.replace(file)  # whole or not at all, whatever other workers do
+        try:
+            tmp.rename(file)  # whole or not at all
+        except OSError:  # another worker finished the same run first (Windows will not replace a file in use)
+            tmp.unlink(missing_ok=True)
     return res
 
 

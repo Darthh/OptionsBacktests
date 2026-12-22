@@ -1,4 +1,6 @@
 """Self-checks for the option model and the trade loop. python test_engine.py"""
+from multiprocessing import Pool
+
 import numpy as np
 
 import engine as E
@@ -207,6 +209,13 @@ def test_round13():
         assert on.min() >= ST._slot("10:00") and on.max() <= ST._slot("15:00"), f"{fn.__name__}: outside the window"
 
 
+def _same_run(_):
+    """One of several workers that all simulate and store the same run at once."""
+    import verify as V
+    s = V.BY["N216"].members[2]
+    return sum(t["r"] for _ in range(3) for t in E.run(s, start="2024-01-01", end="2024-03-31", keep_paths=False)["trades"])
+
+
 def test_compiled_and_cached():
     """The compiled pricing matches numpy and the normal distribution; a run read back from the cache is the run that
     was simulated; and what a run depends on (spec, constants, signal code outside strategies.py) changes its file."""
@@ -228,6 +237,12 @@ def test_compiled_and_cached():
     with V.model(SMILE_PUT=0.06):
         assert E._run_file(s, s.spec, window["start"], window["end"]) != file
         assert [t["r"] for t in E.run(s, **window, keep_paths=False)["trades"]] != [t["r"] for t in fresh["trades"]]
+    shared = E._run_file(s, s.spec, "2024-01-01", "2024-03-31")
+    with Pool(4) as pool:  # workers racing to write one file neither crash nor disagree, and leave nothing half-written
+        for _ in range(3):
+            shared.unlink(missing_ok=True)
+            assert len(set(pool.map(_same_run, range(8), chunksize=1))) == 1
+    assert shared.exists() and not [f for f in shared.parent.glob(f"{shared.stem}.*") if f != shared]
     assert E._run_file(s, E.replace(s.spec, stop=3.0), window["start"], window["end"]) != file
     assert E._run_file(E.replace(s, fn=lambda d, spec: None), s.spec, window["start"], window["end"]) is None
 
