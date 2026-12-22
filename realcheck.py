@@ -67,7 +67,7 @@ def opra_fit() -> dict:
         vol = d["vol"][i] * E.atm_m(mi) * E.rv_factor(d["rv_q"][i, k], k)
         S, K, tau = q["qqq_entry"].values, q["strike"].values, float(d["tau"][k])
         z = np.log(K / S) / (vol * np.sqrt(tau))
-        model = np.array([float(E.option(1, s, kk, tau, v, 1.0, o)) for s, kk, v, o in zip(S, K, vol, d["O"][i])])
+        model = E.option(1, S, K, tau, vol, 1.0, d["O"][i])
         real = np.maximum(q["entry_ask"].values - 0.01, 0.005)
         r = real / np.maximum(model, 1e-4)
         taus.append(tau)
