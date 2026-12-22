@@ -2538,7 +2538,7 @@ _RULE = dict(
                                     "previous session's range, a put after one in the top fifth")
 
 
-def _fifteen(key, name, idea, daily, storm, puts, slots, *members):
+def _fifteen(key, name, idea, daily, storm, puts, slots, *members, source=_R15, note=""):
     """daily / storm: _RULE names with their strikes; puts: (times, moves out) of the calm-day short puts."""
     at = lambda xs: "; ".join(f"{_RULE[k]} ({'half a move in' if o < 0 else 'a quarter move out of'} the money)" for k, o in xs)
     rules = f"Every session: {at(daily)}."
@@ -2546,8 +2546,8 @@ def _fifteen(key, name, idea, daily, storm, puts, slots, *members):
         rules += (f" Stormy sessions (VXN's prior close at or above its 60-session median): {at(storm)}. Calm sessions: sell "
                   f"the put {puts[1]:g} expected moves out of the money at {puts[0]}, bought back at 2 x the credit or left to "
                   "expire.")
-    return Strategy(key=key, name=f"{name} ({('two', 'three', 'four', 'five')[slots - 2]} slots)", source=_R15, idea=idea,
-                    rules=rules, fn=None, spec=Spec(offset=0.25, exit_time="15:30", max_open=slots), members=members)
+    return Strategy(key=key, name=f"{name} ({('two', 'three', 'four', 'five')[slots - 2]} slots)", source=source, idea=idea,
+                    rules=rules + note, fn=None, spec=Spec(offset=0.25, exit_time="15:30", max_open=slots), members=members)
 
 
 _CAM_IN = lambda key: _PIV(key, -0.5)
@@ -2594,4 +2594,165 @@ STRATEGIES += [
              _new("N235a", "R-Breaker breaks", r_breaker), _N23VR("N235b"), _as(_N203_, "N235c", offset=-0.5)),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 235
+# ---------------------------------------------------------------- round 16: option buying first (2026-12-22)
+# Signals no earlier round used, and breakouts taken only in the afternoon.
+
+def _held(d, spec, up, down, leave_up, leave_down):
+    """Trades while a condition holds: up opens a long, down a short; re-armed once neither does; out on leave_*."""
+    on, win = d["J"] >= 0, _win(d, spec)
+    return dict(long=win & up, short=win & down, inside=on & ~up & ~down, atr=_g(d, d["atr5"]), exit_long=on & leave_up,
+                exit_short=on & leave_down)
+
+
+def _overnight(d):
+    """High and low from 18:00 the evening before to 09:30, per session (column vectors); NaN under five hours of candles."""
+    H, L = np.full((2, len(d["days"]), 1), np.nan)
+    a, b = np.searchsorted(d["e5"], d["day0"] - 6 * 60 + 5), np.searchsorted(d["e5"], d["day0"] + 570, "right")
+    for i in np.flatnonzero(b - a > 60):
+        H[i], L[i] = d["h5"][a[i]:b[i]].max(), d["l5"][a[i]:b[i]].min()
+    return H, L
+
+
+def overnight_range(d, spec):
+    """The Globex range: a close above the overnight high is a long, below the overnight low a short; out on a close back
+    through the range's midpoint."""
+    (H, L), C = _overnight(d), d["C"]
+    with np.errstate(invalid="ignore"):
+        return _held(d, spec, C > H, C < L, C < (H + L) / 2, C > (H + L) / 2)
+
+
+def signed_jump(d, spec, edge=0.35, z_in=0.5):
+    """Signed jump variation (Barndorff-Nielsen, Kinnebrock & Shephard 2010; Patton & Sheppard 2015) since the open: the
+    squared 5-minute rises minus the squared falls, over their sum. Beyond edge, with the price more than z_in daily
+    standard deviations (VXN) from the open the same way, it is followed; out when its sign turns."""
+    r = np.nan_to_num(np.log(d["C"] / np.column_stack([d["O"], d["C"][:, :-1]])))
+    up, down = np.cumsum(np.where(r > 0, r * r, 0), axis=1), np.cumsum(np.where(r < 0, r * r, 0), axis=1)
+    x, z = (up - down) / (up + down + 1e-14), z_move(d)
+    with np.errstate(invalid="ignore"):
+        return _held(d, spec, (x > edge) & (z > z_in), (x < -edge) & (z < -z_in), x < 0, x > 0)
+
+
+SCAN = (12, 18, 24, 36, 48, 78)
+
+
+@lru_cache(maxsize=1)
+def _scan() -> np.ndarray:
+    """Trend scanning looking back: over the windows in SCAN, the fitted line's t-statistic with the largest size. Each t is
+    divided by sqrt(window), since a longer window's t is larger for the same trend."""
+    y = pd.Series(np.log(E.load()["c5"]))
+    x, best = pd.Series(np.arange(len(y), dtype=float)), np.zeros(len(y))
+    for n in SCAN:
+        r = y.rolling(n).corr(x).values
+        with np.errstate(divide="ignore", invalid="ignore"):
+            t = np.nan_to_num(r * np.sqrt((n - 2) / np.maximum(1 - r * r, 1e-6)) / np.sqrt(n))
+        best = np.where(np.abs(t) > np.abs(best), t, best)
+    return best
+
+
+def trend_scan(d, spec, t_in=2.0):
+    """Lopez de Prado's trend scanning (2020) as an entry: the strongest line of the last 12 to 78 candles past t_in, with
+    the move since the open the same way; out when the strongest line changes direction."""
+    x, z = _g(d, _scan()), z_move(d)
+    with np.errstate(invalid="ignore"):
+        return _held(d, spec, (x > t_in) & (z > 0), (x < -t_in) & (z < 0), x < 0, x > 0)
+
+
+def _broken(d) -> np.ndarray:
+    """Levels the close is beyond, those above minus those below, of eight: the previous session's range, Camarilla H4 / L4,
+    the overnight range, one daily standard deviation from the open, Dual Thrust at 0.3, the 15-minute opening range, a
+    Keltner band (EMA30, 2 ATR14), and the Alpha158 vote past 0.5."""
+    C, O, z, ema = d["C"], d["O"][:, None], z_move(d), pd.Series(d["c5"]).ewm(span=30, adjust=False).mean()
+    H, L, P = _prior_day(d)
+    h, l, c = (pd.Series(x[:, 0]).rolling(4) for x in (H, L, P))
+    rng = 0.3 * np.maximum(h.max() - c.min(), c.max() - l.min()).values[:, None]
+    first = np.isin(np.arange(E.SLOTS), range(3))
+    ih, il = (f(np.where(first, _g(d, d[k]), fill), axis=1)[:, None] for f, k, fill in
+              ((np.nanmax, "h5", -np.inf), (np.nanmin, "l5", np.inf)))
+    mid, band, vote, (oh, ol) = _g(d, ema.values), 2 * _g(d, d["atr5"]), _g(d, _vote()), _overnight(d)
+    pairs = ((H, L), (P + 0.55 * (H - L), P - 0.55 * (H - L)), (oh, ol), (O + rng, O - rng), (ih, il), (mid + band, mid - band))
+    with np.errstate(invalid="ignore"):
+        n = sum((C > hi).astype(int) - (C < lo) for hi, lo in pairs)
+        return n + (z > 1) - (z < -1) + (vote > 0.5) - (vote < -0.5)
+
+
+def consensus(d, spec, need=6, leave=1):
+    """Breakout rules voting: at least `need` of _broken's eight levels broken one way is followed; out when no more than
+    `leave` are left."""
+    n = _broken(d).astype(int)
+    return _held(d, spec, n >= need, n <= -need, n <= leave, n >= -leave)
+
+
+# The user: ten more that pass the video's four tests, high R, at least five of them in the top 5, buying calls and puts
+# where possible. 93 variants were logged (Q720-Q812). What the search found:
+#   1. Of 13 signals tried on their own (half a move in the money, real call and put quotes), signed jumps (+227R),
+#      six-of-eight consensus (+213R) and the overnight range (+207R) made money every year. Trend scanning did well too.
+#   2. Most breakouts earned 1.3 to 2.8 times as much a trade from 13:00 as from 10:00 to 11:00, so afternoon-only
+#      copies were tried; Camarilla's (Sharpe 2.2 on one slot) moves little with the morning signals.
+#   3. Morning and afternoon signals sharing slots raise R a slot without more options open at once.
+# Not kept: a lunch-range breakout, directional change, a three-speed CTA trend, analogue days (nearest neighbours) and a
+# swing-high break were weaker; five-session highs and the intraday tug of war made next to nothing; stopping for the day
+# after a loss would have cost R, because re-entries are among the better trades. The first N243 (Q801: z-score, Dual
+# Thrust, afternoon Camarilla and the overnight range, +254R) failed the walk-forward at 45% and was replaced by Q761.
+_R16 = "Round 16: option buying first, morning and afternoon"
+_CAP = (" The slots are shared: a signal that finds them all taken is skipped, and its rule waits until that skipped trade "
+        "would have closed.")
+_late = lambda s, key: _as(s, key, window_start="13:00")
+_JUMP, _LEV, _NIGHT, _TREND = (_new("x", n, f) for n, f in (("signed jump variation", signed_jump), ("consensus of levels",
+                               consensus), ("overnight range", overnight_range), ("trend scanning", trend_scan)))
+_PM = ", entries from 13:00 only"
+_RULE.update(
+    jump="signed jump variation: since the open, the squared 5-minute rises minus the squared falls, over their sum, pass 0.35 "
+         "with the price half a daily standard deviation (VXN) the same way, out when the sign turns",
+    lev="consensus: six of eight levels broken one way (the previous session's range, Camarilla, the overnight range, one daily "
+        "standard deviation from the open, Dual Thrust, the 15-minute opening range, a Keltner band, the Alpha158 vote), out "
+        "when at most one is left",
+    night="the overnight range (18:00 to 09:30): a close outside it, out back through its midpoint",
+    trend="trend scanning: the strongest fitted line of the last 12 to 78 candles has a t-statistic over 2 x the square root of "
+          "its length, with the move since the open the same way, out when the strongest line changes direction")
+_RULE.update({f"{k}_pm": _RULE[k] + _PM for k in ("cam", "dual", "night", "lev", "trend")})
+
+
+def _sixteen(key, name, idea, daily, storm, slots, *members):
+    """_fifteen with slots shared by more members than there are; storm: also sell the two calm-day puts, 1.25 moves out."""
+    puts = (_put(f"{key}p"), _put(f"{key}q", "10:30")) if storm else ()
+    return _fifteen(key, name, idea, daily, storm, (_NEAR, 1.25) if storm else None, slots, *members,
+                    *(_as(m, m.key, offset=1.25) for m in puts), source=_R16, note=_CAP if len(members) > slots or puts else "")
+
+
+_IN = lambda *ks: [(k, -0.5) for k in ks]
+STRATEGIES += [
+    _sixteen("N236", "Z-score and afternoon Camarilla, calm-day puts, three stormy-day breakouts", "One breakout for the "
+             "morning, one for the afternoon; on stormy days three more compete for the puts' slots.", _IN("zvr", "cam_pm"),
+             _IN("jump", "roll", "dual"), 3, _N23VR("N236a"), _late(_CAM_IN("x"), "N236b"), _storm(_JUMP, "N236c", -0.5),
+             _storm("N203", "N236d", -0.5), _storm(_DUAL, "N236e", -0.5)),
+    _sixteen("N237", "Z-score and afternoon Camarilla, calm-day puts, stormy-day stop-and-reverse and rolling model", "N236 "
+             "with N03, whose re-entries are its best trades.", _IN("zvr", "cam_pm"), _IN("rev", "roll"), 3,
+             _N23VR("N237a"), _late(_CAM_IN("x"), "N237b"), _storm("N03", "N237c", -0.5), _storm("N203", "N237d", -0.5)),
+    _sixteen("N238", "Z-score and afternoon Camarilla, calm-day puts, stormy-day signed jumps and consensus", "N236 with the "
+             "two best new signals on stormy days.", _IN("zvr", "cam_pm"), _IN("jump", "lev"), 3,
+             _N23VR("N238a"), _late(_CAM_IN("x"), "N238b"), _storm(_JUMP, "N238c", -0.5), _storm(_LEV, "N238d", -0.5)),
+    _sixteen("N239", "Signed jumps and afternoon Camarilla, calm-day puts, stormy-day rolling model and Dual Thrust", "N236 "
+             "with signed jumps every day instead of the z-score.", _IN("jump", "cam_pm"), _IN("roll", "dual"), 3,
+             _as(_JUMP, "N239a"), _late(_CAM_IN("x"), "N239b"), _storm("N203", "N239c", -0.5), _storm(_DUAL, "N239d", -0.5)),
+    _sixteen("N240", "Z-score, afternoon Camarilla and Dual Thrust, calm-day puts, stormy-day signed jumps and rolling model",
+             "The steadiest of the five: a fourth slot and a second afternoon breakout.", _IN("zvr", "cam_pm", "dual_pm"),
+             _IN("jump", "roll"), 4, _N23VR("N240a"), _late(_CAM_IN("x"), "N240b"), _late(_DUAL, "N240c"),
+             _storm(_JUMP, "N240d", -0.5), _storm("N203", "N240e", -0.5)),
+    _sixteen("N241", "Bought only: z-score, signed jumps, afternoon Camarilla and overnight range", "Two morning signals and two "
+             "afternoon ones, three open at most.", _IN("zvr", "jump", "cam_pm", "night_pm"), [], 3, _N23VR("N241a"),
+             _as(_JUMP, "N241b"), _late(_CAM_IN("x"), "N241c"), _late(_NIGHT, "N241d")),
+    _sixteen("N242", "Bought only: z-score, signed jumps, afternoon Camarilla and trend scanning", "N241 with a trend measure "
+             "that needs no price level.", _IN("zvr", "jump", "cam_pm", "trend_pm"), [], 3, _N23VR("N242a"),
+             _as(_JUMP, "N242b"), _late(_CAM_IN("x"), "N242c"), _late(_TREND, "N242d")),
+    _sixteen("N243", "Bought only: z-score, signed jumps and afternoon Camarilla", "The core of N241, N242 and N244 with a slot "
+             "for each signal: less R, smaller drawdowns.", _IN("zvr", "jump", "cam_pm"), [], 3, _N23VR("N243a"),
+             _as(_JUMP, "N243b"), _late(_CAM_IN("x"), "N243c")),
+    _sixteen("N244", "Bought only: z-score, signed jumps, afternoon consensus and Camarilla", "The consensus only acts when most "
+             "breakouts agree, which keeps bad days smaller.", _IN("zvr", "jump", "lev_pm", "cam_pm"), [], 3,
+             _N23VR("N244a"), _as(_JUMP, "N244b"), _late(_LEV, "N244c"), _late(_CAM_IN("x"), "N244d")),
+    _sixteen("N245", "Bought only: z-score, afternoon Camarilla, Dual Thrust and rolling model", "The buy-only mix least like "
+             "the other four, with the fitted model in it.", _IN("zvr", "cam_pm", "dual", "roll"), [], 3, _N23VR("N245a"),
+             _late(_CAM_IN("x"), "N245b"), _as(_DUAL, "N245c"), _as(_N203_, "N245d", offset=-0.5)),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 245
