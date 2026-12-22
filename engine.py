@@ -135,8 +135,8 @@ def option(cp, S, K, tau, vol, smile=1.0, open_px=None):
 
 
 def fit_ratio(S, K, tau, vol):
-    """PRICE_FIT's ratio at this time left and strike (in move units, clamped to the fitted range; puts' strikes
-    below the money take the at-the-money ratio: the fit saw calls only)."""
+    """PRICE_FIT's ratio at this time left and strike (in move units, clamped to the fitted range: with
+    realcheck.opra_fit, which saw calls only, strikes below the money take the at-the-money ratio; put_fit adds them)."""
     taus, zs, R = PRICE_FIT
     with np.errstate(divide="ignore", invalid="ignore"):
         z = np.nan_to_num(np.log(K / S) / (vol * np.sqrt(tau)))

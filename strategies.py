@@ -1711,6 +1711,8 @@ def _gate(d, name, arg, side):
             return col(t > 0 if side > 0 else t < 0)
         if name == "calm":    # VXN below the median of the arg sessions before it
             return col(v < v.rolling(arg).median().shift(1))
+        if name == "storm":   # VXN at or above that median
+            return col(v >= v.rolling(arg).median().shift(1))
         if name == "chop":    # Choppiness Index under arg
             return choppiness(d) < arg
         if name == "ivrank":  # IV rank: VXN in the lower half of its range over the last arg sessions
@@ -2366,4 +2368,80 @@ STRATEGIES += [
            _copy("N203", "N215a"), _copy("N197", "N215b"), _S("N215c"), _S("N215d", "10:30")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 215
+# ---------------------------------------------------------------- round 14: every slot working every day (2026-12-21)
+# The user: ten new strategies passing all four tests on the model and at real quotes, with more R a slot. 104 variants
+# were logged (Q501-Q635). Three findings built these:
+#   1. The strangles' slots sat idle on stormy sessions (VXN at or above its 60-session median), where breakouts do
+#      best: a breakout now uses the slot on those days, so R a slot rises without holding more options at once.
+#   2. At real call quotes the strangle's short call loses money, so only the put is sold (stop 2x the credit).
+#   3. An option half a move in the money makes a breakout steadier (round 11's lesson).
+# The put's price is the weak spot: realcheck.put_wing measures it and scorecard.py's put_check reruns with it.
+STORM = ("storm", 60)
+_R14 = "Round 14: calm-day short puts and stormy-day breakouts sharing slots"
+_CALM_PUT = ("On calm sessions (VXN's prior close below its median of the previous 60 sessions), at {at}: sell the put 1.5 "
+             "expected moves out of the money, buy it back at 2 x the credit or let it expire. ")
+
+
+def _put(key, at="10:00"):
+    return Strategy(key=key, name=f"calm-day short put {at}", idea="", rules="", fn=timed_entry,
+                    params=dict(at=at, calm_days=60),
+                    spec=_once_at(at, sell=True, offset=1.5, stop=2.0, exit_time="16:00"))
+
+
+def _storm(src, key, offset=0.25):
+    """Another strategy's signals on stormy sessions only."""
+    s = next(x for x in STRATEGIES if x.key == src)
+    p = dict(s.params) if s.fn is sided else dict(s.params, base=s.fn)
+    p.update(calls=(*p.get("calls", ()), STORM), puts=(*p.get("puts", ()), STORM))
+    return replace(s, key=key, fn=sided, params=p, spec=replace(s.spec, offset=offset))
+
+
+def _shared(key, name, idea, breakouts, slots, *members):
+    """Members sharing `slots` option slots. Calm and stormy sessions never overlap, so the cap never skips a trade."""
+    ats = ("10:00", "10:30", "11:00")[:sum(m.spec.sell for m in members)]
+    return Strategy(key=key, name=f"{name} ({('two', 'three')[slots - 2]} slots)", source=_R14, idea=idea,
+                    rules=_CALM_PUT.format(at=" and ".join(ats) if len(ats) < 3 else "10:00, 10:30 and 11:00") + breakouts,
+                    fn=None, spec=Spec(offset=0.25, exit_time="15:30", max_open=slots), members=members)
+
+
+_CAMS = "On the other, stormy sessions: N38's Camarilla breakouts (0.25 moves out of the money)"
+_ITM = " with the option 0.5 expected moves in the money"
+STRATEGIES += [
+    _shared("N216", "Calm-day short puts, stormy-day Camarilla and z-score", "Sell time on quiet days, buy movement on loud "
+            "ones, in the same two slots.", _CAMS + "; and N23's z-score momentum" + _ITM + ".", 2,
+            _storm("N38", "N216a"), _storm("N23", "N216b", -0.5), _put("N216c"), _put("N216d", "10:30")),
+    _shared("N217", "Calm-day short puts, stormy-day Camarilla, rolling model and opening range", "N216 on three slots with "
+            "the two breakouts least like Camarilla.", _CAMS + "; N203's rolling model (0.25 out); and N22's 15-minute "
+            "opening-range breakouts" + _ITM + ".", 3, _storm("N38", "N217a"), _storm("N203", "N217b"),
+            _storm("N22", "N217c", -0.5), _put("N217d"), _put("N217e", "10:30"), _put("N217f", "11:00")),
+    _shared("N218", "Calm-day short puts, stormy-day Camarilla and Keltner", "N216 with N142, one of the highest R per "
+            "slot, as the second breakout.", _CAMS + "; and N142's Keltner EMA30 breakouts" + _ITM + ".", 2,
+            _storm("N38", "N218a"), _storm("N142", "N218b", -0.5), _put("N218c"), _put("N218d", "10:30")),
+    _shared("N219", "Calm-day short puts, stormy-day Camarilla, z-score and rolling model", "N216 on three slots with the "
+            "rolling model.", _CAMS + "; N23's z-score momentum" + _ITM + "; and N203's rolling model (0.25 out).", 3,
+            _storm("N38", "N219a"), _storm("N23", "N219b", -0.5), _storm("N203", "N219c"), _put("N219d"),
+            _put("N219e", "10:30"), _put("N219f", "11:00")),
+    _shared("N220", "Calm-day short puts, stormy-day Camarilla and stop-and-reverse", "N216 with N03, which follows the first "
+            "half hour and flips when it is wrong.", _CAMS + "; and N03's stop-and-reverse" + _ITM + ".", 2,
+            _storm("N38", "N220a"), _storm("N03", "N220b", -0.5), _put("N220c"), _put("N220d", "10:30")),
+    _shared("N221", "Calm-day short puts, stormy-day Camarilla and rolling model", "N216 with the rolling model as the second "
+            "breakout.", _CAMS + "; and N203's rolling model" + _ITM + ".", 2,
+            _storm("N38", "N221a"), _storm("N203", "N221b", -0.5), _put("N221c"), _put("N221d", "10:30")),
+    _shared("N222", "Calm-day short puts, stormy-day Camarilla, z-score and Keltner", "N216 on three slots with N142.",
+            _CAMS + "; N23's z-score momentum and N142's Keltner EMA30 breakouts, both" + _ITM + ".", 3,
+            _storm("N38", "N222a"), _storm("N23", "N222b", -0.5), _storm("N142", "N222c", -0.5), _put("N222d"),
+            _put("N222e", "10:30"), _put("N222f", "11:00")),
+    _shared("N223", "Calm-day short puts, stormy-day Camarilla, z-score and rolling model in the money", "N219 with the "
+            "steadier in-the-money option on the rolling model.", _CAMS + "; N23's z-score momentum and N203's rolling "
+            "model, both" + _ITM + ".", 3, _storm("N38", "N223a"), _storm("N23", "N223b", -0.5),
+            _storm("N203", "N223c", -0.5), _put("N223d"), _put("N223e", "10:30"), _put("N223f", "11:00")),
+    _shared("N224", "Camarilla every day, calm-day short puts, stormy-day rolling model", "N171 rebuilt: its breakouts, "
+            "short puts for the strangles, and a breakout in an idle slot.", "Every session: N38's Camarilla breakouts "
+            "(0.25 out). On stormy sessions: N203's rolling model (0.25 out).", 3,
+            _PIV("N224a"), _storm("N203", "N224b"), _put("N224c"), _put("N224d", "10:30")),
+    _shared("N225", "Camarilla every day, calm-day short puts, stormy-day z-score", "N224 with z-score momentum in the idle "
+            "slot.", "Every session: N38's Camarilla breakouts (0.25 out). On stormy sessions: N23's z-score momentum"
+            + _ITM + ".", 3, _PIV("N225a"), _storm("N23", "N225b", -0.5), _put("N225c"), _put("N225d", "10:30")),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 225

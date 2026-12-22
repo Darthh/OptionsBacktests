@@ -207,6 +207,37 @@ def test_round13():
         assert on.min() >= ST._slot("10:00") and on.max() <= ST._slot("15:00"), f"{fn.__name__}: outside the window"
 
 
+def test_round14():
+    """Round 14: calm and stormy sessions never overlap, so sharing slots skips no trade; puts are sold on calm days
+    only; and the put fit keeps put prices rising with the strike."""
+    import strategies as ST
+    import realcheck
+    from verify import BY, model, slots, variant
+    d = E.load()
+    calm, storm = ST._gate(d, "calm", 60, 1)[:, 0], ST._gate(d, "storm", 60, 1)[:, 0]
+    assert not (calm & storm).any() and (calm | storm)[60:].all()
+    for i in range(216, 226):
+        s = BY[f"N{i}"]
+        puts = [m for m in s.members if m.spec.sell]
+        always = [m for m in s.members if not m.spec.sell and ST.STORM not in m.params.get("calls", ())]
+        assert max(len(puts), len(s.members) - len(puts) - len(always)) + len(always) == slots(s) == s.spec.max_open
+        for m in puts:
+            sig = m.signals(d, m.spec)
+            assert not sig["short"].any() and not (sig["long"].any(axis=1) & ~calm).any()
+    s = BY["N219"]
+    window = dict(start="2024-01-01", end="2024-12-31", keep_paths=False)
+    assert len(E.run(s, **window)["trades"]) == sum(len(E.run(m, **window)["trades"]) for m in s.members)
+    moved = variant(s, dict(start=-15, band=0.25))
+    assert [m.spec.window_start for m in moved.members] == ["09:45", "09:45", "09:45", "09:45", "10:15", "10:45"]
+    assert moved.members[3].params["at"] == "09:45" and moved.members[3].spec.stop == 2.25
+    if realcheck.GRID.exists():
+        f = realcheck.put_fit()
+        with model(PRICE_FIT=(f["taus"], f["zs"], f["ratios"])):
+            for k in (30, 150, 270):
+                v = [float(E.option(-1, 600.0, K, d["tau"][k], 0.15, 1.0, 600.0)) for K in np.arange(580.0, 601.0)]
+                assert np.all(np.diff(v) > 0), "a put struck higher is worth more"
+
+
 if __name__ == "__main__":
     test_pricing()
     print("pricing ok")
@@ -227,3 +258,5 @@ if __name__ == "__main__":
         print("round 12 signals and combinations ok")
         test_round13()
         print("round 13 signals ok")
+        test_round14()
+        print("round 14 slots and put prices ok")
