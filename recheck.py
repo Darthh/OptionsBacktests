@@ -1,5 +1,6 @@
-"""The top 10 against the quant scorecard video, test by test as the video words them. Writes results/recheck.json.
-Run after scorecard.py:  python recheck.py  (the top 10), or  python recheck.py N225 ...  (these as well)
+"""The quant scorecard video's four tests as the video words them, on every scored strategy, and the ranking the README
+uses. Writes results/recheck.json.
+Run after scorecard.py:  python recheck.py , or  python recheck.py N216 ...  (these in full whatever their first checks say)
 
 scorecard.py's four tests come from the same video. This runs them again more literally, at three sets of option prices
 (the model, real call quotes, real call and put quotes: realcheck.py):
@@ -13,6 +14,10 @@ scorecard.py's four tests come from the same video. This runs them again more li
   4 deflated Sharpe       : at every version tried. The video's bar is the best Sharpe luck alone gives that many tries
                             (its 0.56 for 10 and 1.02 for 300 over 8 years); scorecard.py's bar is higher, because it uses
                             the spread of all strategies' one-year Sharpes. Both are reported; pass at 0.95
+The ranking (the user's rule, 21 December 2026: passes before R): six checks at each of the three price levels, 18 in
+all: tests 1 and 2, test 3 both ways, test 4 at both bars. Ties go to R a slot at real call and put quotes. The first
+checks need one run each, so every strategy gets them; the nudges and the walk-forward need hundreds, so only strategies
+that pass at least SHORT of those 12 go on (one that passes fewer cannot reach the top 10).
 Also the sessions after 30 November 2026 in the price file: no strategy was chosen or tested on them.
 """
 from __future__ import annotations
@@ -34,13 +39,19 @@ from verify import BY, YEARS, _hhmm, _spread, deflated_sharpe, model, session_r,
 
 OUT = E.ROOT / "results" / "recheck.json"
 NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Keltner", ST.rolling_model: "rolling model",
-         ST.initial_balance: "opening range", ST.reverse_general: "stop-and-reverse"}
+         ST.initial_balance: "opening range", ST.reverse_general: "stop-and-reverse", ST.dual_thrust: "Dual Thrust",
+         ST.r_breaker: "R-Breaker", ST.cusum_events: "CUSUM", ST.internal_bar_strength: "bar strength"}
 # the numbers inside each breakout's rule: (+-20%, or a step in minutes)
 NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=5), ST.keltner: dict(ema=0.2, mult=0.2),
            ST.rolling_model: dict(z_in=0.2, train=0.2, lam=0.2, every=5), ST.initial_balance: dict(ib=5),
-           ST.reverse_general: dict(band_mult=0.2, lookback=0.2, every=10)}
+           ST.reverse_general: dict(band_mult=0.2, lookback=0.2, every=10), ST.dual_thrust: dict(k=0.2, n=0.2),
+           ST.r_breaker: dict(setup=0.2, brk=0.2), ST.cusum_events: dict(h=0.2), ST.internal_bar_strength: dict(edge=0.2)}
 DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_general: dict(lookback=14),
-            ST.rolling_model: dict(z_in=1.0, train=252, lam=0.1, every=30)}
+            ST.rolling_model: dict(z_in=1.0, train=252, lam=0.1, every=30), ST.dual_thrust: dict(n=4),
+            ST.r_breaker: dict(setup=0.35, brk=0.25), ST.cusum_events: dict(h=0.5), ST.internal_bar_strength: dict(edge=0.2)}
+PRICES = ("model", "real_calls", "real_calls_and_puts")
+CHECKS = ("nudged", "walk_forward", "shuffle_trades", "shuffle_days", "dsr_luck", "dsr_scorecard")
+SHORT = 9  # of the 12 one-run checks (the last four, at three price levels)
 
 
 def base_of(m):
@@ -73,7 +84,11 @@ def _clock(m, end: str, minutes: int):
     b = base_of(m)
     if b is ST.rolling_model or (b is ST.initial_balance and end == "start" and minutes < 0):  # its range is not done yet
         return None
-    if b is ST.zscore_momentum:
+    if b is ST.internal_bar_strength:  # one look a day
+        name, old = "at", "10:00"
+        if end == "end":
+            return None
+    elif b is ST.zscore_momentum:
         name, old = ("first", "10:00") if end == "start" else ("last", "15:00")
     elif b is ST.reverse_general:
         name, old, minutes = ("morning", "10:00", minutes) if end == "start" else ("last", m.params["last"], minutes * 4)
@@ -84,29 +99,31 @@ def _clock(m, end: str, minutes: int):
 
 def nudges(s) -> list[tuple[str, object]]:
     """Every setting of a strategy moved down and up on its own: (what moved, the strategy with it moved)."""
-    out = []
+    out, plays = [], s.members or (s,)
 
     def add(label, which, change):
         for sign in (-1, 1):
-            new = [change(m, sign) if which(m) else m for m in s.members]
-            if all(m is not None for m in new) and tuple(new) != s.members:
-                out.append((f"{label} {'down' if sign < 0 else 'up'}", replace(s, members=tuple(new))))
+            new = tuple(change(m, sign) if which(m) else m for m in plays)
+            if all(m is not None for m in new) and new != plays:
+                out.append((f"{label} {'down' if sign < 0 else 'up'}", replace(s, members=new) if s.members else new[0]))
     sold = lambda m: m.spec.sell
     add("VXN look-back 20%", lambda m: True, lambda m, x: _look_back(m, 1 + 0.2 * x))
     add("sold options: strike 0.25 moves", sold, lambda m, x: variant(m, dict(off=0.25 * x)))
     add("sold options: buy-back 20%", sold, lambda m, x: replace(m, spec=replace(m.spec, stop=round(m.spec.stop * (1 + 0.2 * x), 3))))
     add("sold options: time 15 minutes", sold, lambda m, x: variant(m, dict(start=15 * x)))
-    for b in (m for m in s.members if not m.spec.sell):
-        this, name = (lambda m, b=b: m is b), NAMES[base_of(b)]
+    for b in (m for m in plays if not m.spec.sell):
+        this, name = (lambda m, b=b: m is b), NAMES.get(base_of(b), base_of(b).__name__)
         add(f"{name}: strike 0.25 moves", this, lambda m, x: variant(m, dict(off=0.25 * x)))
         add(f"{name}: exit 25 minutes", this, lambda m, x: variant(m, dict(xshift=25 * x)))
         add(f"{name}: first entry", this, lambda m, x: _clock(m, "start", 15 * x))
         add(f"{name}: last signal", this, lambda m, x: _clock(m, "end", 15 * x))
-        for n, step in NUMBERS[base_of(b)].items():
+        for n, step in NUMBERS.get(base_of(b), {}).items():
             add(f"{name}: {n}", this, lambda m, x, n=n, step=step: _number(m, n, step, x)[0])
-        if any(g == "day" for g, _ in b.params.get("calls", ())):
-            add(f"{name}: calls only on up days", this, lambda m, x: replace(m, params=dict(m.params, calls=tuple(
-                (g, round(a * (1 + 0.2 * x), 3)) if g == "day" else (g, a) for g, a in m.params["calls"]))))
+        for g, label in (("day", "calls only on up days"), ("vr", "variance ratio")):
+            if any(c[0] == g for c in b.params.get("calls", ())):
+                add(f"{name}: {label}", this, lambda m, x, g=g: replace(m, params=dict(m.params, **{side: tuple(
+                    (c, round(a * (1 + 0.2 * x), 3)) if c == g else (c, a) for c, a in m.params.get(side, ()))
+                    for side in ("calls", "puts")})))
     return out
 
 
@@ -172,49 +189,55 @@ def _base(a) -> dict:
                 unseen=dict(to=last, trades=len(new), r_slot=round(sum(t["r"] for t in new) / n, 2)))
 
 
-def ranked(card: dict, n: int = 10) -> list[str]:
-    ok = [r for r in card["strategies"] if r["passed"] == 4 and r["real_quotes"]["passed"] == 4]
-    return [r["key"] for r in sorted(ok, key=lambda r: (-r["reshuffle"]["net_r_slot"],
-                                                        -r["real_quotes"]["reshuffle"]["net_r_slot"]))[:n]]
+def one_run_checks(row: dict) -> list[bool]:
+    return [row["shuffle_trades"]["past"] <= 0.05, row["shuffle_days"]["past"] <= 0.05, row["dsr_luck"] >= 0.95,
+            row["dsr_scorecard"] >= 0.95]
 
 
 def main(also: list[str] = ()) -> None:
     _spread()
     card, trials = json.loads(CARD.read_text()), json.loads(RESULTS.read_text())["meta"]["trials"]
-    keys = list(dict.fromkeys([*ranked(card), *also]))
+    scored = [r["key"] for r in card["strategies"]]
     fits = [realcheck.opra_fit(), realcheck.put_fit()]
-    prices = dict(zip(("model", "real_calls", "real_calls_and_puts"),
-                      ({}, *(dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"])) for f in fits))))
-    moved = {k: nudges(BY[k]) for k in keys}
+    prices = dict(zip(PRICES, ({}, *(dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"])) for f in fits))))
     one_year = np.array(json.loads((E.ROOT / "results" / "verify.json").read_text())["sr_all"])
-    every_run = trials + 243 * len(card["strategies"]) + sum(map(len, moved.values()))  # neighbours counted as tries too
-    grids = {p: real_grids(keys, const) for p, const in prices.items()}
-    out = {k: dict(name=BY[k].name, slots=slots(BY[k]), prices={}) for k in keys}
-    with Pool(max(1, min(12, (os.cpu_count() or 8) - 4)), initializer=_spread) as pool:
+    every_run = trials + 243 * len(scored)  # every neighbour the scorecard ran, counted as a try too
+    workers = max(1, min(12, (os.cpu_count() or 8) - 4))
+    with Pool(workers, initializer=_spread) as pool:
+        rows = {}
         for p, const in prices.items():
             same = np.array(pool.map(_sharpe, [(s, const) for s in ST.STRATEGIES], chunksize=2))
             sr_all = dict(one_year=one_year, same_window=same)
-            rows = pool.map(_base, [(k, const, sr_all, trials, every_run) for k in keys], chunksize=1)
-            plan = [(k, label, s) for k in keys for label, s in moved[k]]
-            nets = pool.map(_net, [(s, const) for _, _, s in plan], chunksize=4)
-            for k, row in zip(keys, rows):
-                mine = [(label, round(v, 2)) for (kk, label, _), v in zip(plan, nets) if kk == k]
-                won = sum(v > 0 for _, v in mine)
-                low = min(mine, key=lambda x: x[1])
-                row["nudged"] = dict(n=len(mine), profitable=won, lowest=low[1], lowest_setting=low[0], each=mine)
-                row["walk_forward"] = walk_forward(grids[p][k])
-                ok = [won >= 7 / 8 * len(mine), row["walk_forward"]["passed"]]
-                row["video"] = [*ok, row["shuffle_trades"]["past"] <= 0.05, row["dsr_luck"] >= 0.95]
-                row["strict"] = [*ok, row["shuffle_days"]["past"] <= 0.05, row["dsr_scorecard"] >= 0.95]
-                out[k]["prices"][p] = row
-                print(f"{p:20s} {k} {row['net_r_slot']:+7.1f}R SR {row['sharpe']:5.2f} | nudged {won}/{len(mine)} low {low[1]:+.0f} "
-                      f"({low[0]}) | WFE {row['walk_forward']['efficiency']:.0%} | past 15%: trades "
-                      f"{row['shuffle_trades']['past']:.1%} (p95 {row['shuffle_trades']['p95']}) days {row['shuffle_days']['past']:.1%} "
-                      f"(p95 {row['shuffle_days']['p95']}) | DSR video {row['dsr_luck']} every run {row['dsr_luck_every_run']} "
-                      f"same window {row['dsr_same_window']} scorecard {row['dsr_scorecard']} | video {sum(row['video'])}/4 strict "
-                      f"{sum(row['strict'])}/4 | unseen {row['unseen']['r_slot']:+.1f}R in {row['unseen']['trades']}", flush=True)
+            rows[p] = dict(zip(scored, pool.map(_base, [(k, const, sr_all, trials, every_run) for k in scored], chunksize=1)))
+        first = {k: sum(sum(one_run_checks(rows[p][k])) for p in PRICES) for k in scored}
+        keys = [k for k in scored if first[k] >= SHORT or k in also]
+        print(f"{len(scored)} strategies scored; {len(keys)} go on to the nudges and the walk-forward:", " ".join(keys), flush=True)
+        moved = {k: nudges(BY[k]) for k in keys}
+        plan = [(k, label, s, p) for p in PRICES for k in keys for label, s in moved[k]]
+        nets = pool.map(_net, [(s, prices[p]) for _, _, s, p in plan], chunksize=4)
+    grids = {p: real_grids(keys, const) for p, const in prices.items()}
+    out = {k: dict(name=BY[k].name, slots=slots(BY[k]), prices={}) for k in keys}
+    for p in PRICES:
+        for k in keys:
+            row, mine = rows[p][k], [(label, round(v, 2)) for (kk, label, _, q), v in zip(plan, nets) if (kk, q) == (k, p)]
+            won, low = sum(v > 0 for _, v in mine), min(mine, key=lambda x: x[1])
+            row["nudged"] = dict(n=len(mine), profitable=won, lowest=low[1], lowest_setting=low[0], each=mine)
+            row["walk_forward"] = walk_forward(grids[p][k])
+            row["checks"] = dict(zip(CHECKS, [won >= 7 / 8 * len(mine), row["walk_forward"]["passed"], *one_run_checks(row)]))
+            row["video"] = [row["checks"][c] for c in ("nudged", "walk_forward", "shuffle_trades", "dsr_luck")]
+            out[k]["prices"][p] = row
+            print(f"{p:20s} {k} {row['net_r_slot']:+7.1f}R SR {row['sharpe']:5.2f} | nudged {won}/{len(mine)} low {low[1]:+.0f} "
+                  f"({low[0]}) | WFE {row['walk_forward']['efficiency']:.0%} | past 15%: trades {row['shuffle_trades']['past']:.1%} "
+                  f"days {row['shuffle_days']['past']:.1%} | DSR luck {row['dsr_luck']} every run {row['dsr_luck_every_run']} same "
+                  f"window {row['dsr_same_window']} scorecard {row['dsr_scorecard']} | {sum(row['checks'].values())}/6 | unseen "
+                  f"{row['unseen']['r_slot']:+.1f}R in {row['unseen']['trades']}", flush=True)
+    for k, o in out.items():
+        o["passes"] = sum(sum(o["prices"][p]["checks"].values()) for p in PRICES)
+    ranking = sorted(keys, key=lambda k: (-out[k]["passes"], -out[k]["prices"]["real_calls_and_puts"]["net_r_slot"]))
+    print("ranking:", ", ".join(f"{k} {out[k]['passes']}/18" for k in ranking))
     OUT.write_text(json.dumps(dict(window=FULL, trials=trials, every_run=every_run, limit_pct=LIMIT_PCT, risk_pct=RISK_PCT,
-                                   shuffles=SHUFFLES, strategies=out), indent=1, default=lambda x: x.item()))
+                                   shuffles=SHUFFLES, checks=CHECKS, ranking=ranking, first_checks=first, strategies=out),
+                              indent=1, default=lambda x: x.item()))
 
 
 if __name__ == "__main__":

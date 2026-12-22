@@ -278,6 +278,34 @@ def test_round14():
                 assert np.all(np.diff(v) > 0), "a put struck higher is worth more"
 
 
+def test_round15():
+    """Round 15's rules read only what was known: scrambling later sessions, or later candles of the same session, changes
+    no signal already given. Its bought-only strategies hold no short option, and shared slots never skip a trade."""
+    import strategies as ST
+    from verify import BY, slots
+    d, sp = E.load(), E.Spec(**ST.R3)
+    cut, k = int(np.searchsorted(d["days"], np.datetime64("2024-06-01"))), ST._slot("12:00")
+    later = dict(d, C=d["C"].copy())
+    later["C"][cut:] = later["C"][cut:][::-1]
+    later["C"][:, k + 1:] = np.nan
+    for fn in (ST.dual_thrust, ST.r_breaker, ST.cusum_events, ST.internal_bar_strength):
+        a, b = fn(d, sp), fn(later, sp)
+        for side in ("long", "short"):
+            assert (a[side][:cut, :k + 1] == b[side][:cut, :k + 1]).all(), fn.__name__
+        on = np.flatnonzero((a["long"] | a["short"]).any(axis=0))
+        assert not (a["long"] & a["short"]).any() and on.min() >= ST._slot("10:00") and on.max() < ST._slot("15:00")
+    vr, c = ST._variance_ratio(), np.log(d["c5"])
+    i = 5000
+    one, six = np.diff(c[i - 78:i + 1]), c[i - 77:i + 1] - c[i - 83:i - 5]
+    assert np.isclose(vr[i], six.var(ddof=1) / (6 * one.var(ddof=1)))
+    window = dict(start="2024-01-01", end="2024-12-31", keep_paths=False)
+    for n in range(226, 236):
+        s = BY[f"N{n}"]
+        assert any(m.spec.sell for m in s.members) == (n <= 230)
+        t = E.run(s, **window)["trades"]
+        assert len(t) == sum(len(E.run(m, **window)["trades"]) for m in s.members) and E.max_open(t) <= slots(s)
+
+
 def test_recheck():
     """recheck.py's deflated Sharpe gives the video's own answers, its shuffles count drawdowns right, and every nudge
     moves something without leaving calm and stormy sessions overlapping."""
@@ -290,11 +318,12 @@ def test_recheck():
     assert R.past_limit(np.array([-0.1, -0.1]), n=50)[0] == 1.0 and R.past_limit(np.array([-0.1, 0.5]), n=50)[0] == 0.0
     r, day = np.array([-0.1, -0.1, 0.3, 0.3]), np.array([0, 0, 1, 1])
     assert R.past_limit(r, day, 200)[0] == 1.0 > R.past_limit(r, None, 200)[0] > 0, "days keep their losses together"
-    for k in ("N171", "N217", "N218", "N220", "N224"):
+    for k in ("N171", "N217", "N218", "N220", "N224", "N227", "N230", "N233"):
         moved = R.nudges(BY[k])
         assert len(moved) == len({label for label, _ in moved}) >= 18
         for label, s in moved:
             assert s.members != BY[k].members, label
+            assert len({a for m in s.members for g, a in m.params.get("puts", ()) if g == "vr"}) <= 1, label
             gates = {a for m in s.members for g, a in m.params.get("calls", ()) if g == "storm"}
             assert not gates or gates == {m.params["calm_days"] for m in s.members if m.spec.sell}, label
 
@@ -323,5 +352,7 @@ if __name__ == "__main__":
         print("compiled pricing and run cache ok")
         test_round14()
         print("round 14 slots and put prices ok")
+        test_round15()
+        print("round 15 signals and slots ok")
         test_recheck()
         print("video recheck ok")

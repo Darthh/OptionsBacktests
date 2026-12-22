@@ -223,13 +223,13 @@ def stress_chart(checked, name) -> None:
 
 
 def showcase(by: dict) -> None:
-    """The README's top 3 (scorecard.json's showcase): cumulative R per slot at each of the three option prices."""
-    sc = ROOT / "results" / "scorecard.json"
-    if not sc.exists() or "showcase" not in json.loads(sc.read_text()):
+    """The README's top 3 (recheck.json's ranking): cumulative R per slot at each of the three option prices."""
+    rc = ROOT / "results" / "recheck.json"
+    if not rc.exists():
         return
     import realcheck
     from verify import model, slots
-    keys, f, p = json.loads(sc.read_text())["showcase"], realcheck.opra_fit(), realcheck.put_fit()
+    keys, f, p = json.loads(rc.read_text())["ranking"][:3], realcheck.opra_fit(), realcheck.put_fit()
     prices = (("option model", {}, ACCENT),
               ("real call quotes", dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"])), BLUE),
               ("real call and put quotes", dict(PRICE_FIT=(p["taus"], p["zs"], p["ratios"])), ORANGE))
@@ -251,12 +251,11 @@ def showcase(by: dict) -> None:
 
 
 def scorecard_chart(card: dict) -> None:
-    """The scorecard's ten best (tests passed at real quotes, then on the model, then R a slot): Sharpe ratio at real
-    quotes, coloured by tests passed there."""
-    n = len(card["strategies"])
-    rows = sorted(card["strategies"], key=lambda r: (-r["real_quotes"]["passed"], -r["passed"], -r["reshuffle"]["net_r_slot"]))[:10]
+    """The README's top 10 (recheck.json's ranking): Sharpe ratio at real call quotes, coloured by scorecard tests passed."""
+    n, by = len(card["strategies"]), {r["key"]: r for r in card["strategies"]}
+    rows = [by[k] for k in json.loads((ROOT / "results" / "recheck.json").read_text())["ranking"][:10]]
     plt, fig, ax = _fig(13, 1.6 + 0.3 * len(rows))
-    _style(ax, f"The scorecard's top {len(rows)} of {n}: Sharpe ratio at real call quotes")
+    _style(ax, f"The top {len(rows)} of {n} by checks passed: Sharpe ratio at real call quotes")
     y = np.arange(len(rows))[::-1]
     col = {4: UP, 3: BLUE, 2: ORANGE}
     real = [r["real_quotes"]["passed"] for r in rows]
