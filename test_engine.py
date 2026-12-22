@@ -310,6 +310,40 @@ def test_round15():
         assert len(t) == sum(len(E.run(m, **window)["trades"]) for m in s.members) and E.max_open(t) <= slots(s)
 
 
+def test_round16():
+    """Round 16's rules read only what was known; its afternoon signals enter from 13:00; its slots are shared, so a mix
+    holds no more options than it says; N241-N245 only buy."""
+    import strategies as ST
+    from verify import BY, slots
+    d, sp = E.load(), E.Spec(**ST.R3)
+    cut, k = int(np.searchsorted(d["days"], np.datetime64("2024-06-03"))), ST._slot("12:00")
+    seen = np.searchsorted(d["e5"], d["day0"][cut] + 12 * 60, "right")  # candles closed by 12:00 on session cut
+    later = dict(d, C=d["C"].copy(), h5=d["h5"].copy(), l5=d["l5"].copy(), c5=d["c5"].copy())
+    later["C"][cut, k + 1:], later["C"][cut + 1:] = 1.0, later["C"][cut + 1:][::-1]
+    for f, x in (("h5", 9e3), ("l5", 1.0), ("c5", 1.0)):
+        later[f][seen:] = x
+    for fn in (ST.overnight_range, ST.signed_jump, ST.consensus, ST.trend_scan):
+        a, b = fn(d, sp), fn(later, sp)
+        for f in ("long", "short", "exit_long", "exit_short"):
+            assert (a[f][:cut] == b[f][:cut]).all() and (a[f][cut, :k + 1] == b[f][cut, :k + 1]).all(), (fn.__name__, f)
+        assert (a["long"].sum() > 500) and (a["short"].sum() > 500) and not (a["long"] & a["short"]).any()
+    i = cut - 100
+    night = (d["e5"] > d["day0"][i] - 360) & (d["e5"] <= d["day0"][i] + 570)
+    H, L = ST._overnight(d)
+    assert (H[i, 0], L[i, 0]) == (d["h5"][night].max(), d["l5"][night].min())
+    n = ST._broken(d)
+    assert np.abs(n).max() == 8 and (np.sign(n[n >= 6]) == 1).all()
+    window = dict(start="2024-01-01", end="2024-12-31", keep_paths=False)
+    for key in range(236, 246):
+        s = BY[f"N{key}"]
+        assert any(m.spec.sell for m in s.members) == (key <= 240)
+        t, alone = E.run(s, **window)["trades"], [E.run(m, **window)["trades"] for m in s.members]
+        assert E.max_open(t) <= slots(s) and (len(t) < sum(map(len, alone))) == (len(s.members) > slots(s))
+        for m, own in zip(s.members, alone):
+            if m.spec.window_start == "13:00":
+                assert own and min(x["entry_t"] % 1440 for x in own) >= 13 * 60
+
+
 def test_recheck():
     """recheck.py's deflated Sharpe gives the video's own answers, its shuffles count drawdowns right, and every nudge
     moves something without leaving calm and stormy sessions overlapping."""
@@ -322,7 +356,7 @@ def test_recheck():
     assert R.past_limit(np.array([-0.1, -0.1]), n=50)[0] == 1.0 and R.past_limit(np.array([-0.1, 0.5]), n=50)[0] == 0.0
     r, day = np.array([-0.1, -0.1, 0.3, 0.3]), np.array([0, 0, 1, 1])
     assert R.past_limit(r, day, 200)[0] == 1.0 > R.past_limit(r, None, 200)[0] > 0, "days keep their losses together"
-    for k in ("N171", "N217", "N218", "N220", "N224", "N227", "N230", "N233"):
+    for k in ("N171", "N217", "N218", "N220", "N224", "N227", "N230", "N233", "N236", "N238", "N242", "N244"):
         moved = R.nudges(BY[k])
         assert len(moved) == len({label for label, _ in moved}) >= 18
         for label, s in moved:
@@ -358,5 +392,7 @@ if __name__ == "__main__":
         print("round 14 slots and put prices ok")
         test_round15()
         print("round 15 signals and slots ok")
+        test_round16()
+        print("round 16 signals and shared slots ok")
         test_recheck()
         print("video recheck ok")
