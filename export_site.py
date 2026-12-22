@@ -6,65 +6,75 @@ python export_site.py --site <web root>     writes, under that folder:
                               QQQ 5-minute candles for late 2026 with the engine's own entries, so a port of the
                               signal rules to another language can be checked against this engine
 
-Run after run.py, verify.py, holdout.py and report.py. The site only displays these files; the Python engine
+Run after run.py, verify.py, scorecard.py and recheck.py N149. The site only displays these files; the Python engine
 here stays the one that computes them.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 import engine as E
-from run import FULL, round_of
-from holdout import HOLD
-from strategies import STRATEGIES
+import realcheck
+import recheck
+from run import FULL
+from strategies import STRATEGIES, _rolling_fits
+from verify import model, slots
 
-ROOT = Path(__file__).parent
-# The site shows the best of each kind (the user's choice, 2026-12-10), plus rounds 8's and 7's new top-5 strategies,
-# and the top 5's first two (N171, N210: Camarilla breakouts and two calm-day strangles; the user, 2026-12-20)
-MIXES = ("N171", "N210")  # several option slots each: results are per slot, strangle trades have side 0
-SIGNALS = [*MIXES, "N149", "N145", "N148", "N142", "N146", "N139", "N129", "N126", "N140",
-           "N115", "N106", "N21", "N22", "N23", "N03", "N05", "N06"]
-FIXTURE_FROM, FIXTURE_TO = "2026-10-15", "2026-11-30"   # 14+ sessions of noise-band history, then the tested ones
-FIXTURE_TESTED = 10                                     # the last sessions whose entries the fixture records
+# The site shows the ranking's first seven (recheck.py: checks passed before R) and N149, the best single-slot Keltner
+# (the user, 2026-12-21).
+TOP, ALSO = 7, ("N149",)
+FIXTURE_FROM, FIXTURE_TO = "2026-09-10", "2026-10-30"   # 14+ sessions of noise-band history, then the tested ones
+FIXTURE_TESTED = 20                                     # the last sessions, 8 calm and 12 stormy, whose entries it records
 
 
 def _r(x, n=2):
     return None if x is None or not np.isfinite(x) else round(float(x), n)
 
 
-def signal_results() -> list[dict]:
-    """The signals' backtest on the full window and the 2020-2023 hold-out, whatever the kill line says."""
-    by = {s.key: s for s in STRATEGIES}
+def signals() -> list[str]:
+    ranking = json.loads(recheck.OUT.read_text())["ranking"]
+    assert all(k in ranking for k in ALSO), f"run python recheck.py {' '.join(ALSO)} first"
+    return [*ranking[:TOP], *(k for k in ALSO if k not in ranking[:TOP])]
+
+
+def signal_results(keys: list[str]) -> list[dict]:
+    """Each signal's backtest per option slot. The headline numbers use option prices fitted to real call and put quotes,
+    the most cautious of recheck.py's three price levels; r holds the net R at all three and checks the checks passed."""
+    by, checked = {s.key: s for s in STRATEGIES}, json.loads(recheck.OUT.read_text())["strategies"]
+    f = realcheck.put_fit()
     rows = []
-    for key in SIGNALS:
-        s = by[key]
-        res = E.run(s, start=FULL[0], end=FULL[1], keep_paths=True)
-        st, yr = E.stats(res), E.yearly(res)
-        hold = E.stats(E.run(s, start=HOLD[0], end=HOLD[1], keep_paths=False))
-        df = E.to_frame(res)
-        sp = (s.members[0] if s.members else s).spec  # a shared slot: its playbooks' window and rearm
-        n = len(s.members) if key in MIXES else 1  # each member holds its own slot: R per slot
-        pair = df["legs"].map(len) == 2
-        rows.append(dict(slots=n,
-            key=key, name=s.name, source=s.source, idea=s.idea, rules=s.rules, round=round_of(key),
-            offset=sp.offset, exit_time=sp.exit_time, window=[sp.window_start, sp.window_end], rearm=sp.rearm,
-            stop_atr=sp.stop_atr, trail_atr=sp.trail_atr, params={k: getattr(v, "__name__", v) for k, v in s.params.items()},
-            fn=s.fn.__name__ if s.fn else ("own slots" if n > 1 else "shared slot"), net_r=_r(st["net_r"] / n, 1),
-            years={str(k): _r(v / n, 1) for k, v in yr.items()},
+    for key in keys:
+        s, n, prices = by[key], slots(by[key]), checked[key]["prices"]
+        with model(PRICE_FIT=(f["taus"], f["zs"], f["ratios"])):
+            res = E.run(s, start=FULL[0], end=FULL[1], keep_paths=True)
+        st, df, sold = E.stats(res), E.to_frame(res), [m for m in s.members if m.spec.sell]
+        assert abs(st["net_r"] / n - prices["real_calls_and_puts"]["net_r_slot"]) < 0.01, key
+        rows.append(dict(
+            key=key, name=s.name, rules=re.sub(r"\bN\d+'s ", "", s.rules), slots=n,  # visitors do not know N38
+            exit_time=(s.members or (s,))[0].spec.exit_time,
+            checks=checked[key]["passes"], of=len(recheck.CHECKS) * len(recheck.PRICES),
+            r={p: _r(prices[p]["net_r_slot"], 1) for p in recheck.PRICES},
+            years={y: _r(v, 1) for y, v in prices["real_calls_and_puts"]["yearly"].items()},
             trades=st["trades"], win_rate=_r(st["win_rate"], 3), pf=_r(st["pf"], 2), max_dd=_r(st["max_dd"] / n, 1),
-            expectancy=_r(st["expectancy"], 3), holdout_r=_r(hold["net_r"] / n, 1),
-            calls_r=_r(df.loc[(df.side == 1) & ~pair, "r"].sum() / n, 1), puts_r=_r(df.loc[(df.side == -1) & ~pair, "r"].sum() / n, 1),
-            strangles_r=_r(df.loc[pair, "r"].sum() / n, 1),
-            avg_premium=_r(df["risk"].mean() * 100, 0)))
+            puts_sold=[m.params["at"] for m in sold], moves_out=sold[0].spec.offset if sold else None))
     return rows
 
 
-def fixture() -> dict:
+def rolling_weights(first_month: str) -> dict:
+    """N203's monthly ridge fits from first_month on: a website cannot refit 252 sessions, so it carries the weights.
+    Export again each month after the price files are updated; the site uses the newest month it has."""
+    r = lambda a: [float(f"{x:.10g}") for x in a]
+    return {m: dict(mu=r(mu), sd=r(sd), w=r(w), mean=float(mean), scale=float(scale))
+            for m, _, _, _, _, (mu, sd, w, mean, scale) in _rolling_fits(E.load()) if m >= first_month}
+
+
+def fixture(keys: list[str]) -> dict:
     """Late-2026 QQQ M5 candles (the engine's own series, overnight included) with each signal's entries."""
     d = E.load()
     a, b = np.searchsorted(d["days"], pd.Timestamp(FIXTURE_FROM)), np.searchsorted(d["days"], pd.Timestamp(FIXTURE_TO), "right")
@@ -82,28 +92,31 @@ def fixture() -> dict:
     tested = [s["date"] for s in sessions][-FIXTURE_TESTED:]
     by = {s.key: s for s in STRATEGIES}
     entries = {}
-    for key in SIGNALS:
+    for key in keys:
         res = E.run(by[key], start=tested[0], end=tested[-1], keep_paths=False)
         entries[key] = [dict(date=pd.Timestamp(t["entry_t"] * 60_000_000_000).strftime("%Y-%m-%d"),
                              time=pd.Timestamp(t["entry_t"] * 60_000_000_000).strftime("%H:%M"),
                              exit=pd.Timestamp(t["exit_t"] * 60_000_000_000).strftime("%H:%M"),
-                             side=0 if len(t["legs"]) == 2 else int(t["side"]), reason=t["reason"]) for t in res["trades"]]
+                             side=0 if t["sell"] else int(t["side"]), reason=t["reason"]) for t in res["trades"]]
     prof = json.loads(E.PROFILE_FILE.read_text())
     return dict(note="Candle times are New York minutes since 1970-01-01 at each M5 candle's close (the engine's e5).",
                 candles=candles, sessions=sessions, tested=tested, entries=entries,
+                rolling=rolling_weights(FIXTURE_FROM[:7]),
                 vol_profile=dict(intraday_share=prof["intraday_share"], remaining=prof["remaining"]))
 
 
 def main(site: Path) -> None:
     (site / "lib").mkdir(exist_ok=True)
-    rows = signal_results()
+    keys = signals()
+    rows = signal_results(keys)
+    last = str(E.load()["days"][-1].date())[:7]
     (site / "lib" / "nakedSignals.json").write_text(json.dumps(dict(
-        source="github.com/Darthh/NakedOptionsBacktests", window=list(FULL), holdout=list(HOLD),
-        vol_profile=fixture_profile(), signals=rows), indent=1))
+        source="github.com/Darthh/OptionsBacktests", window=list(FULL), vol_profile=fixture_profile(),
+        rolling=rolling_weights(last), signals=rows), indent=1))
     fx = site / "scripts" / "fixtures"
     fx.mkdir(parents=True, exist_ok=True)
-    (fx / "naked-signals-fixture.json").write_text(json.dumps(fixture(), separators=(",", ":")))
-    print("signals: " + ", ".join(f"{r['key']} {r['net_r']:+.1f}R" for r in rows))
+    (fx / "naked-signals-fixture.json").write_text(json.dumps(fixture(keys), separators=(",", ":")))
+    print("signals: " + ", ".join(f"{r['key']} {r['checks']}/{r['of']} {r['r']}" for r in rows))
 
 
 def fixture_profile() -> dict:

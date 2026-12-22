@@ -2184,12 +2184,9 @@ def line_pullback(d, spec, n=20, rsqr=0.5, depth=1.0):
                     exit_short=(J >= 0) & (rs < 0))
 
 
-def rolling_model(d, spec, every=30, train=252, z_in=1.0, lam=0.1):
-    """Qlib's rolling workflow: at each mark (10:00-14:30, every `every` minutes) 15 Alpha158 features (FACTORS at 10,
-    20 and 60 candles) and the standardised move since the open predict ln(15:30 close / close) with a ridge
-    regression, refitted at each month's first session on the `train` sessions before it (their 15:30 closes are
-    known by then). Prediction over the in-sample spread above z_in buys the call, below -z_in the put; out at a mark
-    where it changes sign."""
+def _rolling_fits(d, every=30, train=252, lam=0.1):
+    """rolling_model's monthly fits: (month, its first and last + 1 session, the marks, their features, the fit). A fit is
+    (mean and spread of each feature, weights, mean outcome, spread of the fitted values)."""
     mk = _marks(every, "10:00", "14:30")
     with np.errstate(invalid="ignore"):
         X = np.stack([_g(d, _alpha(f, n)) for f in FACTORS for n in (10, 20, 60)]
@@ -2197,7 +2194,6 @@ def rolling_model(d, spec, every=30, train=252, z_in=1.0, lam=0.1):
         y = np.log(d["C"][:, [_slot("15:30")]] / d["C"])[:, mk]
     month = np.asarray(d["days"].to_period("M").astype(str))
     starts = np.flatnonzero(np.r_[True, month[1:] != month[:-1]])
-    pred = np.full(y.shape, np.nan)
     for a, b in zip(starts, np.r_[starts[1:], len(month)]):
         if a < train:
             continue
@@ -2207,10 +2203,18 @@ def rolling_model(d, spec, every=30, train=252, z_in=1.0, lam=0.1):
         mu, sd = A.mean(0), A.std(0) + 1e-12
         Z = (A - mu) / sd
         w = np.linalg.solve(Z.T @ Z + lam * len(Z) * np.eye(Z.shape[1]), Z.T @ (t - t.mean()))
-        scale = (Z @ w).std() + 1e-12
-        pred[a:b] = (((X[a:b] - mu) / sd) @ w + t.mean()) / scale
+        yield month[a], a, b, mk, X[a:b], (mu, sd, w, t.mean(), (Z @ w).std() + 1e-12)
+
+
+def rolling_model(d, spec, every=30, train=252, z_in=1.0, lam=0.1):
+    """Qlib's rolling workflow: at each mark (10:00-14:30, every `every` minutes) 15 Alpha158 features (FACTORS at 10,
+    20 and 60 candles) and the standardised move since the open predict ln(15:30 close / close) with a ridge
+    regression, refitted at each month's first session on the `train` sessions before it (their 15:30 closes are
+    known by then). Prediction over the in-sample spread above z_in buys the call, below -z_in the put; out at a mark
+    where it changes sign."""
     P = np.full(d["C"].shape, np.nan)
-    P[:, mk] = pred
+    for _, a, b, mk, X, (mu, sd, w, mean, scale) in _rolling_fits(d, every, train, lam):
+        P[a:b, mk] = (((X - mu) / sd) @ w + mean) / scale
     J, win = d["J"], _win(d, spec)
     with np.errstate(invalid="ignore"):
         return dict(long=win & (P > z_in), short=win & (P < -z_in), inside=_empty(d), atr=_g(d, d["atr5"]),

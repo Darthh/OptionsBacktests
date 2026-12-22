@@ -234,6 +234,10 @@ def test_compiled_and_cached():
     fresh, again, full = (E.run(s, **window, keep_paths=k) for k in (False, False, True))
     assert file.exists() and fresh == again and len(fresh["trades"]) > 20
     assert [t["r"] for t in full["trades"]] == [t["r"] for t in fresh["trades"]], "keeping paths changes no trade"
+    file.unlink()
+    file.mkdir()  # a file that cannot be read: the run is simulated again
+    assert E.run(s, **window, keep_paths=False) == fresh
+    file.rmdir()
     with V.model(SMILE_PUT=0.06):
         assert E._run_file(s, s.spec, window["start"], window["end"]) != file
         assert [t["r"] for t in E.run(s, **window, keep_paths=False)["trades"]] != [t["r"] for t in fresh["trades"]]

@@ -32,7 +32,8 @@
   "N219",
   "N222",
   "N235",
-  "N223"
+  "N223",
+  "N149"
  ],
  "first_checks": {
   "N149": 3,
@@ -121,6 +122,781 @@
   "N126": 3
  },
  "strategies": {
+  "N149": {
+   "name": "One slot: three speeds, puts always, calls with the day",
+   "slots": 1,
+   "prices": {
+    "model": {
+     "net_r_slot": 519.44,
+     "yearly": {
+      "2020": 27.73,
+      "2021": 24.34,
+      "2022": 104.07,
+      "2023": 124.81,
+      "2024": 139.0,
+      "2025": 91.46,
+      "2026": 8.03
+     },
+     "sharpe": 1.85,
+     "shuffle_trades": {
+      "past": 1.0,
+      "p95": 39.47
+     },
+     "shuffle_days": {
+      "past": 1.0,
+      "p95": 39.17
+     },
+     "dsr_luck": 0.988,
+     "dsr_luck_every_run": 0.849,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 9,
+      "r_slot": -3.91
+     },
+     "nudged": {
+      "n": 36,
+      "profitable": 36,
+      "lowest": 420.61,
+      "lowest_setting": "Keltner: strike 0.25 moves down",
+      "each": [
+       [
+        "Keltner: strike 0.25 moves down",
+        420.61
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        538.82
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        426.11
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        498.12
+       ],
+       [
+        "Keltner: first entry down",
+        526.58
+       ],
+       [
+        "Keltner: first entry up",
+        537.36
+       ],
+       [
+        "Keltner: last signal down",
+        519.16
+       ],
+       [
+        "Keltner: last signal up",
+        519.16
+       ],
+       [
+        "Keltner: ema down",
+        466.74
+       ],
+       [
+        "Keltner: ema up",
+        515.3
+       ],
+       [
+        "Keltner: mult down",
+        504.95
+       ],
+       [
+        "Keltner: mult up",
+        504.68
+       ],
+       [
+        "Keltner: strike 0.25 moves down",
+        521.32
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        514.35
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        493.97
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        512.17
+       ],
+       [
+        "Keltner: first entry down",
+        527.6
+       ],
+       [
+        "Keltner: first entry up",
+        523.63
+       ],
+       [
+        "Keltner: last signal down",
+        520.79
+       ],
+       [
+        "Keltner: last signal up",
+        518.6
+       ],
+       [
+        "Keltner: ema down",
+        515.13
+       ],
+       [
+        "Keltner: ema up",
+        535.11
+       ],
+       [
+        "Keltner: mult down",
+        506.42
+       ],
+       [
+        "Keltner: mult up",
+        514.73
+       ],
+       [
+        "Keltner: strike 0.25 moves down",
+        512.95
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        518.59
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        518.44
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        510.88
+       ],
+       [
+        "Keltner: first entry down",
+        517.62
+       ],
+       [
+        "Keltner: first entry up",
+        519.55
+       ],
+       [
+        "Keltner: last signal down",
+        519.88
+       ],
+       [
+        "Keltner: last signal up",
+        519.08
+       ],
+       [
+        "Keltner: ema down",
+        497.07
+       ],
+       [
+        "Keltner: ema up",
+        509.94
+       ],
+       [
+        "Keltner: mult down",
+        479.84
+       ],
+       [
+        "Keltner: mult up",
+        508.78
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 98.96,
+        "unseen_r": 78.62
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 95.01,
+        "unseen_r": 141.27
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 154.86,
+        "unseen_r": 87.65
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 141.27,
+        "unseen_r": -3.87
+       }
+      ],
+      "tuned_r_yr": 122.53,
+      "unseen_r_yr": 77.53,
+      "efficiency": 0.633,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": false,
+      "shuffle_days": false,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      false,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 567.93,
+     "yearly": {
+      "2020": 32.12,
+      "2021": 30.97,
+      "2022": 112.64,
+      "2023": 136.2,
+      "2024": 148.63,
+      "2025": 96.09,
+      "2026": 11.27
+     },
+     "sharpe": 1.95,
+     "shuffle_trades": {
+      "past": 1.0,
+      "p95": 39.14
+     },
+     "shuffle_days": {
+      "past": 1.0,
+      "p95": 38.8
+     },
+     "dsr_luck": 0.995,
+     "dsr_luck_every_run": 0.914,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 9,
+      "r_slot": -3.95
+     },
+     "nudged": {
+      "n": 36,
+      "profitable": 36,
+      "lowest": 451.75,
+      "lowest_setting": "Keltner: strike 0.25 moves down",
+      "each": [
+       [
+        "Keltner: strike 0.25 moves down",
+        451.75
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        624.14
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        467.21
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        549.94
+       ],
+       [
+        "Keltner: first entry down",
+        577.63
+       ],
+       [
+        "Keltner: first entry up",
+        585.99
+       ],
+       [
+        "Keltner: last signal down",
+        567.63
+       ],
+       [
+        "Keltner: last signal up",
+        569.31
+       ],
+       [
+        "Keltner: ema down",
+        512.73
+       ],
+       [
+        "Keltner: ema up",
+        563.58
+       ],
+       [
+        "Keltner: mult down",
+        556.52
+       ],
+       [
+        "Keltner: mult up",
+        552.99
+       ],
+       [
+        "Keltner: strike 0.25 moves down",
+        563.76
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        571.58
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        538.79
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        560.96
+       ],
+       [
+        "Keltner: first entry down",
+        577.19
+       ],
+       [
+        "Keltner: first entry up",
+        572.54
+       ],
+       [
+        "Keltner: last signal down",
+        568.93
+       ],
+       [
+        "Keltner: last signal up",
+        569.3
+       ],
+       [
+        "Keltner: ema down",
+        561.64
+       ],
+       [
+        "Keltner: ema up",
+        586.42
+       ],
+       [
+        "Keltner: mult down",
+        560.23
+       ],
+       [
+        "Keltner: mult up",
+        560.98
+       ],
+       [
+        "Keltner: strike 0.25 moves down",
+        560.84
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        566.84
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        566.87
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        559.16
+       ],
+       [
+        "Keltner: first entry down",
+        565.97
+       ],
+       [
+        "Keltner: first entry up",
+        568.31
+       ],
+       [
+        "Keltner: last signal down",
+        568.25
+       ],
+       [
+        "Keltner: last signal up",
+        568.9
+       ],
+       [
+        "Keltner: ema down",
+        543.67
+       ],
+       [
+        "Keltner: ema up",
+        558.31
+       ],
+       [
+        "Keltner: mult down",
+        525.74
+       ],
+       [
+        "Keltner: mult up",
+        556.98
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 115.51,
+        "unseen_r": 101.23
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 113.05,
+        "unseen_r": 160.81
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 176.31,
+        "unseen_r": 98.41
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 160.25,
+        "unseen_r": 2.34
+       }
+      ],
+      "tuned_r_yr": 141.28,
+      "unseen_r_yr": 92.63,
+      "efficiency": 0.656,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": false,
+      "shuffle_days": false,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      false,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 535.71,
+     "yearly": {
+      "2020": 26.63,
+      "2021": 24.76,
+      "2022": 107.25,
+      "2023": 131.96,
+      "2024": 144.94,
+      "2025": 91.67,
+      "2026": 8.5
+     },
+     "sharpe": 1.8,
+     "shuffle_trades": {
+      "past": 1.0,
+      "p95": 42.04
+     },
+     "shuffle_days": {
+      "past": 1.0,
+      "p95": 41.71
+     },
+     "dsr_luck": 0.98,
+     "dsr_luck_every_run": 0.8,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 9,
+      "r_slot": -4.22
+     },
+     "nudged": {
+      "n": 36,
+      "profitable": 36,
+      "lowest": 427.26,
+      "lowest_setting": "Keltner: strike 0.25 moves down",
+      "each": [
+       [
+        "Keltner: strike 0.25 moves down",
+        427.26
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        578.69
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        433.16
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        519.05
+       ],
+       [
+        "Keltner: first entry down",
+        540.82
+       ],
+       [
+        "Keltner: first entry up",
+        555.02
+       ],
+       [
+        "Keltner: last signal down",
+        535.36
+       ],
+       [
+        "Keltner: last signal up",
+        536.05
+       ],
+       [
+        "Keltner: ema down",
+        480.19
+       ],
+       [
+        "Keltner: ema up",
+        532.57
+       ],
+       [
+        "Keltner: mult down",
+        522.87
+       ],
+       [
+        "Keltner: mult up",
+        520.44
+       ],
+       [
+        "Keltner: strike 0.25 moves down",
+        536.53
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        534.97
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        506.65
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        529.66
+       ],
+       [
+        "Keltner: first entry down",
+        540.86
+       ],
+       [
+        "Keltner: first entry up",
+        540.34
+       ],
+       [
+        "Keltner: last signal down",
+        537.29
+       ],
+       [
+        "Keltner: last signal up",
+        535.97
+       ],
+       [
+        "Keltner: ema down",
+        531.35
+       ],
+       [
+        "Keltner: ema up",
+        554.19
+       ],
+       [
+        "Keltner: mult down",
+        521.14
+       ],
+       [
+        "Keltner: mult up",
+        530.69
+       ],
+       [
+        "Keltner: strike 0.25 moves down",
+        528.83
+       ],
+       [
+        "Keltner: strike 0.25 moves up",
+        533.22
+       ],
+       [
+        "Keltner: exit 25 minutes down",
+        534.7
+       ],
+       [
+        "Keltner: exit 25 minutes up",
+        527.01
+       ],
+       [
+        "Keltner: first entry down",
+        530.47
+       ],
+       [
+        "Keltner: first entry up",
+        535.95
+       ],
+       [
+        "Keltner: last signal down",
+        536.11
+       ],
+       [
+        "Keltner: last signal up",
+        535.79
+       ],
+       [
+        "Keltner: ema down",
+        508.9
+       ],
+       [
+        "Keltner: ema up",
+        525.72
+       ],
+       [
+        "Keltner: mult down",
+        489.13
+       ],
+       [
+        "Keltner: mult up",
+        524.45
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 1.2,
+         "band": 0.0,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 112.22,
+        "unseen_r": 93.55
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 106.1,
+        "unseen_r": 159.07
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 1.2,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 168.77,
+        "unseen_r": 90.77
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 1.0,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 154.13,
+        "unseen_r": -6.95
+       }
+      ],
+      "tuned_r_yr": 135.31,
+      "unseen_r_yr": 85.9,
+      "efficiency": 0.635,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": false,
+      "shuffle_days": false,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      false,
+      true
+     ]
+    }
+   },
+   "passes": 9
+  },
   "N217": {
    "name": "Calm-day short puts, stormy-day Camarilla, rolling model and opening range (three slots)",
    "slots": 3,
