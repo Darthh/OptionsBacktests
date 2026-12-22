@@ -384,8 +384,11 @@ def run(strategy, spec: Spec | None = None, start: str = "2024-01-01", end: str 
     if spec.sell and spec.stop <= 1:
         raise ValueError("a sold option needs stop > 1: the stop defines 1R")
     file = None if keep_paths else _run_file(strategy, spec, start, end)
-    if file is not None and file.exists():
-        return pickle.loads(file.read_bytes())  # pickle is safe here: written below, by this program
+    if file is not None:
+        try:
+            return pickle.loads(file.read_bytes())  # pickle is safe here: written below, by this program
+        except OSError:  # not stored yet, or another worker is storing it this moment (Windows denies the read)
+            pass
     d = load()
     s = strategy.signals(d, spec)
     long_ok, short_ok, inside, atr_g = s["long"], s["short"], s["inside"], s["atr"]

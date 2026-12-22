@@ -1186,7 +1186,7 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 | `python realcheck.py` | Single calls at real OPRA asks against the model, and the put wing from real one-day puts at the close. |
 | `python snapshot.py [name]` | Write the minute bars, the daily VXN file and the OPRA grid to a local ArcticDB library (`data/arctic`, not committed) as new versions when they changed, pin them in a named snapshot and record versions, row counts and SHA-256 hashes in `results/snapshot.json`. Needs `pip install arcticdb`. |
 | `python report.py` | Rebuild `results/dashboard.json` and the charts in `docs/assets/`. |
-| `python export_site.py --site <web root>` | Write the 17 signals' rules and results (the best of each kind plus the new top strategies of rounds 7 and 8), and a test fixture, for [feargreedflow.com](https://feargreedflow.com/signal-lab)'s Signal lab and GEX 1m chart. |
+| `python export_site.py --site <web root>` | Write the ranking’s first seven strategies and N149, with their results, the rolling model’s newest monthly weights and a test fixture, for [feargreedflow.com](https://feargreedflow.com/signal-lab)’s Signal lab and GEX 1m chart. Needs `python recheck.py N149` first; run it again each month after updating the price files, so the site gets the new weights. |
 | `python test_engine.py` | Put-call parity, intrinsic value, no strike arbitrage, bought options never below −1R, stops fill at their level or worse, one position at a time, and the newer signals stay inside their window. |
 
 ## Troubleshooting
