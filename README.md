@@ -703,10 +703,11 @@ flowchart TB
     APP --> UI["ui/ dashboard<br/>Chart.js · FearGreedFlow dark"]
 ```
 
-1. **Prepare once.** `prepare()` builds M5 candles labelled by their close time, the full NYSE sessions, a sessions × slots matrix of closes, each session’s 09:30 open and previous close, and the variance each session has realised since 09:30 at every minute.
+1. **Prepare once.** `prepare()` builds M5 candles labelled by their close time, the full NYSE sessions, a sessions × slots matrix of closes, each session’s 09:30 open and previous close, and the variance each session has realised since 09:30 at every minute. The arrays are saved in `data/cache/` and shared by every worker.
 2. **Vectorise the signals.** A strategy turns the M5 series into boolean long and short matrices of shape *sessions × slots*, with optional exit and stop matrices.
 3. **Walk each session.** One position at a time per playbook, and at most `max_open` options across playbooks when a strategy sets a cap. At a signal the engine picks the strike, prices the option, and values it at every minute’s open, high, low and close until the exit.
-4. **Measure.** Each trade records its strike, premium, exit value, R and exit reason, and its minute-by-minute mark-to-market, so drawdown includes open losses. The marks of overlapping options add up.
+4. **Compile and reuse.** Option pricing and the minute-by-minute walk are compiled to machine code with [Numba](https://numba.pydata.org). A finished run is kept in `data/cache/`, so a playbook shared by several strategies is simulated once. Changing the engine, the strategies or the price files starts a new cache, and the folder is safe to delete.
+5. **Measure.** Each trade records its strike, premium, exit value, R and exit reason, and its minute-by-minute mark-to-market, so drawdown includes open losses. The marks of overlapping options add up.
 
 ## The option model
 
@@ -1042,7 +1043,7 @@ OptionsBacktests/
 ### Requirements
 
 - Python **3.10 or newer**.
-- `numpy`, `pandas`, `scipy`, `pandas_market_calendars`, `matplotlib` and `pyarrow` (see [`requirements.txt`](requirements.txt)).
+- `numpy`, `pandas`, `numba`, `pandas_market_calendars`, `matplotlib` and `pyarrow` (see [`requirements.txt`](requirements.txt)).
 - Optional: `arcticdb` for [`snapshot.py`](snapshot.py) only.
 - A modern browser. No Node.js, build step or API keys.
 
@@ -1066,17 +1067,19 @@ git clone https://github.com/Darthh/Nasdaq-QQQ-Options-Data.git ../Nasdaq-QQQ-Op
 python ../Nasdaq-QQQ-Options-Data/rebuild.py
 python test_engine.py     # self-checks
 python run.py --all       # run all 225 strategies with their round-specific rules
-python verify.py          # the verification suite for the 11 survivors: 5,286 runs (about an hour on 20 cores)
+python verify.py          # the verification suite for the 11 survivors: 5,286 runs
 python verify.py N161 N162 N163 N164 N165 N166 N167 N168 N169 N170 N171 N172 N173 N174 N175   # rounds 10 and 11
 python verify.py N176 N177 N178 N179 N180 N181 N182 N183 N184 N185 N186 N187 N188 N189 N190 N191 N192 N193 N194 N195   # round 12
 python verify.py N196 N197 N198 N199 N200 N201 N202 N203 N204 N205 N206 N207 N208 N209 N210 N211 N212 N213 N214 N215   # round 13
 python verify.py N216 N217 N218 N219 N220 N221 N222 N223 N224 N225   # round 14
 python realcheck.py       # calls at real OPRA asks vs the model, and the real put wing
-python scorecard.py       # the four tests on the model and at real quotes, and the put check (about two hours)
+python scorecard.py       # the four tests on the model and at real quotes, and the put check
 python snapshot.py round13   # optional (pip install arcticdb): freeze the data in a versioned ArcticDB library
 python report.py          # dashboard data and README charts
 python app.py
 ```
+
+With ten workers, `verify.py` on the ten round 14 strategies takes about a minute and a half from an empty cache, and `scorecard.py` on them the same. That fills `data/cache/` with about 800 MB.
 
 Set `QQQ_DATA` to use another folder holding `qqq_m1.pkl`, `daily.csv`, `raw/opra-0dte/` and `raw/dubach-qqq/`.
 
@@ -1106,6 +1109,7 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 | `realcheck.py` cannot find the grid | It reads `raw/opra-0dte/0dte_real_opra_v6_grid.csv` in the data folder; `rebuild.py` writes it. |
 | `... is not a full NYSE session in the data` | The date is a weekend, holiday or early close, or falls outside the data. |
 | `key must be one of the top 3 strategies` | `/api/day` only serves the strategies in `results.json`’s top 3. |
+| The first run after an update is slow | Numba compiles the engine once, for up to a minute. Later runs load the compiled code. |
 | `403 forbidden` from the dashboard | Open it at `127.0.0.1` or `localhost` on the port it printed; other hostnames are refused. |
 | `a sold option needs stop > 1` | A sold option’s stop defines its 1R; give it one. |
 

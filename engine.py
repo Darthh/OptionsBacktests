@@ -27,14 +27,19 @@ Option prices are modelled, with OptionsBacktests' calibration (no historical in
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import os
+import pickle
+import shutil
 from dataclasses import asdict, dataclass, replace
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.special import ndtr
+from numba import njit
 
 ROOT = Path(__file__).parent
 # the bars come from OptionsBacktests' data folder (or Nasdaq-QQQ-Options-Data's rebuild.py, which writes it)
@@ -43,6 +48,7 @@ DATA = Path(os.environ.get("QQQ_DATA") or (ROOT / "data" if (ROOT / "data" / "qq
 M1_FILE = DATA / "qqq_m1.pkl"
 DAILY_FILE = DATA / "daily.csv"
 PROFILE_FILE = ROOT / "data" / "vol_profile.json"
+CACHE = ROOT / "data" / "cache"  # prepared bars and finished runs; git-ignored, safe to delete
 SLOTS = 78                 # M5 closes from 09:35 to 16:00
 FIRST_SLOT = 9 * 60 + 35   # minute of day of slot 0's close
 CLOSE = 16 * 60            # 0DTE QQQ options stop trading and expire at 16:00
@@ -96,12 +102,19 @@ def _minute(hhmm: str) -> int:
 
 # ---------------------------------------------------------------- option model
 
-def call(S, K, tau, vol):
-    sq = vol * np.sqrt(tau)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        d1 = (np.log(S / K) + 0.5 * sq * sq) / sq
-        c = S * ndtr(d1) - K * ndtr(d1 - sq)
-    return np.where(sq > 1e-9, c, np.maximum(S - K, 0.0))
+@njit(cache=True)
+def _call(S, K, tau, vol):
+    sq = vol * math.sqrt(tau)
+    if not sq > 1e-9:
+        return max(S - K, 0.0)
+    d1 = (math.log(S / K) + 0.5 * sq * sq) / sq
+    cdf = lambda x: 0.5 * math.erfc(-x / math.sqrt(2.0))
+    return S * cdf(d1) - K * cdf(d1 - sq)
+
+
+def call(S, K, tau, vol) -> float:
+    """Black-Scholes value of one call at zero rates."""
+    return _call(float(S), float(K), float(tau), float(vol))
 
 
 def rv_factor(q, k):
@@ -114,39 +127,70 @@ def atm_m(minute_of_day):
     return np.interp(minute_of_day, list(ATM_M), list(ATM_M.values()))
 
 
-def leg_vol(S, K, tau, vol, smile, ref=None):
-    """Volatility of the option at strike K; the smile is centred on ref (default: spot)."""
-    S = S if ref is None else ref
-    with np.errstate(divide="ignore", invalid="ignore"):
-        z = np.clip(np.nan_to_num(np.log(K / S) / (vol * np.sqrt(tau)), posinf=4, neginf=-4), -4, 4)
-    a = np.minimum(np.abs(z), np.where(z < 0, SMILE_ZMAX_PUT, SMILE_ZMAX_CALL))
-    x = np.where(z < 0, a, np.maximum(a - CALL_Z0, 0))
-    return vol * (1 + smile * np.where(z < 0, SMILE_PUT, SMILE_CALL) * x * x)
+@njit(cache=True)
+def _interp(x, xs, ys):
+    """np.interp for one x."""
+    if x <= xs[0]:
+        return ys[0]
+    for j in range(1, len(xs)):
+        if x <= xs[j]:
+            return ys[j - 1] + (ys[j] - ys[j - 1]) * (x - xs[j - 1]) / (xs[j] - xs[j - 1])
+    return ys[-1]
+
+
+@njit(cache=True)
+def _moves(S, K, tau, vol):
+    """ln(K / S) in move units (vol x sqrt(tau)); 0 when undefined."""
+    x, em = math.log(K / S), vol * math.sqrt(tau)
+    z = x / em if em > 0 else (0.0 if x == 0 else math.copysign(math.inf, x))
+    return 0.0 if math.isnan(z) else z
+
+
+@njit(cache=True)
+def _price(cp, S, K, tau, vol, smile, open_px, wing, taus, zs, ratios):
+    """Value of one option: a call if cp = 1, a put if cp = -1. The smile multiplies vol by 1 + c x^2 and is centred on
+    spot^(1 - STICKY) x open^STICKY, or on spot when open_px is 0. wing and the fit: _constants()."""
+    c_put, c_call, cap_put, cap_call, call_z0, sticky = wing
+    tau = max(tau, 0.0)
+    z = min(max(_moves(S ** (1 - sticky) * open_px ** sticky if open_px != 0 else S, K, tau, vol), -4.0), 4.0)
+    if z < 0:
+        x = min(-z, cap_put)
+        leg = vol * (1 + smile * c_put * x * x)
+    else:
+        x = max(min(z, cap_call) - call_z0, 0.0)
+        leg = vol * (1 + smile * c_call * x * x)
+    c = _call(S, K, tau, leg)
+    if len(taus):  # scale the time value (the same for the call and put at a strike) as real quotes did
+        z, t = _moves(S, K, tau, vol), min(max(tau, taus[0]), taus[-1])
+        j = min(max(np.searchsorted(taus, t) - 1, 0), len(taus) - 2)
+        w = (t - taus[j]) / (taus[j + 1] - taus[j])
+        inner = max(S - K, 0.0)
+        c = inner + (c - inner) * (_interp(z, zs, ratios[j]) * (1 - w) + _interp(z, zs, ratios[j + 1]) * w)
+    return max(c if cp > 0 else c - S + K, 0.0)  # puts by put-call parity at zero rates
+
+
+@njit(cache=True)
+def _prices(cp, S, K, tau, vol, smile, open_px, wing, taus, zs, ratios):
+    out = np.empty(len(S))
+    for i in range(len(S)):
+        out[i] = _price(cp, S[i], K[i], tau[i], vol[i], smile, open_px[i], wing, taus, zs, ratios)
+    return out
+
+
+def _constants() -> tuple:
+    """The model constants as the compiled code takes them, read at each call because verify.model() changes them.
+    PRICE_FIT is (time left, strike in move units, ratios); outside its range the nearest ratio is used, so with
+    realcheck.opra_fit, which saw calls only, strikes below the money take the at-the-money ratio; put_fit adds them."""
+    wing = tuple(map(float, (SMILE_PUT, SMILE_CALL, SMILE_ZMAX_PUT, SMILE_ZMAX_CALL, CALL_Z0, STICKY)))
+    fit = PRICE_FIT if PRICE_FIT is not None else ((), (), ((),))
+    return wing, *(np.array(x, float) for x in fit)
 
 
 def option(cp, S, K, tau, vol, smile=1.0, open_px=None):
-    """Value of one option at strike K: a call if cp = 1, a put if cp = -1."""
-    S, tau = np.asarray(S, float), np.maximum(np.asarray(tau, float), 0.0)
-    ref = None if open_px is None else S ** (1 - STICKY) * open_px ** STICKY
-    c = call(S, K, tau, leg_vol(S, K, tau, vol, smile, ref))
-    if PRICE_FIT is not None:  # scale the time value (the same for the call and put at a strike) as real quotes did
-        c = np.maximum(S - K, 0.0) + (c - np.maximum(S - K, 0.0)) * fit_ratio(S, K, tau, vol)
-    return np.maximum(c if cp > 0 else c - S + K, 0.0)  # puts by put-call parity at zero rates
-
-
-def fit_ratio(S, K, tau, vol):
-    """PRICE_FIT's ratio at this time left and strike (in move units, clamped to the fitted range: with
-    realcheck.opra_fit, which saw calls only, strikes below the money take the at-the-money ratio; put_fit adds them)."""
-    taus, zs, R = PRICE_FIT
-    with np.errstate(divide="ignore", invalid="ignore"):
-        z = np.nan_to_num(np.log(K / S) / (vol * np.sqrt(tau)))
-    rows = np.array([np.interp(z, zs, r) for r in R])  # (len(taus), *z.shape)
-    t = np.clip(tau, taus[0], taus[-1])
-    j = np.clip(np.searchsorted(taus, t) - 1, 0, len(taus) - 2)
-    w = (t - np.asarray(taus)[j]) / (np.asarray(taus)[j + 1] - np.asarray(taus)[j])
-    return rows[j] * (1 - w) + rows[j + 1] * w if np.ndim(rows[0]) == 0 else \
-        np.take_along_axis(rows, np.broadcast_to(j, rows.shape[1:])[None], 0)[0] * (1 - w) + \
-        np.take_along_axis(rows, np.broadcast_to(j + 1, rows.shape[1:])[None], 0)[0] * w
+    """Value of one option at strike K: a call if cp = 1, a put if cp = -1. Takes numbers or arrays."""
+    x = np.broadcast_arrays(*(np.asarray(a, float) for a in (S, K, tau, vol, 0.0 if open_px is None else open_px)))
+    S, K, tau, vol, ref = (a.ravel().copy() for a in x)
+    return _prices(cp, S, K, tau, vol, float(smile), ref, *_constants()).reshape(x[0].shape)
 
 
 def side_cost(spec: Spec) -> float:
@@ -227,11 +271,55 @@ def realised_q(d: dict) -> np.ndarray:
 _PREP: dict | None = None
 
 
+@lru_cache(maxsize=1)
+def _cache_folder() -> Path:
+    """data/cache/<stamp>, where the stamp changes with this file, strategies.py or the price files, so nothing stale is
+    ever read; folders from earlier stamps are deleted."""
+    h = hashlib.sha256()
+    for f in (Path(__file__), ROOT / "strategies.py", PROFILE_FILE):
+        h.update(f.read_bytes())
+    for f in (M1_FILE, DAILY_FILE):
+        h.update(repr((str(f), f.stat().st_size, f.stat().st_mtime_ns)).encode())
+    folder = CACHE / h.hexdigest()[:16]
+    if not folder.exists():
+        for old in CACHE.glob("*"):
+            if old != folder:  # another worker may have made it since the check above
+                shutil.rmtree(old, ignore_errors=True)  # a file some process still has open stays until next time
+        folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
 def load() -> dict:
+    """prepare()'s arrays, built once and then memory-mapped, so parallel workers share one copy."""
     global _PREP
     if _PREP is None:
-        _PREP = prepare()
+        bars = _cache_folder() / "bars"
+        if not bars.exists():
+            tmp = bars.with_name(f"bars-{os.getpid()}")
+            tmp.mkdir()
+            for k, v in prepare().items():
+                np.save(tmp / f"{k}.npy", np.asarray(v))
+            try:
+                tmp.rename(bars)
+            except OSError:  # another process finished first
+                shutil.rmtree(tmp, ignore_errors=True)
+                if not bars.exists():
+                    raise
+        d = {f.stem: np.asarray(np.load(f, mmap_mode="r")) for f in bars.glob("*.npy")}
+        _PREP = dict(d, days=pd.DatetimeIndex(d["days"]))
     return _PREP
+
+
+def _run_file(strategy, spec: Spec, start: str, end: str) -> Path | None:
+    """Where a finished run of one playbook is kept: named by its signal, parameters, spec, window and the model
+    constants. None for signals defined outside strategies.py, whose code the cache folder's stamp does not cover."""
+    fns = [strategy.fn, *(v for v in strategy.params.values() if callable(v))]
+    if any(f.__module__ != "strategies" for f in fns):
+        return None
+    params = sorted((k, v.__name__ if callable(v) else v) for k, v in strategy.params.items())
+    wing, *fit = _constants()
+    key = (strategy.fn.__name__, params, spec, start, end, wing, [x.tolist() for x in fit], ATM_M, RV_K, RV_BETA)
+    return _cache_folder() / f"{hashlib.sha256(repr(key).encode()).hexdigest()[:32]}.pkl"
 
 
 # ---------------------------------------------------------------- indicators shared by strategies
@@ -269,7 +357,9 @@ def run(strategy, spec: Spec | None = None, start: str = "2024-01-01", end: str 
     matrices. exit_long / exit_short, when given, close the trade at the minute after a flagged slot closes;
     stop, when given, is the underlying's stop price for a trade entered on that slot (instead of stop_atr).
     A strategy with members is a portfolio: each member trades on its own (so positions can overlap), and spec
-    fields changed from the portfolio's own spec are applied to every member."""
+    fields changed from the portfolio's own spec are applied to every member.
+    Without paths, each playbook's finished run is kept on disk (_run_file), so a playbook shared by several strategies
+    is simulated once."""
     if getattr(strategy, "members", ()):
         base, spec = strategy.spec, spec or strategy.spec
         diff = {f: getattr(spec, f) for f in asdict(spec) if getattr(spec, f) != getattr(base, f)}
@@ -293,13 +383,18 @@ def run(strategy, spec: Spec | None = None, start: str = "2024-01-01", end: str 
     spec = spec or strategy.spec
     if spec.sell and spec.stop <= 1:
         raise ValueError("a sold option needs stop > 1: the stop defines 1R")
+    file = None if keep_paths else _run_file(strategy, spec, start, end)
+    if file is not None and file.exists():
+        return pickle.loads(file.read_bytes())  # pickle is safe here: written below, by this program
     d = load()
     s = strategy.signals(d, spec)
     long_ok, short_ok, inside, atr_g = s["long"], s["short"], s["inside"], s["atr"]
     days = d["days"]
     lo, hi = np.searchsorted(days, pd.Timestamp(start)), np.searchsorted(days, pd.Timestamp(end), "right")
     rng = np.random.default_rng(spec.random_seed) if spec.random_seed >= 0 else None
-    t1 = d["t1"]
+    t1, model = d["t1"], _constants()
+    k391 = np.arange(391)
+    level = spec.iv_mult * atm_m(570 + k391)
     trades, paths = [], []
     for i in range(lo, hi):
         if not d["tradable"][i]:
@@ -309,6 +404,7 @@ def run(strategy, spec: Spec | None = None, start: str = "2024-01-01", end: str 
             continue
         ins = np.flatnonzero(inside[i])
         day0 = d["day0"][i]
+        vols = d["vol"][i] * level * rv_factor(d["rv_q"][i], k391)  # at-the-money volatility at each minute
         k, armed = 0, True
         while True:
             if armed:
@@ -325,9 +421,8 @@ def run(strategy, spec: Spec | None = None, start: str = "2024-01-01", end: str 
                 if rng is not None:
                     side = 1 if rng.random() < 0.5 else -1
                 ex = s.get("exit_long" if side == 1 else "exit_short")
-                tr = _trade(side, q0, atr_g[i, k], day0, d["vol"][i], d, spec, keep_paths,
-                            None if ex is None else ex[i], s["stop"][i, k] if "stop" in s else None, d["rv_q"][i],
-                            d["O"][i])
+                tr = _trade(side, q0, atr_g[i, k], day0, vols, d, spec, keep_paths,
+                            None if ex is None else ex[i], s["stop"][i, k] if "stop" in s else None, d["O"][i], model)
                 if tr is None:
                     k += 1
                     continue
@@ -345,92 +440,116 @@ def run(strategy, spec: Spec | None = None, start: str = "2024-01-01", end: str 
                 if nxt.size == 0:
                     break
                 armed, k = True, nxt[0] + 1
-    return dict(spec=asdict(spec), trades=trades, paths=paths)
+    res = dict(spec=asdict(spec), trades=trades, paths=paths)
+    if file is not None:
+        tmp = file.with_suffix(f".{os.getpid()}")
+        tmp.write_bytes(pickle.dumps(res))
+        try:
+            tmp.rename(file)  # whole or not at all
+        except OSError:  # another worker finished the same run first (Windows will not replace a file in use)
+            tmp.unlink(missing_ok=True)
+    return res
 
 
-def _trade(side, q0, atr0, day0, vol, d, spec: Spec, keep_paths: bool, exit_row=None, stop=None,
-           q_row=None, open_px=None) -> dict | None:
-    t1, o1, h1, l1, c1, m5_of_m1 = d["t1"], d["o1"], d["h1"], d["l1"], d["c1"], d["m5_of_m1"]
-    long = side == 1
-    tau = lambda t: d["tau"][np.clip(t - day0 - 570, 0, 390)]
-    k_of = lambda t: np.clip(t - day0 - 570, 0, 390)
-    vol_at = lambda t: vol * spec.iv_mult * atm_m(t - day0) * rv_factor(q_row[k_of(t)], k_of(t))
-    exit_t = day0 + _minute(spec.exit_time)
-    if t1[q0] >= exit_t:  # a signal at or after the exit time is not traded
+@njit(cache=True)
+def _value(S, t, day0, cps, Ks, tau, vols, smile, open_px, model):
+    """Value of the legs at price S and minute t; tau and vols are the session's, by minute after 09:30."""
+    k, total = min(max(t - day0 - 570, 0), 390), 0.0
+    for i in range(len(cps)):
+        total += _price(cps[i], S, Ks[i], tau[k], vols[k], smile, open_px, *model)
+    return total
+
+
+@njit(cache=True)
+def _pnl(V, V0, cost, risk, sell):
+    """R of closing at value V, both sides' costs paid."""
+    return (V0 - cost - (V + cost)) / risk if sell else (max(V - cost, 0.0) - V0 - cost) / risk
+
+
+NO_EXITS = np.zeros(0, bool)
+REASONS = ("time", "trail", "stop", "signal", "time stop", "option stop", "target", "expiry")
+
+
+@njit(cache=True)
+def _walk(bars, q0, day0, exit_t, side, pair, sell, legs, V0, cost, risk, stop, trail_atr, opt_stop, target, time_stop,
+          expiry, exits, path):
+    """One trade from its entry minute q0 to its exit: (S at exit, minute, option value there or NaN when it is still
+    to be priced, index into REASONS, minutes marked). stop is QQQ's stop price; opt_stop and target multiply V0;
+    exits flags the slots whose close ends the trade (empty: none); path takes the marks (empty: not kept)."""
+    t1, o1, h1, l1, c1, m5_of_m1, atr5 = bars
+    long, directional = side == 1, not pair
+    extreme = -np.inf if long else np.inf
+    reason, timed, last = 0, time_stop <= 0, min(np.searchsorted(t1, exit_t), len(t1) - 1)
+    for q in range(q0, last + 1):
+        t = t1[q]
+        if directional and q > q0 and trail_atr > 0 and m5_of_m1[q] != m5_of_m1[q - 1]:  # an M5 candle closed
+            new = extreme - side * trail_atr * atr5[m5_of_m1[q - 1]]
+            if (long and new > stop) or (not long and new < stop):
+                stop, reason = new, 1
+        if t >= day0 + CLOSE:  # reached the close (or a data gap up to it): settle at the last price before it
+            return c1[q - 1], day0 + CLOSE, np.nan, 7 if expiry else 0, q - q0
+        if t >= exit_t:
+            return o1[q], t, np.nan, 0, q - q0
+        since = t - day0 - FIRST_SLOT  # the slot whose candle closed as this minute began
+        if len(exits) and q > q0 and since % 5 == 0 and 0 <= since // 5 < SLOTS and exits[since // 5]:
+            return o1[q], t, np.nan, 3, q - q0
+        if not timed and t - t1[q0] >= time_stop:  # checked once, at the first minute past the limit
+            timed = True
+            v = _value(o1[q], t, day0, *legs)
+            if (v > V0) if sell else (v < V0):
+                return o1[q], t, v, 4, q - q0
+        if directional and ((long and l1[q] <= stop) or (not long and h1[q] >= stop)):
+            return min(stop, o1[q]) if long else max(stop, o1[q]), t, np.nan, 2 if reason == 0 else reason, q - q0
+        if opt_stop > 0 or target > 0:
+            # shortcut: a pair's worst price inside a minute can sit between its high and low (at a strike); the extremes
+            # are used, which misses a straddle's intra-minute low when QQQ crosses the strike. Fine at minute bars.
+            a, b = _value(h1[q], t + 1, day0, *legs), _value(l1[q], t + 1, day0, *legs)
+            dear, cheap = max(a, b), min(a, b)
+            if opt_stop > 0 and (dear >= opt_stop * V0 if sell else cheap <= opt_stop * V0):
+                v = _value(o1[q], t, day0, *legs)  # a gap through the stop fills at the minute's open
+                return o1[q], t, max(opt_stop * V0, v) if sell else min(opt_stop * V0, v), 5, q - q0
+            if target > 0 and (cheap <= target * V0 if sell else dear >= target * V0):
+                v = _value(o1[q], t, day0, *legs)
+                return o1[q], t, min(target * V0, v) if sell else max(target * V0, v), 6, q - q0
+        if len(path):
+            path[q - q0] = _pnl(_value(c1[q], t + 1, day0, *legs), V0, cost, risk, sell)
+        extreme = max(extreme, h1[q]) if long else min(extreme, l1[q])
+    return c1[last], t1[last] + 1, np.nan, reason, last + 1 - q0
+
+
+def _trade(side, q0, atr0, day0, vols, d, spec: Spec, keep_paths: bool, exit_row=None, stop=None, open_px=0.0,
+           model=None) -> dict | None:
+    """One trade entered at minute bar q0. vols: the session's at-the-money volatility by minute after 09:30."""
+    t1, day0 = d["t1"], int(day0)
+    t0, exit_t = int(t1[q0]), day0 + _minute(spec.exit_time)
+    if t0 >= exit_t:  # a signal at or after the exit time is not traded
         return None
-    S0 = o1[q0]
-    em = S0 * vol_at(t1[q0]) * np.sqrt(tau(t1[q0]))  # expected move to the close
-    legs = [(cp, float(np.round(S0 + cp * spec.offset * em))) for cp in legs_for(side, spec)]
-    value = lambda S, t: sum(option(cp, S, K, tau(t), vol_at(t), spec.smile, open_px) for cp, K in legs)
-    V0 = float(value(S0, t1[q0]))
+    S0, k0 = float(d["o1"][q0]), min(max(t0 - day0 - 570, 0), 390)
+    em = S0 * vols[k0] * math.sqrt(d["tau"][k0])  # expected move to the close
+    cps = legs_for(side, spec)
+    Ks = [float(np.round(S0 + cp * spec.offset * em)) for cp in cps]
+    legs = (np.array(cps), np.array(Ks), d["tau"], vols, float(spec.smile), float(open_px), model)
+    V0 = _value(S0, t0, day0, *legs)
     if V0 < spec.min_value:
         return None
-    cost = len(legs) * side_cost(spec)
-    sell = spec.sell
+    cost, sell = len(cps) * side_cost(spec), spec.sell
     risk = (spec.stop - 1) * V0 + 2 * cost if sell else V0 + cost  # 1R
-    pnl = (lambda V: (V0 - cost - (V + cost)) / risk) if sell else (lambda V: (np.maximum(V - cost, 0.0) - V0 - cost) / risk)
-    qs = np.arange(q0, min(np.searchsorted(t1, exit_t), len(t1) - 1) + 1)
-    tc = t1[qs] + 1                                                        # each minute's close
-    Vc, Vh, Vl = value(c1[qs], tc), value(h1[qs], tc), value(l1[qs], tc)
-    # shortcut: a pair's worst price inside a minute can sit between its high and low (at a strike); the extremes
-    # are used, which misses a straddle's intra-minute low when QQQ crosses the strike. Fine at minute bars.
-    worst = np.maximum(Vh, Vl) if sell else np.minimum(Vh, Vl)
-    best = np.minimum(Vh, Vl) if sell else np.maximum(Vh, Vl)
-    directional = not spec.pair
-    if not directional or stop is None or not np.isfinite(stop):
-        stop = S0 - side * spec.stop_atr * atr0 if directional and spec.stop_atr > 0 else (-np.inf if long else np.inf)
-    extreme = -np.inf if long else np.inf
-    path, reason, Vx = [], "time", None
-    S_x, t_x = c1[qs[-1]], t1[qs[-1]] + 1
-    timed = spec.time_stop <= 0
-    for n, q in enumerate(qs):
-        if directional and q > q0 and m5_of_m1[q] != m5_of_m1[q - 1] and spec.trail_atr > 0:  # an M5 candle closed
-            new = extreme - side * spec.trail_atr * d["atr5"][m5_of_m1[q - 1]]
-            if (long and new > stop) or (not long and new < stop):
-                stop, reason = new, "trail"
-        if t1[q] >= day0 + CLOSE:  # reached the close (or a data gap up to it): settle at the last price before it
-            S_x, t_x, reason = c1[q - 1], day0 + CLOSE, "expiry" if spec.exit_time >= "16:00" else "time"
-            break
-        if t1[q] >= exit_t:
-            S_x, t_x, reason = o1[q], t1[q], "time"
-            break
-        slot = (t1[q] - day0 - FIRST_SLOT) // 5  # the slot whose candle closed as this minute began
-        if exit_row is not None and q > q0 and (t1[q] - day0 - FIRST_SLOT) % 5 == 0 and 0 <= slot < SLOTS \
-                and exit_row[slot]:
-            S_x, t_x, reason = o1[q], t1[q], "signal"
-            break
-        if not timed and t1[q] - t1[q0] >= spec.time_stop:  # checked once, at the first minute past the limit
-            timed = True
-            v_open = float(value(o1[q], t1[q]))
-            if (v_open > V0) if sell else (v_open < V0):
-                Vx, t_x, S_x, reason = v_open, t1[q], o1[q], "time stop"
-                break
-        if directional and ((long and l1[q] <= stop) or (not long and h1[q] >= stop)):
-            S_x, t_x = (min(stop, o1[q]) if long else max(stop, o1[q])), t1[q]
-            reason = "stop" if reason == "time" else reason
-            break
-        if spec.stop > 0 and (worst[n] >= spec.stop * V0 if sell else worst[n] <= spec.stop * V0):
-            v_open = float(value(o1[q], t1[q]))  # a gap through the stop fills at the minute's open
-            Vx, t_x, reason = (max if sell else min)(spec.stop * V0, v_open), t1[q], "option stop"
-            S_x = o1[q]
-            break
-        if spec.target > 0 and (best[n] <= spec.target * V0 if sell else best[n] >= spec.target * V0):
-            v_open = float(value(o1[q], t1[q]))
-            Vx, t_x, reason = (min if sell else max)(spec.target * V0, v_open), t1[q], "target"
-            S_x = o1[q]
-            break
-        if keep_paths:
-            path.append(pnl(Vc[n]))
-        extreme = max(extreme, h1[q]) if long else min(extreme, l1[q])
-    if Vx is None:
-        Vx = float(value(S_x, t_x))
+    if spec.pair or stop is None or not np.isfinite(stop):
+        stop = S0 - side * spec.stop_atr * atr0 if not spec.pair and spec.stop_atr > 0 else -side * math.inf
+    path = np.empty(391 if keep_paths else 0, np.float32)
+    S_x, t_x, Vx, reason, n = _walk(tuple(d[k] for k in ("t1", "o1", "h1", "l1", "c1", "m5_of_m1", "atr5")), int(q0), day0,
+                                    exit_t, side, spec.pair, sell, legs, V0, cost, risk, float(stop),
+                                    float(spec.trail_atr), float(spec.stop), float(spec.target), spec.time_stop,
+                                    spec.exit_time >= "16:00", exit_row if exit_row is not None else NO_EXITS, path)
+    if math.isnan(Vx):
+        Vx = _value(S_x, t_x, day0, *legs)
     if t_x >= day0 + CLOSE and Vx <= 0:  # worthless at expiry: nothing to close, no closing cost
         r = (-V0 - cost) / risk if not sell else (V0 - cost) / risk
     else:
-        r = float(pnl(Vx))
-    return dict(side=side, legs=legs, sell=sell, entry_t=int(t1[q0]), exit_t=int(t_x), spot=float(S0),
-                spot_exit=float(S_x), vol=float(vol_at(t1[q0])), value=V0, risk=risk, exit_value=Vx, r=r,
-                reason=reason, path=np.asarray(path, dtype=np.float32) if keep_paths else None)
+        r = _pnl(Vx, V0, cost, risk, sell)
+    return dict(side=side, legs=list(zip(cps, Ks)), sell=sell, entry_t=t0, exit_t=int(t_x), spot=S0, spot_exit=float(S_x),
+                vol=float(vols[k0]), value=V0, risk=risk, exit_value=Vx, r=r, reason=REASONS[reason],
+                path=path[:n].copy() if keep_paths else None)
 
 
 # ---------------------------------------------------------------- statistics
