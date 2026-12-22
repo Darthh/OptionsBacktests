@@ -142,6 +142,7 @@ def _style(ax, title=None):
     for sp in ax.spines.values():
         sp.set_color(BORDER)
     ax.grid(color=GRID, lw=0.6)
+    ax.set_axisbelow(True)
     if title:
         ax.set_title(title, color=TEXT, fontsize=10, loc="left", pad=8, fontweight="bold")
 
@@ -168,9 +169,11 @@ def _legend(ax, loc="upper left"):
 
 
 def scoreboard(rows):
-    plt, fig, ax = _fig(11, 1.6 + 0.2 * len(rows))
-    _style(ax, f"All {len(rows)} naked 0DTE strategies, R per option slot: 2024 decides (+{CHART_KILL_R:g}R or killed), "
-                "then Jan 2020 - Nov 2026")
+    """The ten best of the first 160 strategies by R per slot, January 2020 - November 2026 (the README's top 10)."""
+    n = len(rows)
+    rows = sorted((r for r in rows if r.get("full")), key=lambda r: -r["full"]["net_r"] / max(1, r["full"]["max_open"]))[:10]
+    plt, fig, ax = _fig(11, 1.6 + 0.3 * len(rows))
+    _style(ax, f"The top {len(rows)} of the first {n} strategies: R per option slot in 2024 and in Jan 2020 - Nov 2026")
     y = np.arange(len(rows))[::-1]
     slot = lambda st: st["net_r"] / max(1, st.get("max_open") or 1)
     alive = [r["status"] != "killed" and slot(r["year1"]) >= CHART_KILL_R for r in rows]
@@ -187,7 +190,7 @@ def scoreboard(rows):
     ax.set_yticks(y, [f"{r['key']} {tag(r, s)}{textwrap.shorten(short(r['name']), 58, placeholder='...')}"
                       for r, s in zip(rows, sold)], fontsize=8)
     ax.set_xlabel("net R per option slot: net R / the most options open at once (1R = the premium paid)")
-    _legend(ax, "lower right")
+    _legend(ax, "center")
     _save(plt, fig, "scoreboard.png")
 
 
@@ -248,11 +251,12 @@ def showcase(by: dict) -> None:
 
 
 def scorecard_chart(card: dict) -> None:
-    """Every strategy the scorecard ran: its Sharpe ratio at real quotes, coloured by tests passed at real quotes."""
-    rows = sorted(card["strategies"], key=lambda r: (r.get("round") or 9, int(r["key"][1:])))
-    plt, fig, ax = _fig(11, 1.6 + 0.17 * len(rows))
-    _style(ax, f"The quant scorecard, Jan 2020 - Nov 2026, at real-quote prices ({card['trials']} tries counted): "
-               "Sharpe ratio and tests passed")
+    """The scorecard's ten best (tests passed at real quotes, then on the model, then R a slot): Sharpe ratio at real
+    quotes, coloured by tests passed there."""
+    n = len(card["strategies"])
+    rows = sorted(card["strategies"], key=lambda r: (-r["real_quotes"]["passed"], -r["passed"], -r["reshuffle"]["net_r_slot"]))[:10]
+    plt, fig, ax = _fig(13, 1.6 + 0.3 * len(rows))
+    _style(ax, f"The scorecard's top {len(rows)} of {n}: Sharpe ratio at real call quotes")
     y = np.arange(len(rows))[::-1]
     col = {4: UP, 3: BLUE, 2: ORANGE}
     real = [r["real_quotes"]["passed"] for r in rows]
@@ -260,7 +264,7 @@ def scorecard_chart(card: dict) -> None:
     ax.barh(y, sr, 0.62, color=[col.get(p, DOWN) for p in real])
     for yy, s, r, p in zip(y, sr, rows, real):
         ax.text(max(s, 0) + 0.05, yy, f"{p}/4 real quotes · {r['passed']}/4 model", va="center", color=SOFT, fontsize=7)
-    ax.set_yticks(y, [f"{r['key']} [round {r.get('round') or 9}] {textwrap.shorten(short(r['name']), 52, placeholder='...')}"
+    ax.set_yticks(y, [f"{r['key']} [round {r.get('round') or 9}] {textwrap.shorten(short(r['name']), 88, placeholder='...')}"
                       for r in rows], fontsize=7.5)
     ax.axvline(0, color=SOFT, lw=0.8)
     ax.set_xlim(min(0, min(sr)) - 0.2, max(sr) + 1.6)
