@@ -129,7 +129,7 @@ def main() -> None:
     print(f"{DASH.name}: {DASH.stat().st_size / 1e6:.2f} MB")
     scoreboard([r for r in rows if round_of(r["key"]) <= 9])
     charts(blocks, frames, real)
-    showcase(by, ver)
+    showcase(by)
     if scores:  # only when scorecard.json counts the same tries as results.json
         scorecard_chart(card)
 
@@ -219,54 +219,32 @@ def stress_chart(checked, name) -> None:
     _save(plt, fig, name)
 
 
-def showcase(by: dict, ver: dict) -> None:
-    """The README's showcase (scorecard.json: most tests passed): R per slot on the model and at real quotes."""
+def showcase(by: dict) -> None:
+    """The README's top 3 (scorecard.json's showcase): cumulative R per slot at each of the three option prices."""
     sc = ROOT / "results" / "scorecard.json"
     if not sc.exists() or "showcase" not in json.loads(sc.read_text()):
         return
     import realcheck
-    from verify import model
-    keys = json.loads(sc.read_text())["showcase"]
-    f = realcheck.opra_fit()
-    fit = dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"]))
-    n = {k: (by[k].spec.max_open or len(by[k].members)) if by[k].members else 1 for k in keys}
-    runs = {}
-    for k in keys:
-        runs[k] = E.to_frame(E.run(by[k], start=FULL[0], end=FULL[1], keep_paths=False)).sort_values("exit_t")
-        with model(**fit):
-            runs[k, "real"] = E.to_frame(E.run(by[k], start=FULL[0], end=FULL[1], keep_paths=False)).sort_values("exit_t")
-    plt, fig, ax = _fig(11, 5.4)
-    _style(ax, "The showcase: cumulative R per option slot from January 2020 (solid: model; dashed: real-quote prices)")
-    for k, col in zip(keys, PALETTE):
-        for real, ls in ((False, "-"), (True, "--")):
-            df = runs[(k, "real") if real else k]
-            ax.step(df["exit_t"], df["r"].cumsum() / n[k], where="post", color=col, lw=2.0 if not real else 1.4, ls=ls,
-                    label=f"{k} {short(by[k].name)}{' at real quotes' if real else ''}: {df['r'].sum() / n[k]:+.1f}R a slot")
-    for y in range(2021, 2027):
-        ax.axvline(pd.Timestamp(f"{y}-01-01"), color=BORDER, lw=1)
-    ax.axhline(0, color=SOFT, lw=0.6)
-    ax.set_ylabel("cumulative R per option slot")
-    ax.legend(facecolor=PANEL, edgecolor=BORDER, labelcolor=TEXT, fontsize=7.5, loc="upper left")
-    _save(plt, fig, "showcase-equity.png")
-
-    plt, fig, ax = _fig(11, 4.2)
-    _style(ax, "The showcase: R per option slot by year (light: real-quote prices)")
-    w = 0.8 / len(keys)
-    for i, (k, col) in enumerate(zip(keys, PALETTE)):
-        x = np.arange(len(YEARS)) + (i - (len(keys) - 1) / 2) * w
-        for real, a in ((False, 1.0), (True, 0.45)):
-            df = runs[(k, "real") if real else k]
-            yr = df.groupby(df["entry_t"].dt.year)["r"].sum() / n[k]
-            ax.bar(x + (w * 0.23 if real else -w * 0.23), [yr.get(int(y), 0.0) for y in YEARS], w * 0.44, color=col,
-                   alpha=a, label=f"{k}{' at real quotes' if real else ''}")
-    ax.axhline(0, color=SOFT, lw=0.8)
-    ax.set_xticks(np.arange(len(YEARS)), [*YEARS[:6], "2026 to 30 Nov"])
-    ax.set_ylabel("R per option slot")
-    ax.legend(facecolor=PANEL, edgecolor=BORDER, labelcolor=TEXT, fontsize=7.5, loc="upper left", ncol=3)
-    _save(plt, fig, "showcase-yearly.png")
-    checked = [dict(key=k, offset=(by[k].members or (by[k],))[0].spec.offset, verify=ver[k]) for k in keys if k in ver]
-    if checked:
-        stress_chart(checked, "showcase-stress.png")
+    from verify import model, slots
+    keys, f, p = json.loads(sc.read_text())["showcase"], realcheck.opra_fit(), realcheck.put_fit()
+    prices = (("option model", {}, ACCENT),
+              ("real call quotes", dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"])), BLUE),
+              ("real call and put quotes", dict(PRICE_FIT=(p["taus"], p["zs"], p["ratios"])), ORANGE))
+    plt, fig, axes = _fig(15, 4.6, 1, len(keys))
+    top = 0.0
+    for ax, k in zip(np.atleast_1d(axes), keys):
+        _style(ax, f"{k}: cumulative R per option slot")
+        for label, fit, col in prices:
+            with model(**fit):
+                df = E.to_frame(E.run(by[k], start=FULL[0], end=FULL[1], keep_paths=False)).sort_values("exit_t")
+            c = df["r"].cumsum() / slots(by[k])
+            top = max(top, c.max())
+            ax.step(df["exit_t"], c, where="post", color=col, lw=1.8, label=f"{label}: {c.iloc[-1]:+.0f}R")
+        ax.axhline(0, color=SOFT, lw=0.6)
+        _legend(ax)
+    for ax in np.atleast_1d(axes):  # one scale, so the panels compare
+        ax.set_ylim(-0.04 * top, 1.05 * top)
+    _save(plt, fig, "top3-equity.png")
 
 
 def scorecard_chart(card: dict) -> None:
