@@ -2755,4 +2755,138 @@ STRATEGIES += [
              _late(_CAM_IN("x"), "N245b"), _as(_DUAL, "N245c"), _as(_N203_, "N245d", offset=-0.5)),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 245
+# ---------------------------------------------------------------- round 17: better buying (2026-12-24)
+# Signals no earlier round used: a faster signed variation, market-profile acceptance, and meta-labelling.
+
+def fresh_variation(d, spec, half=6, edge=0.4, z_in=0.5):
+    """signed_jump on recent candles: the squared 5-minute rises and falls since the open, each weighted with a half-life
+    of `half` candles. (rises - falls) / (rises + falls) beyond edge, with the price more than z_in daily standard
+    deviations (VXN) from the open the same way, is followed; out when the price is back through the open."""
+    r = np.nan_to_num(np.log(d["C"] / np.column_stack([d["O"], d["C"][:, :-1]])))
+    ew = lambda a: pd.DataFrame(a).T.ewm(halflife=half, adjust=False).mean().T.values
+    up, down = ew(np.where(r > 0, r * r, 0)), ew(np.where(r < 0, r * r, 0))
+    x, z = (up - down) / (up + down + 1e-14), z_move(d)
+    with np.errstate(invalid="ignore"):
+        return _held(d, spec, (x > edge) & (z > z_in), (x < -edge) & (z < -z_in), z < 0, z > 0)
+
+
+def acceptance(d, spec, share=0.85, z_in=0.5):
+    """Acceptance (Market Profile): at least `share` of today's 5-minute closes above both the 09:30 open and the prior
+    close, with the price more than z_in daily standard deviations (VXN) above the open, is a long; the mirror a short; out
+    on a close back past the farther of the two."""
+    C, hi, lo = d["C"], np.fmax(d["O"], d["P"])[:, None], np.fmin(d["O"], d["P"])[:, None]
+    n, z = np.arange(1, E.SLOTS + 1), z_move(d)
+    with np.errstate(invalid="ignore"):
+        up, down = np.cumsum(C > hi, axis=1) / n, np.cumsum(C < lo, axis=1) / n
+        return _held(d, spec, (up > share) & (z > z_in), (down > share) & (z < -z_in), C < hi, C > lo)
+
+
+def _state(d) -> tuple[np.ndarray, np.ndarray]:
+    """What meta_label's model sees at each close: nine measures with a direction, and five without one."""
+    (H, L, P), C, O, k = _prior_day(d), d["C"], d["O"][:, None], SLOT_MIN - 570
+    unit, v, z = d["vol"][:, None] / np.sqrt(252), pd.Series(d["vol"]), z_move(d)
+    before = np.column_stack([np.repeat(O, 24, axis=1), C])
+
+    def recent(n):  # the last n candles' move over the move VXN priced for them
+        gone = d["tau"][np.maximum(k - 5 * n, 0)] - d["tau"][k]
+        return np.log(C / before[:, 24 - n:24 - n + E.SLOTS]) / (d["vol"][:, None] * np.sqrt(gone))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        way = [z, recent(6), recent(12), recent(24), np.log(O / P) / unit, np.log(C / P) / unit, np.log(C / H) / unit,
+               np.log(C / L) / unit, _g(d, _vote())]
+        how = [np.log(np.maximum(d["rv_q"][:, k], 1e-3)), _g(d, _variance_ratio()), session_er(d),
+               (v / v.rolling(60).median().shift(1)).values[:, None], k / 390.0]
+    return tuple(np.stack([np.clip(np.broadcast_to(x, C.shape), -5, 5) for x in xs], -1) for xs in (way, how))
+
+
+def meta_label(d, spec, on="z-score", level=0.7, train=504, lam=0.3, p_in=0.05):
+    """Lopez de Prado's meta-labelling (2018, ch. 3): a breakout rule says which way, and a model says whether to act. The
+    rule is the z-score past `level` or Camarilla's lines at `level` x the range. A ridge regression, refitted at each
+    month's first session on that rule's own signals (10:00-15:00) of the `train` sessions before it, predicts how far
+    QQQ goes on to 15:30, in the move VXN prices for the time left; the signal is taken when it predicts over p_in."""
+    day = replace(spec, window_start="09:35", window_end="15:59")
+    s = (zscore_momentum(d, day, every=5, z_in=level, first="09:35", last="15:55") if on == "z-score"
+         else pivots(d, day, kind="camarilla", width=level))
+    side, (way, how) = s["long"].astype(int) - s["short"], _state(d)
+    X = np.concatenate([way * side[..., None], how], -1)
+    left = np.sqrt(np.maximum(d["tau"][SLOT_MIN - 570] - d["tau"][360], 1e-9))
+    with np.errstate(invalid="ignore"):
+        y = np.clip(side * np.log(d["C"][:, [_slot("15:30")]] / d["C"]) / (d["vol"][:, None] * left), -3, 3)
+    use = (side != 0) & np.isfinite(X).all(-1) & np.isfinite(y) & (SLOT_MIN >= 600) & (SLOT_MIN <= 900)
+    month = np.asarray(d["days"].to_period("M").astype(str))
+    starts, ok = np.flatnonzero(np.r_[True, month[1:] != month[:-1]]), _empty(d)
+    for a, b in zip(starts, np.r_[starts[1:], len(month)]):
+        past = slice(max(a - train, 0), a)
+        A, t = X[past][use[past]], y[past][use[past]]
+        if a < 240 or len(t) < 300:  # a year of sessions first
+            continue
+        mu, sd = A.mean(0), A.std(0) + 1e-9
+        Z = (A - mu) / sd
+        w = np.linalg.solve(Z.T @ Z + lam * len(Z) * np.eye(Z.shape[1]), Z.T @ (t - t.mean()))
+        ok[a:b] = ((np.nan_to_num(X[a:b]) - mu) / sd) @ w + t.mean() > p_in
+    win = _win(d, spec)
+    return dict(s, long=s["long"] & ok & win, short=s["short"] & ok & win)
+
+
+# The user: ten more strategies built from the winners and survivors that pass the video's four tests, buying options before
+# selling them, until one enters the top 5. 105 variants were logged (Q813-Q917). What the search found:
+#   1. Fresh variation is the best single buying signal so far (+282R at real call and put prices; signed jumps, its
+#      whole-session parent, +227R). Two speeds of the z-score, the session Aroon and range growth did well too, but move
+#      with it.
+#   2. The z-score, afternoon Camarilla and afternoon fresh variation are the best three to share slots, sold puts or not.
+#   3. One calm-day put instead of two makes more at real put prices but fails this repository's own Sharpe bar on the model.
+# Not kept: signals only on sessions already moving more than VXN priced, a TWAP band, a weekly anchor, a ridge on random
+# Fourier features (Kelly, Malamud & Zhou 2024), the variance ratio on signals other than the z-score, and later exits.
+_R17 = "Round 17: better buying, from the winners and survivors"
+_FRESH, _ACCEPT = _new("x", "fresh variation", fresh_variation), _new("x", "acceptance", acceptance)
+_META = lambda key, on="z-score", level=0.7: _new(key, f"meta-labelled {on}", meta_label, dict(on=on, level=level))
+_RULE.update(
+    fresh="fresh variation: the squared 5-minute rises minus the squared falls since the open, weighted with a 30-minute "
+          "half-life, over their sum, pass 0.4 with the price half a daily standard deviation (VXN) the same way, out back "
+          "through the open",
+    accept="acceptance: at least 85% of today's 5-minute closes beyond both the 09:30 open and the prior close, with the price "
+           "half a daily standard deviation (VXN) the same way, out on a close back past the farther of the two",
+    metaz="the z-score past 0.7, taken only when a ridge regression on that rule's own signals of the last 504 sessions, "
+          "refitted monthly, expects the move to go on (meta-labelling), out back through the open",
+    metac="Camarilla breakouts, taken only when a ridge regression on that rule's own signals of the last 504 sessions, "
+          "refitted monthly, expects the move to go on (meta-labelling)")
+_RULE.update({f"{k}_pm": _RULE[k] + _PM for k in ("fresh", "accept", "metac")})
+_seventeen = lambda *a: replace(_sixteen(*a), source=_R17)
+STRATEGIES += [
+    _seventeen("N246", "Z-score, afternoon Camarilla and fresh variation, calm-day puts, stormy-day acceptance and rolling "
+               "model", "N236 with a third buying signal every day and two steadier ones on stormy days.",
+               _IN("zvr", "cam_pm", "fresh_pm"), _IN("accept", "roll"), 3, _N23VR("N246a"), _late(_CAM_IN("x"), "N246b"),
+               _late(_FRESH, "N246c"), _storm(_ACCEPT, "N246d", -0.5), _storm("N203", "N246e", -0.5)),
+    _seventeen("N247", "Z-score, afternoon Camarilla and acceptance, calm-day puts, stormy-day fresh variation and rolling "
+               "model", "N246 with acceptance and fresh variation changing places.", _IN("zvr", "cam_pm", "accept_pm"),
+               _IN("fresh", "roll"), 3, _N23VR("N247a"), _late(_CAM_IN("x"), "N247b"), _late(_ACCEPT, "N247c"),
+               _storm(_FRESH, "N247d", -0.5), _storm("N203", "N247e", -0.5)),
+    _seventeen("N248", "Z-score, afternoon Camarilla and fresh variation, calm-day puts, stormy-day rolling model",
+               "N246 without acceptance: fewer trades and the highest Sharpe ratio on the model.", _IN("zvr", "cam_pm", "fresh_pm"),
+               _IN("roll"), 3, _N23VR("N248a"), _late(_CAM_IN("x"), "N248b"), _late(_FRESH, "N248c"),
+               _storm("N203", "N248d", -0.5)),
+    _seventeen("N249", "Z-score, afternoon Camarilla and fresh variation, calm-day puts, stormy-day signed jumps and rolling "
+               "model", "A fourth slot for buying: the smallest share of sold options of the five.",
+               _IN("zvr", "cam_pm", "fresh_pm"), _IN("jump", "roll"), 4, _N23VR("N249a"), _late(_CAM_IN("x"), "N249b"),
+               _late(_FRESH, "N249c"), _storm(_JUMP, "N249d", -0.5), _storm("N203", "N249e", -0.5)),
+    _seventeen("N250", "Meta-labelled z-score and afternoon Camarilla, calm-day puts, stormy-day stop-and-reverse and rolling "
+               "model", "N237 with a model choosing among the z-score's signals instead of the variance ratio.",
+               _IN("metaz", "cam_pm"), _IN("rev", "roll"), 3, _META("N250a"), _late(_CAM_IN("x"), "N250b"),
+               _storm("N03", "N250c", -0.5), _storm("N203", "N250d", -0.5)),
+    _seventeen("N251", "Bought only: z-score, afternoon Camarilla and fresh variation", "The three best together on two slots.",
+               _IN("zvr", "cam_pm", "fresh_pm"), [], 2, _N23VR("N251a"), _late(_CAM_IN("x"), "N251b"),
+               _late(_FRESH, "N251c")),
+    _seventeen("N252", "Bought only: z-score, signed jumps, afternoon Camarilla and fresh variation", "N241 with fresh "
+               "variation instead of the overnight range.", _IN("zvr", "jump", "cam_pm", "fresh_pm"), [], 3,
+               _N23VR("N252a"), _as(_JUMP, "N252b"), _late(_CAM_IN("x"), "N252c"), _late(_FRESH, "N252d")),
+    _seventeen("N253", "Bought only: fresh variation, z-score, afternoon Camarilla and Dual Thrust", "N245 with fresh "
+               "variation all day instead of the fitted model.", _IN("fresh", "zvr", "cam_pm", "dual_pm"), [], 3,
+               _as(_FRESH, "N253a"), _N23VR("N253b"), _late(_CAM_IN("x"), "N253c"), _late(_DUAL, "N253d")),
+    _seventeen("N254", "Bought only: z-score, acceptance and afternoon Camarilla", "N251 with acceptance all day.",
+               _IN("zvr", "accept", "cam_pm"), [], 2, _N23VR("N254a"), _as(_ACCEPT, "N254b"), _late(_CAM_IN("x"), "N254c")),
+    _seventeen("N255", "Bought only: fresh variation, z-score, afternoon acceptance, meta-labelled Camarilla and overnight range",
+               "The widest buy-only mix: five rules on four slots.",
+               _IN("fresh", "zvr", "accept_pm", "metac_pm", "night_pm"), [], 4, _as(_FRESH, "N255a"), _N23VR("N255b"),
+               _late(_ACCEPT, "N255c"), _late(_META("x", "Camarilla", 1.1), "N255d"), _late(_NIGHT, "N255e")),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 255

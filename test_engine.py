@@ -344,6 +344,36 @@ def test_round16():
                 assert own and min(x["entry_t"] % 1440 for x in own) >= 13 * 60
 
 
+def test_round17():
+    """Round 17's rules read only what was known, meta_label's model included; it only drops signals of its own rule;
+    N251-N255 only buy."""
+    import strategies as ST
+    from verify import BY, slots
+    d, sp = E.load(), E.Spec(**ST.R3)
+    cut, k = int(np.searchsorted(d["days"], np.datetime64("2024-06-12"))), ST._slot("12:00")
+    seen = np.searchsorted(d["e5"], d["day0"][cut] + 12 * 60, "right")
+    later = dict(d, **{f: np.array(d[f]) for f in ("C", "O", "P", "vol", "rv_q", "h5", "l5", "c5")})
+    later["C"][cut, k + 1:], later["rv_q"][cut, 12 * 60 - 570 + 1:] = 1.0, 9.0
+    for f in ("C", "O", "P", "vol", "rv_q"):
+        later[f][cut + 1:] = later[f][cut + 1:][::-1]
+    for f, x in (("h5", 9e3), ("l5", 1.0), ("c5", 1.0)):
+        later[f][seen:] = x
+    for fn, kw in ((ST.fresh_variation, {}), (ST.acceptance, {}), (ST.meta_label, {}), (ST.meta_label, dict(on="Camarilla", level=1.1))):
+        a, b = fn(d, sp, **kw), fn(later, sp, **kw)
+        for f in ("long", "short", "exit_long", "exit_short"):
+            assert (a[f][:cut] == b[f][:cut]).all() and (a[f][cut, :k + 1] == b[f][cut, :k + 1]).all(), (fn.__name__, kw, f)
+        assert (a["long"].sum() > 500) and (a["short"].sum() > 500) and not (a["long"] & a["short"]).any()
+        on = np.flatnonzero((a["long"] | a["short"]).any(axis=0))
+        assert on.min() >= ST._slot("10:00") and on.max() < ST._slot("15:00")
+    rule, kept = ST.pivots(d, sp, kind="camarilla"), ST.meta_label(d, sp, on="Camarilla", level=1.1)
+    assert not (kept["long"] & ~rule["long"]).any() and kept["long"].sum() < rule["long"].sum()
+    window = dict(start="2024-01-01", end="2024-12-31", keep_paths=False)
+    for key in range(246, 256):
+        s = BY[f"N{key}"]
+        assert any(m.spec.sell for m in s.members) == (key <= 250)
+        assert E.max_open(E.run(s, **window)["trades"]) <= slots(s)
+
+
 def test_recheck():
     """recheck.py's deflated Sharpe gives the video's own answers, its shuffles count drawdowns right, and every nudge
     moves something without leaving calm and stormy sessions overlapping."""
@@ -356,7 +386,8 @@ def test_recheck():
     assert R.past_limit(np.array([-0.1, -0.1]), n=50)[0] == 1.0 and R.past_limit(np.array([-0.1, 0.5]), n=50)[0] == 0.0
     r, day = np.array([-0.1, -0.1, 0.3, 0.3]), np.array([0, 0, 1, 1])
     assert R.past_limit(r, day, 200)[0] == 1.0 > R.past_limit(r, None, 200)[0] > 0, "days keep their losses together"
-    for k in ("N171", "N217", "N218", "N220", "N224", "N227", "N230", "N233", "N236", "N238", "N242", "N244"):
+    for k in ("N171", "N217", "N218", "N220", "N224", "N227", "N230", "N233", "N236", "N238", "N242", "N244",
+              "N246", "N249", "N250", "N251", "N255"):
         moved = R.nudges(BY[k])
         assert len(moved) == len({label for label, _ in moved}) >= 18
         for label, s in moved:
@@ -394,5 +425,7 @@ if __name__ == "__main__":
         print("round 15 signals and slots ok")
         test_round16()
         print("round 16 signals and shared slots ok")
+        test_round17()
+        print("round 17 signals and meta-labelling ok")
         test_recheck()
         print("video recheck ok")

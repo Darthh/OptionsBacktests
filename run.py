@@ -38,7 +38,7 @@ KILL_R, GOAL_R, TARGET_R = 127.0, None, None  # round 9: the user's +127R line; 
 # kill +115R -> +92R -> +119.6R -> +127R, goal +200R -> +160R -> +208R (on Jan 2024 - Nov 2026) -> none
 ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6, ROUND7 = 20, 27, 54, 74, 94, 125, 140  # last key of each; round 8 after
 ROUND8, ROUND10, ROUND11 = 160, 170, 175  # round 9 added none, rounds 10 onward use the scorecard only
-ROUND12, ROUND13, ROUND14, ROUND15 = 195, 215, 225, 235  # N176-N195: round 12; round 13 (N196-N215) was written by another agent at the same time
+ROUND12, ROUND13, ROUND14, ROUND15, ROUND16 = 195, 215, 225, 235, 245  # N176-N195: round 12; round 13 (N196-N215) was written by another agent at the same time
 GOAL_YEARS = tuple(range(2020, 2027))  # each must end positive, or the strategy is killed (round 7; 2020 on since round 9)
 YEAR1 = ("2024-01-01", "2024-12-31")
 FULL = ("2020-01-01", "2026-11-30")
@@ -62,7 +62,7 @@ def kind(s) -> str:
 def round_of(key: str) -> int:
     n = int(key[1:])
     r = 1 + sum(n > r for r in (ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6, ROUND7))
-    return 10 + sum(n > r for r in (ROUND10, ROUND11, ROUND12, ROUND13, ROUND14, ROUND15)) if n > ROUND8 else r
+    return 10 + sum(n > r for r in (ROUND10, ROUND11, ROUND12, ROUND13, ROUND14, ROUND15, ROUND16)) if n > ROUND8 else r
 
 
 def per_slot(st: dict) -> float:
@@ -120,7 +120,8 @@ def main(keys: list[str]) -> None:
                 round3=ROUND3 - ROUND2, round4=ROUND4 - ROUND3, round5=ROUND5 - ROUND4, round6=ROUND6 - ROUND5,
                 round7=ROUND7 - ROUND6, round8=ROUND8 - ROUND7, round10=ROUND10 - ROUND8, round11=ROUND11 - ROUND10,
                 round12=ROUND12 - ROUND11, round13=ROUND13 - ROUND12, round14=ROUND14 - ROUND13,
-                round15=ROUND15 - ROUND14, round16=len(STRATEGIES) - ROUND15,
+                round15=ROUND15 - ROUND14, round16=ROUND16 - ROUND15,
+                round17=len(STRATEGIES) - ROUND16,
                 rounds=[ROUND1, ROUND2, ROUND3, ROUND4, ROUND5, ROUND6, ROUND7],
                 metric="per slot",
                 trials=ROUND1 + len(logged()) + len(STRATEGIES) - ROUND2,
