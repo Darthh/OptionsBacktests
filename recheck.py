@@ -42,17 +42,22 @@ NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Kel
          ST.initial_balance: "opening range", ST.reverse_general: "stop-and-reverse", ST.dual_thrust: "Dual Thrust",
          ST.r_breaker: "R-Breaker", ST.cusum_events: "CUSUM", ST.internal_bar_strength: "bar strength",
          ST.signed_jump: "signed jumps", ST.consensus: "consensus", ST.overnight_range: "overnight range",
-         ST.trend_scan: "trend scanning"}
+         ST.trend_scan: "trend scanning", ST.fresh_variation: "fresh variation", ST.acceptance: "acceptance",
+         ST.meta_label: "meta-labelling"}
 # the numbers inside each breakout's rule: (+-20%, or a step in minutes)
 NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=5), ST.keltner: dict(ema=0.2, mult=0.2),
            ST.rolling_model: dict(z_in=0.2, train=0.2, lam=0.2, every=5), ST.initial_balance: dict(ib=5),
            ST.reverse_general: dict(band_mult=0.2, lookback=0.2, every=10), ST.dual_thrust: dict(k=0.2, n=0.2),
            ST.r_breaker: dict(setup=0.2, brk=0.2), ST.cusum_events: dict(h=0.2), ST.internal_bar_strength: dict(edge=0.2),
-           ST.signed_jump: dict(edge=0.2, z_in=0.2), ST.consensus: dict(need=1, leave=1), ST.trend_scan: dict(t_in=0.2)}
+           ST.signed_jump: dict(edge=0.2, z_in=0.2), ST.consensus: dict(need=1, leave=1), ST.trend_scan: dict(t_in=0.2),
+           ST.fresh_variation: dict(half=0.2, edge=0.2, z_in=0.2), ST.acceptance: dict(share=0.1, z_in=0.2),  # 0.85 + 20% is over 1
+           ST.meta_label: dict(level=0.2, train=0.2, lam=0.2, p_in=0.9)}  # p_in from about 0 to twice as high
 DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_general: dict(lookback=14),
             ST.rolling_model: dict(z_in=1.0, train=252, lam=0.1, every=30), ST.dual_thrust: dict(n=4),
             ST.r_breaker: dict(setup=0.35, brk=0.25), ST.cusum_events: dict(h=0.5), ST.internal_bar_strength: dict(edge=0.2),
-            ST.signed_jump: dict(edge=0.35, z_in=0.5), ST.consensus: dict(need=6, leave=1), ST.trend_scan: dict(t_in=2.0)}
+            ST.signed_jump: dict(edge=0.35, z_in=0.5), ST.consensus: dict(need=6, leave=1), ST.trend_scan: dict(t_in=2.0),
+            ST.fresh_variation: dict(half=6, edge=0.4, z_in=0.5), ST.acceptance: dict(share=0.85, z_in=0.5),
+            ST.meta_label: dict(train=504, lam=0.3, p_in=0.05)}
 PRICES = ("model", "real_calls", "real_calls_and_puts")
 CHECKS = ("nudged", "walk_forward", "shuffle_trades", "shuffle_days", "dsr_luck", "dsr_scorecard")
 SHORT = 9  # of the 12 one-run checks (the last four, at three price levels)
