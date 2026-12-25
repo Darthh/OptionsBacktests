@@ -624,7 +624,7 @@ The user's brief (25 December 2026): do it again with ten different kinds of str
 | Four timeframes | +140R | +177R | 1.14 | 1.51 |
 
 - **Popular indicators do little alone.** MACD, RSI, ADX, Heikin-Ashi and Ichimoku made next to nothing with their own exits, as in round 3. Several leave a good move at its first pause.
-- **The noise-area break on the checklist** (three of four) has the best Sharpe ratio of any single signal tried, 2.47, so every one of the ten uses it. That is also what they share: if it stops working, all ten suffer.
+- **The noise-area break on the checklist** (three of four) has the best Sharpe ratio of any single signal that only buys, 2.47, so every one of the ten uses it. That is also what they share: if it stops working, all ten suffer.
 - **A weak rule can help a mix.** Fading three closes in a row makes only +61R alone, but it wins on other days than breakouts do.
 
 How sure is the lead? The top 9 sit within 11R of one another over seven years, so their order is close to a coin flip: N278 is fifth and N277 sixth by 0.01R. N276 is 4R behind N251, with a resampled range of about −58R to +46R, and 7R ahead of N252, fifth before this round, with a range of about −44R to +53R, before allowing for the 115 variants tried. N278 is also the closest to a limit: on the option model 4.9% of its whole-day shuffles fall past 15%, and 5% is allowed.

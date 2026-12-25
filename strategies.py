@@ -3204,7 +3204,7 @@ def streak(d, spec, n=3, at="10:00"):
 #      among them Donchian (+55R to +237R), Elder impulse (+26R to +253R) and MACD (-4R to +143R).
 #   2. The popular indicators alone (MACD, RSI, ADX, Heikin-Ashi, Ichimoku, Parabolic SAR) and the daily bounces (RSI(2), a VXN
 #      stretch) made little or nothing, as in round 3.
-#   3. The noise-area break with three of the checklist's four things has the best Sharpe ratio of any single signal (2.47).
+#   3. The noise-area break with three of the checklist's four things has the best Sharpe ratio of any single bought signal (2.47).
 #   4. Fading three closes one way is weak alone (+61R) but wins on other days than breakouts do, so it lifts a mix.
 # Not kept: flags, an inside day, last week's levels, Renko bricks, the European morning, a wide candle, an open drive.
 # Q1219 (+279R) and Q1236 (+274R) were dropped before the official run: at 20,000 shuffles 5.1% and 5.5% of whole-day orders
