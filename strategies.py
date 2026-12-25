@@ -3200,7 +3200,7 @@ def streak(d, spec, n=3, at="10:00"):
 
 # The user: ten more of other kinds than the last round's, from research and from what kept working in earlier tests. 115 variants
 # were logged (Q1125-Q1239). What the search found:
-#   1. Patience pays. Sixteen rules were run with their own exit and held until back through the open; fifteen made more held,
+#   1. Patience pays. Sixteen rules were run with their own exit and held until back through the open; fourteen made more held,
 #      among them Donchian (+55R to +237R), Elder impulse (+26R to +253R) and MACD (-4R to +143R).
 #   2. The popular indicators alone (MACD, RSI, ADX, Heikin-Ashi, Ichimoku, Parabolic SAR) and the daily bounces (RSI(2), a VXN
 #      stretch) made little or nothing, as in round 3.
