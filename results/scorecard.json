@@ -5,7 +5,7 @@
  ],
  "limit_pct": 15.0,
  "risk_pct": 1.0,
- "trials": 822,
+ "trials": 976,
  "real_fit": {
   "hours": [
    "14:45",
@@ -258,7 +258,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.85,
     "value": 0.0,
     "passed": false
@@ -402,7 +402,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.95,
      "value": 0.0,
      "passed": false
@@ -434,7 +434,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.8,
      "value": 0.0,
      "passed": false
@@ -583,7 +583,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.92,
     "value": 0.0,
     "passed": false
@@ -727,7 +727,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.0,
      "value": 0.0,
      "passed": false
@@ -759,7 +759,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.86,
      "value": 0.0,
      "passed": false
@@ -908,7 +908,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.8,
     "value": 0.0,
     "passed": false
@@ -1052,7 +1052,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.89,
      "value": 0.0,
      "passed": false
@@ -1084,7 +1084,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.75,
      "value": 0.0,
      "passed": false
@@ -1233,9 +1233,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.87,
-    "value": 0.624,
+    "value": 0.617,
     "passed": false
    },
    "passed": 3,
@@ -1377,7 +1377,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.52,
      "value": 0.0,
      "passed": false
@@ -1409,7 +1409,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.88,
      "value": 0.0,
      "passed": false
@@ -1558,9 +1558,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.5,
-    "value": 0.267,
+    "value": 0.261,
     "passed": false
    },
    "passed": 3,
@@ -1702,7 +1702,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.49,
      "value": 0.001,
      "passed": false
@@ -1734,7 +1734,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.3,
      "value": 0.0,
      "passed": false
@@ -1883,9 +1883,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.76,
-    "value": 0.503,
+    "value": 0.496,
     "passed": false
    },
    "passed": 3,
@@ -2027,7 +2027,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.77,
      "value": 0.006,
      "passed": false
@@ -2059,7 +2059,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.61,
      "value": 0.0,
      "passed": false
@@ -2208,9 +2208,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.23,
-    "value": 0.078,
+    "value": 0.076,
     "passed": false
    },
    "passed": 3,
@@ -2352,7 +2352,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.42,
      "value": 0.0,
      "passed": false
@@ -2384,7 +2384,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.05,
      "value": 0.0,
      "passed": false
@@ -2533,9 +2533,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.31,
-    "value": 0.928,
+    "value": 0.925,
     "passed": false
    },
    "passed": 3,
@@ -2677,7 +2677,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.84,
      "value": 0.007,
      "passed": false
@@ -2709,7 +2709,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.97,
      "value": 0.0,
      "passed": false
@@ -2858,9 +2858,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.76,
-    "value": 0.506,
+    "value": 0.499,
     "passed": false
    },
    "passed": 3,
@@ -3002,7 +3002,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.49,
      "value": 0.0,
      "passed": false
@@ -3034,7 +3034,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -2.05,
      "value": 0.0,
      "passed": false
@@ -3183,9 +3183,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.28,
-    "value": 0.928,
+    "value": 0.925,
     "passed": false
    },
    "passed": 3,
@@ -3327,7 +3327,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.68,
      "value": 0.002,
      "passed": false
@@ -3359,7 +3359,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -2.52,
      "value": 0.0,
      "passed": false
@@ -3508,9 +3508,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.16,
-    "value": 0.02,
+    "value": 0.019,
     "passed": false
    },
    "passed": 3,
@@ -3652,7 +3652,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.76,
      "value": 0.0,
      "passed": false
@@ -3684,7 +3684,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.4,
      "value": 0.0,
      "passed": false
@@ -3833,9 +3833,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.22,
-    "value": 0.096,
+    "value": 0.093,
     "passed": false
    },
    "passed": 3,
@@ -3977,7 +3977,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.09,
      "value": 0.0,
      "passed": false
@@ -4009,7 +4009,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.34,
      "value": 0.0,
      "passed": false
@@ -4158,9 +4158,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.15,
-    "value": 0.058,
+    "value": 0.056,
     "passed": false
    },
    "passed": 3,
@@ -4302,7 +4302,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.04,
      "value": 0.0,
      "passed": false
@@ -4334,7 +4334,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.03,
      "value": 0.0,
      "passed": false
@@ -4483,7 +4483,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 5.35,
     "value": 1.0,
     "passed": true
@@ -4627,9 +4627,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.27,
-     "value": 0.926,
+     "value": 0.924,
      "passed": false
     },
     "passed": 3
@@ -4659,7 +4659,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.44,
      "value": 0.0,
      "passed": false
@@ -4808,7 +4808,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 5.22,
     "value": 1.0,
     "passed": true
@@ -4952,9 +4952,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.14,
-     "value": 0.835,
+     "value": 0.83,
      "passed": false
     },
     "passed": 3
@@ -4984,7 +4984,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -0.24,
      "value": 0.0,
      "passed": false
@@ -5133,7 +5133,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 5.52,
     "value": 1.0,
     "passed": true
@@ -5277,9 +5277,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.24,
-     "value": 0.9,
+     "value": 0.897,
      "passed": false
     },
     "passed": 3
@@ -5309,7 +5309,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -0.31,
      "value": 0.0,
      "passed": false
@@ -5458,9 +5458,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.09,
-    "value": 0.85,
+    "value": 0.845,
     "passed": false
    },
    "passed": 3,
@@ -5602,9 +5602,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 3.54,
-     "value": 0.25,
+     "value": 0.243,
      "passed": false
     },
     "passed": 3
@@ -5634,7 +5634,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.27,
      "value": 0.0,
      "passed": false
@@ -5783,7 +5783,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.79,
     "value": 0.997,
     "passed": true
@@ -5927,9 +5927,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 3.28,
-     "value": 0.102,
+     "value": 0.099,
      "passed": false
     },
     "passed": 3
@@ -5959,7 +5959,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -2.46,
      "value": 0.0,
      "passed": false
@@ -6108,7 +6108,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 0.66,
     "value": 0.0,
     "passed": false
@@ -6252,7 +6252,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.78,
      "value": 0.0,
      "passed": false
@@ -6284,7 +6284,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.81,
      "value": 0.0,
      "passed": false
@@ -6433,7 +6433,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 0.53,
     "value": 0.0,
     "passed": false
@@ -6577,7 +6577,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.64,
      "value": 0.0,
      "passed": false
@@ -6609,7 +6609,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.66,
      "value": 0.0,
      "passed": false
@@ -6758,7 +6758,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": -0.13,
     "value": 0.0,
     "passed": false
@@ -6902,7 +6902,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -0.04,
      "value": 0.0,
      "passed": false
@@ -6934,7 +6934,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -0.02,
      "value": 0.0,
      "passed": false
@@ -7083,7 +7083,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 0.5,
     "value": 0.0,
     "passed": false
@@ -7227,7 +7227,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.59,
      "value": 0.0,
      "passed": false
@@ -7259,7 +7259,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.6,
      "value": 0.0,
      "passed": false
@@ -7408,7 +7408,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 0.58,
     "value": 0.0,
     "passed": false
@@ -7552,7 +7552,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.67,
      "value": 0.0,
      "passed": false
@@ -7584,7 +7584,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.69,
      "value": 0.0,
      "passed": false
@@ -7733,7 +7733,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 0.48,
     "value": 0.0,
     "passed": false
@@ -7877,7 +7877,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.54,
      "value": 0.0,
      "passed": false
@@ -7909,7 +7909,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.55,
      "value": 0.0,
      "passed": false
@@ -8058,7 +8058,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.4,
     "value": 0.0,
     "passed": false
@@ -8202,7 +8202,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.5,
      "value": 0.0,
      "passed": false
@@ -8234,7 +8234,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.91,
      "value": 0.0,
      "passed": false
@@ -8383,7 +8383,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.61,
     "value": 0.001,
     "passed": false
@@ -8527,7 +8527,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.38,
      "value": 0.0,
      "passed": false
@@ -8559,7 +8559,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -2.09,
      "value": 0.0,
      "passed": false
@@ -8708,9 +8708,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.98,
-    "value": 0.017,
+    "value": 0.016,
     "passed": false
    },
    "passed": 3,
@@ -8852,7 +8852,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.24,
      "value": 0.0,
      "passed": false
@@ -8884,7 +8884,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.22,
      "value": 0.0,
      "passed": false
@@ -9033,7 +9033,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.22,
     "value": 0.0,
     "passed": false
@@ -9177,7 +9177,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.2,
      "value": 0.0,
      "passed": false
@@ -9209,7 +9209,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -2.08,
      "value": 0.0,
      "passed": false
@@ -9358,9 +9358,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.51,
-    "value": 0.25,
+    "value": 0.244,
     "passed": false
    },
    "passed": 3,
@@ -9502,7 +9502,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.4,
      "value": 0.0,
      "passed": false
@@ -9534,7 +9534,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.95,
      "value": 0.0,
      "passed": false
@@ -9683,9 +9683,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.02,
-    "value": 0.025,
+    "value": 0.024,
     "passed": false
    },
    "passed": 3,
@@ -9827,7 +9827,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.68,
      "value": 0.0,
      "passed": false
@@ -9859,7 +9859,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -2.45,
      "value": 0.0,
      "passed": false
@@ -10008,7 +10008,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.07,
     "value": 0.0,
     "passed": false
@@ -10152,7 +10152,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.55,
      "value": 0.0,
      "passed": false
@@ -10184,7 +10184,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -0.42,
      "value": 0.0,
      "passed": false
@@ -10333,7 +10333,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.23,
     "value": 0.0,
     "passed": false
@@ -10477,7 +10477,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.42,
      "value": 0.0,
      "passed": false
@@ -10509,7 +10509,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -0.83,
      "value": 0.0,
      "passed": false
@@ -10658,7 +10658,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 0.28,
     "value": 0.0,
     "passed": false
@@ -10802,7 +10802,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.4,
      "value": 0.0,
      "passed": false
@@ -10834,7 +10834,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.42,
      "value": 0.0,
      "passed": false
@@ -10983,9 +10983,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.17,
-    "value": 0.056,
+    "value": 0.054,
     "passed": false
    },
    "passed": 3,
@@ -11127,7 +11127,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.12,
      "value": 0.0,
      "passed": false
@@ -11159,7 +11159,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -2.04,
      "value": 0.0,
      "passed": false
@@ -11308,9 +11308,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.49,
-    "value": 0.238,
+    "value": 0.233,
     "passed": false
    },
    "passed": 3,
@@ -11452,7 +11452,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.43,
      "value": 0.0,
      "passed": false
@@ -11484,7 +11484,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.39,
      "value": 0.0,
      "passed": false
@@ -11633,9 +11633,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.43,
-    "value": 0.194,
+    "value": 0.189,
     "passed": false
    },
    "passed": 3,
@@ -11777,7 +11777,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.34,
      "value": 0.0,
      "passed": false
@@ -11809,7 +11809,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.64,
      "value": 0.0,
      "passed": false
@@ -11958,9 +11958,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.88,
-    "value": 0.636,
+    "value": 0.63,
     "passed": false
    },
    "passed": 3,
@@ -12102,7 +12102,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.55,
      "value": 0.001,
      "passed": false
@@ -12134,7 +12134,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -2.14,
      "value": 0.0,
      "passed": false
@@ -12283,9 +12283,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.37,
-    "value": 0.146,
+    "value": 0.142,
     "passed": false
    },
    "passed": 3,
@@ -12427,7 +12427,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.26,
      "value": 0.0,
      "passed": false
@@ -12459,7 +12459,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -1.71,
      "value": 0.0,
      "passed": false
@@ -12608,7 +12608,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 0.84,
     "value": 0.0,
     "passed": false
@@ -12752,7 +12752,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.0,
      "value": 0.0,
      "passed": false
@@ -12784,7 +12784,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.85,
      "value": 0.0,
      "passed": false
@@ -12933,7 +12933,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.51,
     "value": 0.0,
     "passed": false
@@ -13077,7 +13077,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.66,
      "value": 0.0,
      "passed": false
@@ -13109,7 +13109,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.53,
      "value": 0.0,
      "passed": false
@@ -13258,7 +13258,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.13,
     "value": 0.0,
     "passed": false
@@ -13402,7 +13402,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.25,
      "value": 0.0,
      "passed": false
@@ -13434,7 +13434,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.15,
      "value": 0.0,
      "passed": false
@@ -13583,7 +13583,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 0.9,
     "value": 0.0,
     "passed": false
@@ -13727,7 +13727,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.0,
      "value": 0.0,
      "passed": false
@@ -13759,7 +13759,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.9,
      "value": 0.0,
      "passed": false
@@ -13908,7 +13908,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 0.95,
     "value": 0.0,
     "passed": false
@@ -14052,7 +14052,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.02,
      "value": 0.0,
      "passed": false
@@ -14084,7 +14084,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.93,
      "value": 0.0,
      "passed": false
@@ -14233,7 +14233,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": -0.02,
     "value": 0.0,
     "passed": false
@@ -14377,7 +14377,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.18,
      "value": 0.0,
      "passed": false
@@ -14409,7 +14409,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -0.05,
      "value": 0.0,
      "passed": false
@@ -14558,7 +14558,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 0.92,
     "value": 0.0,
     "passed": false
@@ -14702,7 +14702,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.06,
      "value": 0.0,
      "passed": false
@@ -14734,7 +14734,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.91,
      "value": 0.0,
      "passed": false
@@ -14883,7 +14883,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.4,
     "value": 0.0,
     "passed": false
@@ -15027,7 +15027,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.58,
      "value": 0.0,
      "passed": false
@@ -15059,7 +15059,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.51,
      "value": 0.0,
      "passed": false
@@ -15208,7 +15208,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 0.26,
     "value": 0.0,
     "passed": false
@@ -15352,7 +15352,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.26,
      "value": 0.0,
      "passed": false
@@ -15384,7 +15384,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.2,
      "value": 0.0,
      "passed": false
@@ -15533,9 +15533,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.68,
-    "value": 0.994,
+    "value": 0.993,
     "passed": true
    },
    "passed": 4,
@@ -15677,9 +15677,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 3.18,
-     "value": 0.064,
+     "value": 0.061,
      "passed": false
     },
     "passed": 3
@@ -15709,7 +15709,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -2.53,
      "value": 0.0,
      "passed": false
@@ -15858,9 +15858,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.44,
-    "value": 0.987,
+    "value": 0.986,
     "passed": true
    },
    "passed": 4,
@@ -16002,9 +16002,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 3.76,
-     "value": 0.506,
+     "value": 0.497,
      "passed": false
     },
     "passed": 3
@@ -16034,7 +16034,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.17,
      "value": 0.0,
      "passed": false
@@ -16183,9 +16183,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.49,
-    "value": 0.987,
+    "value": 0.986,
     "passed": true
    },
    "passed": 4,
@@ -16327,9 +16327,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 3.7,
-     "value": 0.439,
+     "value": 0.431,
      "passed": false
     },
     "passed": 3
@@ -16359,7 +16359,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.83,
      "value": 0.0,
      "passed": false
@@ -16508,7 +16508,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.65,
     "value": 0.996,
     "passed": true
@@ -16652,9 +16652,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 3.62,
-     "value": 0.336,
+     "value": 0.329,
      "passed": false
     },
     "passed": 3
@@ -16684,7 +16684,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.12,
      "value": 0.0,
      "passed": false
@@ -16833,7 +16833,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.58,
     "value": 0.992,
     "passed": true
@@ -16977,9 +16977,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 3.56,
-     "value": 0.283,
+     "value": 0.276,
      "passed": false
     },
     "passed": 3
@@ -17009,7 +17009,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -0.11,
      "value": 0.0,
      "passed": false
@@ -17158,7 +17158,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 5.39,
     "value": 1.0,
     "passed": true
@@ -17302,9 +17302,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.3,
-     "value": 0.938,
+     "value": 0.935,
      "passed": false
     },
     "passed": 3
@@ -17334,7 +17334,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.42,
      "value": 0.0,
      "passed": false
@@ -17483,7 +17483,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 5.52,
     "value": 1.0,
     "passed": true
@@ -17627,9 +17627,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.24,
-     "value": 0.899,
+     "value": 0.896,
      "passed": false
     },
     "passed": 3
@@ -17659,7 +17659,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -0.31,
      "value": 0.0,
      "passed": false
@@ -17808,7 +17808,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.85,
     "value": 0.0,
     "passed": false
@@ -17952,7 +17952,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.94,
      "value": 0.0,
      "passed": false
@@ -17984,7 +17984,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.79,
      "value": 0.0,
      "passed": false
@@ -18133,9 +18133,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.16,
-    "value": 0.908,
+    "value": 0.904,
     "passed": false
    },
    "passed": 3,
@@ -18277,9 +18277,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 3.65,
-     "value": 0.365,
+     "value": 0.357,
      "passed": false
     },
     "passed": 3
@@ -18309,7 +18309,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.57,
      "value": 0.0,
      "passed": false
@@ -18458,7 +18458,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 5.29,
     "value": 1.0,
     "passed": true
@@ -18602,9 +18602,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 3.95,
-     "value": 0.701,
+     "value": 0.694,
      "passed": false
     },
     "passed": 3
@@ -18634,7 +18634,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": -0.69,
      "value": 0.0,
      "passed": false
@@ -18783,9 +18783,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 3.9,
-    "value": 0.687,
+    "value": 0.679,
     "passed": false
    },
    "passed": 3,
@@ -18927,9 +18927,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 3.27,
-     "value": 0.056,
+     "value": 0.054,
      "passed": false
     },
     "passed": 3
@@ -18959,7 +18959,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 0.88,
      "value": 0.0,
      "passed": false
@@ -19108,9 +19108,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.33,
-    "value": 0.962,
+    "value": 0.96,
     "passed": true
    },
    "passed": 4,
@@ -19252,7 +19252,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.48,
      "value": 0.987,
      "passed": true
@@ -19284,7 +19284,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.69,
      "value": 0.0,
      "passed": false
@@ -19433,12 +19433,12 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.27,
-    "value": 0.952,
-    "passed": true
+    "value": 0.949,
+    "passed": false
    },
-   "passed": 4,
+   "passed": 3,
    "real_quotes": {
     "sensitivity": {
      "axes": [
@@ -19577,9 +19577,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.41,
-     "value": 0.984,
+     "value": 0.983,
      "passed": true
     },
     "passed": 4
@@ -19609,7 +19609,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.7,
      "value": 0.0,
      "passed": false
@@ -19758,9 +19758,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.26,
-    "value": 0.944,
+    "value": 0.941,
     "passed": false
    },
    "passed": 3,
@@ -19902,9 +19902,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.4,
-     "value": 0.978,
+     "value": 0.977,
      "passed": true
     },
     "passed": 4
@@ -19934,7 +19934,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.64,
      "value": 0.0,
      "passed": false
@@ -20083,9 +20083,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.4,
-    "value": 0.981,
+    "value": 0.98,
     "passed": true
    },
    "passed": 4,
@@ -20227,7 +20227,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.54,
      "value": 0.995,
      "passed": true
@@ -20259,7 +20259,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.72,
      "value": 0.0,
      "passed": false
@@ -20408,9 +20408,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.43,
-    "value": 0.979,
+    "value": 0.978,
     "passed": true
    },
    "passed": 4,
@@ -20552,7 +20552,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.58,
      "value": 0.994,
      "passed": true
@@ -20584,7 +20584,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.7,
      "value": 0.0,
      "passed": false
@@ -20733,9 +20733,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.58,
-    "value": 0.994,
+    "value": 0.993,
     "passed": true
    },
    "passed": 4,
@@ -20877,7 +20877,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.72,
      "value": 0.998,
      "passed": true
@@ -20909,7 +20909,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.65,
      "value": 0.0,
      "passed": false
@@ -21058,9 +21058,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.35,
-    "value": 0.967,
+    "value": 0.965,
     "passed": true
    },
    "passed": 4,
@@ -21202,9 +21202,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.47,
-     "value": 0.988,
+     "value": 0.987,
      "passed": true
     },
     "passed": 4
@@ -21234,7 +21234,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.56,
      "value": 0.0,
      "passed": false
@@ -21383,7 +21383,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.67,
     "value": 0.997,
     "passed": true
@@ -21527,7 +21527,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.8,
      "value": 0.999,
      "passed": true
@@ -21559,7 +21559,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.59,
      "value": 0.0,
      "passed": false
@@ -21708,9 +21708,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.33,
-    "value": 0.97,
+    "value": 0.969,
     "passed": true
    },
    "passed": 4,
@@ -21852,7 +21852,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.5,
      "value": 0.993,
      "passed": true
@@ -21884,7 +21884,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.21,
      "value": 0.0,
      "passed": false
@@ -22033,9 +22033,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.43,
-    "value": 0.981,
+    "value": 0.98,
     "passed": true
    },
    "passed": 4,
@@ -22177,9 +22177,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.59,
-     "value": 0.996,
+     "value": 0.995,
      "passed": true
     },
     "passed": 4
@@ -22209,7 +22209,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.15,
      "value": 0.0,
      "passed": false
@@ -22358,9 +22358,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.38,
-    "value": 0.974,
+    "value": 0.973,
     "passed": true
    },
    "passed": 4,
@@ -22502,7 +22502,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.52,
      "value": 0.992,
      "passed": true
@@ -22534,7 +22534,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.34,
      "value": 0.0,
      "passed": false
@@ -22683,9 +22683,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.45,
-    "value": 0.988,
+    "value": 0.987,
     "passed": true
    },
    "passed": 4,
@@ -22827,7 +22827,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.61,
      "value": 0.997,
      "passed": true
@@ -22859,7 +22859,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.26,
      "value": 0.0,
      "passed": false
@@ -23008,9 +23008,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.33,
-    "value": 0.959,
+    "value": 0.958,
     "passed": true
    },
    "passed": 4,
@@ -23152,7 +23152,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.5,
      "value": 0.989,
      "passed": true
@@ -23184,7 +23184,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.3,
      "value": 0.0,
      "passed": false
@@ -23333,9 +23333,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.24,
-    "value": 0.93,
+    "value": 0.927,
     "passed": false
    },
    "passed": 3,
@@ -23477,9 +23477,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.39,
-     "value": 0.975,
+     "value": 0.973,
      "passed": true
     },
     "passed": 4
@@ -23509,7 +23509,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.44,
      "value": 0.0,
      "passed": false
@@ -23658,7 +23658,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.58,
     "value": 0.993,
     "passed": true
@@ -23802,9 +23802,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.74,
-     "value": 0.999,
+     "value": 0.998,
      "passed": true
     },
     "passed": 4
@@ -23834,7 +23834,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.23,
      "value": 0.0,
      "passed": false
@@ -23983,7 +23983,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.36,
     "value": 0.0,
     "passed": false
@@ -24127,7 +24127,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.52,
      "value": 0.0,
      "passed": false
@@ -24159,7 +24159,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.49,
      "value": 0.0,
      "passed": false
@@ -24308,7 +24308,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.34,
     "value": 0.0,
     "passed": false
@@ -24452,7 +24452,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.47,
      "value": 0.0,
      "passed": false
@@ -24484,7 +24484,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.49,
      "value": 0.0,
      "passed": false
@@ -24633,7 +24633,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.04,
     "value": 0.0,
     "passed": false
@@ -24777,7 +24777,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.23,
      "value": 0.0,
      "passed": false
@@ -24809,7 +24809,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.26,
      "value": 0.0,
      "passed": false
@@ -24958,7 +24958,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.12,
     "value": 0.0,
     "passed": false
@@ -25102,7 +25102,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.26,
      "value": 0.0,
      "passed": false
@@ -25134,7 +25134,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.27,
      "value": 0.0,
      "passed": false
@@ -25283,7 +25283,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.11,
     "value": 0.0,
     "passed": false
@@ -25427,7 +25427,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.25,
      "value": 0.0,
      "passed": false
@@ -25459,7 +25459,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.26,
      "value": 0.0,
      "passed": false
@@ -25608,9 +25608,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.35,
-    "value": 0.963,
+    "value": 0.962,
     "passed": true
    },
    "passed": 4,
@@ -25752,9 +25752,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.5,
-     "value": 0.988,
+     "value": 0.987,
      "passed": true
     },
     "passed": 4
@@ -25784,7 +25784,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.49,
      "value": 0.0,
      "passed": false
@@ -25933,9 +25933,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.51,
-    "value": 0.987,
+    "value": 0.986,
     "passed": true
    },
    "passed": 4,
@@ -26077,7 +26077,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.67,
      "value": 0.997,
      "passed": true
@@ -26109,7 +26109,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.55,
      "value": 0.0,
      "passed": false
@@ -26258,9 +26258,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.34,
-    "value": 0.961,
+    "value": 0.959,
     "passed": true
    },
    "passed": 4,
@@ -26402,9 +26402,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.48,
-     "value": 0.986,
+     "value": 0.985,
      "passed": true
     },
     "passed": 4
@@ -26434,7 +26434,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.43,
      "value": 0.0,
      "passed": false
@@ -26583,9 +26583,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.36,
-    "value": 0.966,
+    "value": 0.965,
     "passed": true
    },
    "passed": 4,
@@ -26727,7 +26727,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.52,
      "value": 0.99,
      "passed": true
@@ -26759,7 +26759,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.41,
      "value": 0.0,
      "passed": false
@@ -26908,9 +26908,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.35,
-    "value": 0.968,
+    "value": 0.967,
     "passed": true
    },
    "passed": 4,
@@ -27052,7 +27052,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.49,
      "value": 0.989,
      "passed": true
@@ -27084,7 +27084,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.71,
      "value": 0.001,
      "passed": false
@@ -27233,7 +27233,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.5,
     "value": 0.0,
     "passed": false
@@ -27377,7 +27377,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.63,
      "value": 0.0,
      "passed": false
@@ -27409,7 +27409,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.64,
      "value": 0.0,
      "passed": false
@@ -27558,7 +27558,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.45,
     "value": 0.0,
     "passed": false
@@ -27702,7 +27702,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.57,
      "value": 0.0,
      "passed": false
@@ -27734,7 +27734,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.58,
      "value": 0.0,
      "passed": false
@@ -27883,7 +27883,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.47,
     "value": 0.0,
     "passed": false
@@ -28027,7 +28027,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.6,
      "value": 0.0,
      "passed": false
@@ -28059,7 +28059,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.61,
      "value": 0.0,
      "passed": false
@@ -28208,7 +28208,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.5,
     "value": 0.0,
     "passed": false
@@ -28352,7 +28352,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.63,
      "value": 0.0,
      "passed": false
@@ -28384,7 +28384,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.63,
      "value": 0.0,
      "passed": false
@@ -28533,7 +28533,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.39,
     "value": 0.0,
     "passed": false
@@ -28677,7 +28677,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.52,
      "value": 0.0,
      "passed": false
@@ -28709,7 +28709,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.52,
      "value": 0.0,
      "passed": false
@@ -28858,9 +28858,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.56,
-    "value": 0.993,
+    "value": 0.992,
     "passed": true
    },
    "passed": 4,
@@ -29002,7 +29002,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.7,
      "value": 0.998,
      "passed": true
@@ -29034,7 +29034,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.7,
      "value": 0.001,
      "passed": false
@@ -29183,9 +29183,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.39,
-    "value": 0.972,
+    "value": 0.971,
     "passed": true
    },
    "passed": 4,
@@ -29327,7 +29327,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.55,
      "value": 0.991,
      "passed": true
@@ -29359,7 +29359,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.57,
      "value": 0.0,
      "passed": false
@@ -29508,7 +29508,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.63,
     "value": 0.996,
     "passed": true
@@ -29652,7 +29652,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.77,
      "value": 0.999,
      "passed": true
@@ -29684,7 +29684,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.65,
      "value": 0.0,
      "passed": false
@@ -29833,9 +29833,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.32,
-    "value": 0.962,
+    "value": 0.96,
     "passed": true
    },
    "passed": 4,
@@ -29977,9 +29977,9 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.46,
-     "value": 0.987,
+     "value": 0.986,
      "passed": true
     },
     "passed": 4
@@ -30009,7 +30009,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.74,
      "value": 0.001,
      "passed": false
@@ -30158,9 +30158,9 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 4.36,
-    "value": 0.964,
+    "value": 0.962,
     "passed": true
    },
    "passed": 4,
@@ -30302,7 +30302,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 4.52,
      "value": 0.989,
      "passed": true
@@ -30334,7 +30334,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.48,
      "value": 0.0,
      "passed": false
@@ -30483,7 +30483,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.62,
     "value": 0.0,
     "passed": false
@@ -30627,7 +30627,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.73,
      "value": 0.0,
      "passed": false
@@ -30659,7 +30659,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.72,
      "value": 0.0,
      "passed": false
@@ -30808,7 +30808,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.56,
     "value": 0.0,
     "passed": false
@@ -30952,7 +30952,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.69,
      "value": 0.0,
      "passed": false
@@ -30984,7 +30984,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.7,
      "value": 0.0,
      "passed": false
@@ -31133,7 +31133,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.51,
     "value": 0.0,
     "passed": false
@@ -31277,7 +31277,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.64,
      "value": 0.0,
      "passed": false
@@ -31309,7 +31309,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.65,
      "value": 0.0,
      "passed": false
@@ -31458,7 +31458,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.58,
     "value": 0.0,
     "passed": false
@@ -31602,7 +31602,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.69,
      "value": 0.001,
      "passed": false
@@ -31634,7 +31634,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.7,
      "value": 0.001,
      "passed": false
@@ -31783,7 +31783,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 2.51,
     "value": 0.0,
     "passed": false
@@ -31927,7 +31927,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.64,
      "value": 0.0,
      "passed": false
@@ -31959,8 +31959,3258 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 2.65,
+     "value": 0.0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "key": "N256",
+   "name": "Signed variation, afternoon stretch, value area and Keltner, calm-day puts, stormy-day Hawkes jumps (three slots)",
+   "round": 18,
+   "net_r": 1207.16,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "start"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 821.57,
+    "every_year": 8,
+    "grid": [
+     {
+      "off": -0.25,
+      "start": -15,
+      "net_r": 901.53
+     },
+     {
+      "off": -0.25,
+      "start": 0,
+      "net_r": 886.53
+     },
+     {
+      "off": -0.25,
+      "start": 15,
+      "net_r": 821.57
+     },
+     {
+      "off": 0.0,
+      "start": -15,
+      "net_r": 1193.45
+     },
+     {
+      "off": 0.0,
+      "start": 15,
+      "net_r": 1079.31
+     },
+     {
+      "off": 0.25,
+      "start": -15,
+      "net_r": 1374.04
+     },
+     {
+      "off": 0.25,
+      "start": 0,
+      "net_r": 1389.29
+     },
+     {
+      "off": 0.25,
+      "start": 15,
+      "net_r": 1256.02
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 244.82,
+      "unseen_r": 231.97
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 254.58,
+      "unseen_r": 181.77
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 261.01,
+      "unseen_r": 203.2
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": -15
+      },
+      "tuned_r_yr": 239.28,
+      "unseen_r": 161.78
+     }
+    ],
+    "tuned_r_yr": 249.92,
+    "unseen_r_yr": 198.82,
+    "efficiency": 0.796,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 4741,
+    "slots": 3,
+    "net_r_slot": 402.39,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0,
+    "actual_dd_r": 5.69,
+    "median_dd_r": 3.93,
+    "p95_dd_r": 5.53,
+    "worst_dd_r": 11.62,
+    "risk_pct_to_pass": 2.71,
+    "passed": true,
+    "yearly": {
+     "2020": 49.35,
+     "2021": 51.19,
+     "2022": 74.56,
+     "2023": 70.15,
+     "2024": 54.9,
+     "2025": 59.4,
+     "2026": 42.82
+    }
+   },
+   "deflated_sharpe": {
+    "trials": 976,
+    "sharpe_annual": 4.35,
+    "value": 0.965,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "sensitivity": {
+     "axes": [
+      "off",
+      "start"
+     ],
+     "profitable": 8,
+     "of": 8,
+     "min_r": 857.76,
+     "every_year": 8,
+     "grid": [
+      {
+       "off": -0.25,
+       "start": -15,
+       "net_r": 939.93
+      },
+      {
+       "off": -0.25,
+       "start": 0,
+       "net_r": 938.33
+      },
+      {
+       "off": -0.25,
+       "start": 15,
+       "net_r": 857.76
+      },
+      {
+       "off": 0.0,
+       "start": -15,
+       "net_r": 1232.02
+      },
+      {
+       "off": 0.0,
+       "start": 15,
+       "net_r": 1111.95
+      },
+      {
+       "off": 0.25,
+       "start": -15,
+       "net_r": 1434.59
+      },
+      {
+       "off": 0.25,
+       "start": 0,
+       "net_r": 1449.84
+      },
+      {
+       "off": 0.25,
+       "start": 15,
+       "net_r": 1316.39
+      }
+     ],
+     "passed": true
+    },
+    "walk_forward": {
+     "years": [
+      {
+       "year": 2023,
+       "tuned_on": "2020-2022",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 257.81,
+       "unseen_r": 264.72
+      },
+      {
+       "year": 2024,
+       "tuned_on": "2021-2023",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 267.85,
+       "unseen_r": 195.44
+      },
+      {
+       "year": 2025,
+       "tuned_on": "2022-2024",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": 0
+       },
+       "tuned_r_yr": 273.42,
+       "unseen_r": 212.21
+      },
+      {
+       "year": 2026,
+       "tuned_on": "2023-2025",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": -15
+       },
+       "tuned_r_yr": 250.47,
+       "unseen_r": 166.11
+      }
+     ],
+     "tuned_r_yr": 262.39,
+     "unseen_r_yr": 214.08,
+     "efficiency": 0.816,
+     "passed": true
+    },
+    "reshuffle": {
+     "trades": 4737,
+     "slots": 3,
+     "net_r_slot": 418.89,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0,
+     "actual_dd_r": 5.51,
+     "median_dd_r": 3.87,
+     "p95_dd_r": 5.42,
+     "worst_dd_r": 9.04,
+     "risk_pct_to_pass": 2.77,
+     "passed": true,
+     "yearly": {
+      "2020": 49.91,
+      "2021": 52.77,
+      "2022": 79.08,
+      "2023": 72.4,
+      "2024": 57.51,
+      "2025": 63.1,
+      "2026": 44.11
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 4.48,
+     "value": 0.985,
+     "passed": true
+    },
+    "passed": 4
+   },
+   "put_check": {
+    "reshuffle": {
+     "trades": 4859,
+     "slots": 3,
+     "net_r_slot": 242.04,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0006,
+     "actual_dd_r": 8.7,
+     "median_dd_r": 6.55,
+     "p95_dd_r": 9.48,
+     "worst_dd_r": 17.9,
+     "risk_pct_to_pass": 1.58,
+     "passed": true,
+     "yearly": {
+      "2020": 26.85,
+      "2021": 25.3,
+      "2022": 53.95,
+      "2023": 39.61,
+      "2024": 36.62,
+      "2025": 36.37,
+      "2026": 23.34
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.48,
+     "value": 0.0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "key": "N257",
+   "name": "Signed variation, afternoon stretch and value area, calm-day puts, stormy-day Hawkes jumps (three slots)",
+   "round": 18,
+   "net_r": 1181.67,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "start"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 809.23,
+    "every_year": 8,
+    "grid": [
+     {
+      "off": -0.25,
+      "start": -15,
+      "net_r": 898.81
+     },
+     {
+      "off": -0.25,
+      "start": 0,
+      "net_r": 870.09
+     },
+     {
+      "off": -0.25,
+      "start": 15,
+      "net_r": 809.23
+     },
+     {
+      "off": 0.0,
+      "start": -15,
+      "net_r": 1183.56
+     },
+     {
+      "off": 0.0,
+      "start": 15,
+      "net_r": 1056.15
+     },
+     {
+      "off": 0.25,
+      "start": -15,
+      "net_r": 1387.01
+     },
+     {
+      "off": 0.25,
+      "start": 0,
+      "net_r": 1382.61
+     },
+     {
+      "off": 0.25,
+      "start": 15,
+      "net_r": 1249.03
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.0,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 238.49,
+      "unseen_r": 241.02
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 249.75,
+      "unseen_r": 191.02
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 262.91,
+      "unseen_r": 203.38
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": -15
+      },
+      "tuned_r_yr": 240.01,
+      "unseen_r": 163.96
+     }
+    ],
+    "tuned_r_yr": 247.79,
+    "unseen_r_yr": 204.1,
+    "efficiency": 0.824,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 4617,
+    "slots": 3,
+    "net_r_slot": 393.89,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0,
+    "actual_dd_r": 6.45,
+    "median_dd_r": 3.87,
+    "p95_dd_r": 5.43,
+    "worst_dd_r": 9.44,
+    "risk_pct_to_pass": 2.76,
+    "passed": true,
+    "yearly": {
+     "2020": 48.97,
+     "2021": 48.28,
+     "2022": 73.69,
+     "2023": 68.98,
+     "2024": 50.69,
+     "2025": 59.23,
+     "2026": 44.05
+    }
+   },
+   "deflated_sharpe": {
+    "trials": 976,
+    "sharpe_annual": 4.44,
+    "value": 0.982,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "sensitivity": {
+     "axes": [
+      "off",
+      "start"
+     ],
+     "profitable": 8,
+     "of": 8,
+     "min_r": 844.29,
+     "every_year": 8,
+     "grid": [
+      {
+       "off": -0.25,
+       "start": -15,
+       "net_r": 939.01
+      },
+      {
+       "off": -0.25,
+       "start": 0,
+       "net_r": 921.3
+      },
+      {
+       "off": -0.25,
+       "start": 15,
+       "net_r": 844.29
+      },
+      {
+       "off": 0.0,
+       "start": -15,
+       "net_r": 1225.33
+      },
+      {
+       "off": 0.0,
+       "start": 15,
+       "net_r": 1087.94
+      },
+      {
+       "off": 0.25,
+       "start": -15,
+       "net_r": 1450.52
+      },
+      {
+       "off": 0.25,
+       "start": 0,
+       "net_r": 1444.34
+      },
+      {
+       "off": 0.25,
+       "start": 15,
+       "net_r": 1309.89
+      }
+     ],
+     "passed": true
+    },
+    "walk_forward": {
+     "years": [
+      {
+       "year": 2023,
+       "tuned_on": "2020-2022",
+       "pick": {
+        "ema": 1.0,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 250.93,
+       "unseen_r": 248.65
+      },
+      {
+       "year": 2024,
+       "tuned_on": "2021-2023",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 262.16,
+       "unseen_r": 205.85
+      },
+      {
+       "year": 2025,
+       "tuned_on": "2022-2024",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": 0
+       },
+       "tuned_r_yr": 274.78,
+       "unseen_r": 212.66
+      },
+      {
+       "year": 2026,
+       "tuned_on": "2023-2025",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": -15
+       },
+       "tuned_r_yr": 251.06,
+       "unseen_r": 168.35
+      }
+     ],
+     "tuned_r_yr": 259.73,
+     "unseen_r_yr": 213.32,
+     "efficiency": 0.821,
+     "passed": true
+    },
+    "reshuffle": {
+     "trades": 4613,
+     "slots": 3,
+     "net_r_slot": 409.99,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0,
+     "actual_dd_r": 6.1,
+     "median_dd_r": 3.8,
+     "p95_dd_r": 5.32,
+     "worst_dd_r": 9.34,
+     "risk_pct_to_pass": 2.82,
+     "passed": true,
+     "yearly": {
+      "2020": 49.49,
+      "2021": 49.76,
+      "2022": 78.24,
+      "2023": 71.19,
+      "2024": 53.25,
+      "2025": 62.69,
+      "2026": 45.37
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 4.57,
+     "value": 0.993,
+     "passed": true
+    },
+    "passed": 4
+   },
+   "put_check": {
+    "reshuffle": {
+     "trades": 4714,
+     "slots": 3,
+     "net_r_slot": 233.23,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0003,
+     "actual_dd_r": 9.27,
+     "median_dd_r": 6.48,
+     "p95_dd_r": 9.5,
+     "worst_dd_r": 16.89,
+     "risk_pct_to_pass": 1.58,
+     "passed": true,
+     "yearly": {
+      "2020": 26.57,
+      "2021": 21.78,
+      "2022": 53.35,
+      "2023": 37.43,
+      "2024": 32.77,
+      "2025": 36.76,
+      "2026": 24.56
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.48,
+     "value": 0.0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "key": "N258",
+   "name": "Signed variation twice and afternoon value area, calm-day puts, stormy-day stretch (three slots)",
+   "round": 18,
+   "net_r": 1174.97,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "start"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 788.39,
+    "every_year": 8,
+    "grid": [
+     {
+      "off": -0.25,
+      "start": -15,
+      "net_r": 888.27
+     },
+     {
+      "off": -0.25,
+      "start": 0,
+      "net_r": 858.34
+     },
+     {
+      "off": -0.25,
+      "start": 15,
+      "net_r": 788.39
+     },
+     {
+      "off": 0.0,
+      "start": -15,
+      "net_r": 1187.61
+     },
+     {
+      "off": 0.0,
+      "start": 15,
+      "net_r": 1042.06
+     },
+     {
+      "off": 0.25,
+      "start": -15,
+      "net_r": 1384.32
+     },
+     {
+      "off": 0.25,
+      "start": 0,
+      "net_r": 1376.12
+     },
+     {
+      "off": 0.25,
+      "start": 15,
+      "net_r": 1238.21
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": -15
+      },
+      "tuned_r_yr": 238.44,
+      "unseen_r": 201.55
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 238.69,
+      "unseen_r": 195.84
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 257.23,
+      "unseen_r": 221.82
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 242.2,
+      "unseen_r": 171.92
+     }
+    ],
+    "tuned_r_yr": 244.14,
+    "unseen_r_yr": 201.99,
+    "efficiency": 0.827,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 4572,
+    "slots": 3,
+    "net_r_slot": 391.66,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0,
+    "actual_dd_r": 5.52,
+    "median_dd_r": 3.89,
+    "p95_dd_r": 5.49,
+    "worst_dd_r": 9.34,
+    "risk_pct_to_pass": 2.73,
+    "passed": true,
+    "yearly": {
+     "2020": 50.09,
+     "2021": 44.85,
+     "2022": 67.98,
+     "2023": 67.17,
+     "2024": 51.25,
+     "2025": 63.01,
+     "2026": 47.31
+    }
+   },
+   "deflated_sharpe": {
+    "trials": 976,
+    "sharpe_annual": 4.4,
+    "value": 0.973,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "sensitivity": {
+     "axes": [
+      "off",
+      "start"
+     ],
+     "profitable": 8,
+     "of": 8,
+     "min_r": 823.2,
+     "every_year": 8,
+     "grid": [
+      {
+       "off": -0.25,
+       "start": -15,
+       "net_r": 927.37
+      },
+      {
+       "off": -0.25,
+       "start": 0,
+       "net_r": 908.98
+      },
+      {
+       "off": -0.25,
+       "start": 15,
+       "net_r": 823.2
+      },
+      {
+       "off": 0.0,
+       "start": -15,
+       "net_r": 1227.95
+      },
+      {
+       "off": 0.0,
+       "start": 15,
+       "net_r": 1075.99
+      },
+      {
+       "off": 0.25,
+       "start": -15,
+       "net_r": 1448.81
+      },
+      {
+       "off": 0.25,
+       "start": 0,
+       "net_r": 1450.92
+      },
+      {
+       "off": 0.25,
+       "start": 15,
+       "net_r": 1303.89
+      }
+     ],
+     "passed": true
+    },
+    "walk_forward": {
+     "years": [
+      {
+       "year": 2023,
+       "tuned_on": "2020-2022",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": -15
+       },
+       "tuned_r_yr": 250.91,
+       "unseen_r": 213.69
+      },
+      {
+       "year": 2024,
+       "tuned_on": "2021-2023",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 253.01,
+       "unseen_r": 211.04
+      },
+      {
+       "year": 2025,
+       "tuned_on": "2022-2024",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": 0
+       },
+       "tuned_r_yr": 270.58,
+       "unseen_r": 232.6
+      },
+      {
+       "year": 2026,
+       "tuned_on": "2023-2025",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": 0
+       },
+       "tuned_r_yr": 253.99,
+       "unseen_r": 176.64
+      }
+     ],
+     "tuned_r_yr": 257.12,
+     "unseen_r_yr": 212.93,
+     "efficiency": 0.828,
+     "passed": true
+    },
+    "reshuffle": {
+     "trades": 4569,
+     "slots": 3,
+     "net_r_slot": 409.45,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0,
+     "actual_dd_r": 5.34,
+     "median_dd_r": 3.82,
+     "p95_dd_r": 5.35,
+     "worst_dd_r": 10.72,
+     "risk_pct_to_pass": 2.81,
+     "passed": true,
+     "yearly": {
+      "2020": 51.67,
+      "2021": 46.31,
+      "2022": 72.48,
+      "2023": 69.51,
+      "2024": 54.14,
+      "2025": 66.53,
+      "2026": 48.8
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 4.53,
+     "value": 0.991,
+     "passed": true
+    },
+    "passed": 4
+   },
+   "put_check": {
+    "reshuffle": {
+     "trades": 4660,
+     "slots": 3,
+     "net_r_slot": 231.72,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0003,
+     "actual_dd_r": 8.64,
+     "median_dd_r": 6.55,
+     "p95_dd_r": 9.56,
+     "worst_dd_r": 17.56,
+     "risk_pct_to_pass": 1.57,
+     "passed": true,
+     "yearly": {
+      "2020": 27.54,
+      "2021": 18.1,
+      "2022": 46.29,
+      "2023": 36.43,
+      "2024": 33.92,
+      "2025": 41.43,
+      "2026": 28.01
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.45,
+     "value": 0.0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "key": "N259",
+   "name": "Hawkes jumps, afternoon stretch and value area, calm-day puts, stormy-day signed variation (three slots)",
+   "round": 18,
+   "net_r": 1180.02,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "start"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 803.61,
+    "every_year": 8,
+    "grid": [
+     {
+      "off": -0.25,
+      "start": -15,
+      "net_r": 903.48
+     },
+     {
+      "off": -0.25,
+      "start": 0,
+      "net_r": 866.88
+     },
+     {
+      "off": -0.25,
+      "start": 15,
+      "net_r": 803.61
+     },
+     {
+      "off": 0.0,
+      "start": -15,
+      "net_r": 1186.55
+     },
+     {
+      "off": 0.0,
+      "start": 15,
+      "net_r": 1055.71
+     },
+     {
+      "off": 0.25,
+      "start": -15,
+      "net_r": 1385.93
+     },
+     {
+      "off": 0.25,
+      "start": 0,
+      "net_r": 1374.45
+     },
+     {
+      "off": 0.25,
+      "start": 15,
+      "net_r": 1227.68
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.0,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 237.37,
+      "unseen_r": 235.96
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 248.61,
+      "unseen_r": 186.31
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 258.66,
+      "unseen_r": 200.94
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": -15
+      },
+      "tuned_r_yr": 236.23,
+      "unseen_r": 167.99
+     }
+    ],
+    "tuned_r_yr": 245.22,
+    "unseen_r_yr": 202.01,
+    "efficiency": 0.824,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 4587,
+    "slots": 3,
+    "net_r_slot": 393.34,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0,
+    "actual_dd_r": 7.39,
+    "median_dd_r": 3.82,
+    "p95_dd_r": 5.36,
+    "worst_dd_r": 9.75,
+    "risk_pct_to_pass": 2.8,
+    "passed": true,
+    "yearly": {
+     "2020": 50.12,
+     "2021": 48.63,
+     "2022": 74.3,
+     "2023": 69.31,
+     "2024": 46.89,
+     "2025": 59.22,
+     "2026": 44.87
+    }
+   },
+   "deflated_sharpe": {
+    "trials": 976,
+    "sharpe_annual": 4.49,
+    "value": 0.986,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "sensitivity": {
+     "axes": [
+      "off",
+      "start"
+     ],
+     "profitable": 8,
+     "of": 8,
+     "min_r": 837.98,
+     "every_year": 8,
+     "grid": [
+      {
+       "off": -0.25,
+       "start": -15,
+       "net_r": 944.59
+      },
+      {
+       "off": -0.25,
+       "start": 0,
+       "net_r": 917.58
+      },
+      {
+       "off": -0.25,
+       "start": 15,
+       "net_r": 837.98
+      },
+      {
+       "off": 0.0,
+       "start": -15,
+       "net_r": 1227.77
+      },
+      {
+       "off": 0.0,
+       "start": 15,
+       "net_r": 1086.72
+      },
+      {
+       "off": 0.25,
+       "start": -15,
+       "net_r": 1448.65
+      },
+      {
+       "off": 0.25,
+       "start": 0,
+       "net_r": 1434.47
+      },
+      {
+       "off": 0.25,
+       "start": 15,
+       "net_r": 1285.72
+      }
+     ],
+     "passed": true
+    },
+    "walk_forward": {
+     "years": [
+      {
+       "year": 2023,
+       "tuned_on": "2020-2022",
+       "pick": {
+        "ema": 1.0,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 249.72,
+       "unseen_r": 243.44
+      },
+      {
+       "year": 2024,
+       "tuned_on": "2021-2023",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 260.99,
+       "unseen_r": 201.0
+      },
+      {
+       "year": 2025,
+       "tuned_on": "2022-2024",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": 0
+       },
+       "tuned_r_yr": 270.4,
+       "unseen_r": 209.86
+      },
+      {
+       "year": 2026,
+       "tuned_on": "2023-2025",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": -15
+       },
+       "tuned_r_yr": 247.08,
+       "unseen_r": 172.38
+      }
+     ],
+     "tuned_r_yr": 257.05,
+     "unseen_r_yr": 211.07,
+     "efficiency": 0.821,
+     "passed": true
+    },
+    "reshuffle": {
+     "trades": 4582,
+     "slots": 3,
+     "net_r_slot": 409.24,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0,
+     "actual_dd_r": 7.08,
+     "median_dd_r": 3.76,
+     "p95_dd_r": 5.26,
+     "worst_dd_r": 8.89,
+     "risk_pct_to_pass": 2.85,
+     "passed": true,
+     "yearly": {
+      "2020": 50.58,
+      "2021": 50.03,
+      "2022": 78.89,
+      "2023": 71.53,
+      "2024": 49.4,
+      "2025": 62.63,
+      "2026": 46.18
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 4.61,
+     "value": 0.995,
+     "passed": true
+    },
+    "passed": 4
+   },
+   "put_check": {
+    "reshuffle": {
+     "trades": 4674,
+     "slots": 3,
+     "net_r_slot": 229.78,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0004,
+     "actual_dd_r": 10.07,
+     "median_dd_r": 6.45,
+     "p95_dd_r": 9.37,
+     "worst_dd_r": 17.92,
+     "risk_pct_to_pass": 1.6,
+     "passed": true,
+     "yearly": {
+      "2020": 27.27,
+      "2021": 21.55,
+      "2022": 53.18,
+      "2023": 36.55,
+      "2024": 28.96,
+      "2025": 36.47,
+      "2026": 25.8
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.49,
+     "value": 0.0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "key": "N260",
+   "name": "Signed variation twice, calm-day puts, stormy-day overnight range (three slots)",
+   "round": 18,
+   "net_r": 1139.35,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "start"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 773.7,
+    "every_year": 8,
+    "grid": [
+     {
+      "off": -0.25,
+      "start": -15,
+      "net_r": 877.9
+     },
+     {
+      "off": -0.25,
+      "start": 0,
+      "net_r": 841.52
+     },
+     {
+      "off": -0.25,
+      "start": 15,
+      "net_r": 773.7
+     },
+     {
+      "off": 0.0,
+      "start": -15,
+      "net_r": 1163.41
+     },
+     {
+      "off": 0.0,
+      "start": 15,
+      "net_r": 1018.84
+     },
+     {
+      "off": 0.25,
+      "start": -15,
+      "net_r": 1354.28
+     },
+     {
+      "off": 0.25,
+      "start": 0,
+      "net_r": 1343.65
+     },
+     {
+      "off": 0.25,
+      "start": 15,
+      "net_r": 1200.8
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": -15
+      },
+      "tuned_r_yr": 232.56,
+      "unseen_r": 200.89
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 235.35,
+      "unseen_r": 204.74
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 239.46,
+      "unseen_r": 211.91
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": -15
+      },
+      "tuned_r_yr": 233.48,
+      "unseen_r": 180.0
+     }
+    ],
+    "tuned_r_yr": 235.21,
+    "unseen_r_yr": 203.63,
+    "efficiency": 0.866,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 4336,
+    "slots": 3,
+    "net_r_slot": 379.78,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0,
+    "actual_dd_r": 4.92,
+    "median_dd_r": 3.78,
+    "p95_dd_r": 5.31,
+    "worst_dd_r": 9.0,
+    "risk_pct_to_pass": 2.83,
+    "passed": true,
+    "yearly": {
+     "2020": 47.96,
+     "2021": 46.27,
+     "2022": 62.52,
+     "2023": 62.72,
+     "2024": 49.97,
+     "2025": 59.72,
+     "2026": 50.62
+    }
+   },
+   "deflated_sharpe": {
+    "trials": 976,
+    "sharpe_annual": 4.46,
+    "value": 0.981,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "sensitivity": {
+     "axes": [
+      "off",
+      "start"
+     ],
+     "profitable": 8,
+     "of": 8,
+     "min_r": 805.97,
+     "every_year": 8,
+     "grid": [
+      {
+       "off": -0.25,
+       "start": -15,
+       "net_r": 914.74
+      },
+      {
+       "off": -0.25,
+       "start": 0,
+       "net_r": 889.1
+      },
+      {
+       "off": -0.25,
+       "start": 15,
+       "net_r": 805.97
+      },
+      {
+       "off": 0.0,
+       "start": -15,
+       "net_r": 1200.69
+      },
+      {
+       "off": 0.0,
+       "start": 15,
+       "net_r": 1048.29
+      },
+      {
+       "off": 0.25,
+       "start": -15,
+       "net_r": 1413.65
+      },
+      {
+       "off": 0.25,
+       "start": 0,
+       "net_r": 1412.91
+      },
+      {
+       "off": 0.25,
+       "start": 15,
+       "net_r": 1259.74
+      }
+     ],
+     "passed": true
+    },
+    "walk_forward": {
+     "years": [
+      {
+       "year": 2023,
+       "tuned_on": "2020-2022",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": -15
+       },
+       "tuned_r_yr": 243.79,
+       "unseen_r": 211.65
+      },
+      {
+       "year": 2024,
+       "tuned_on": "2021-2023",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 248.43,
+       "unseen_r": 219.01
+      },
+      {
+       "year": 2025,
+       "tuned_on": "2022-2024",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": 0
+       },
+       "tuned_r_yr": 251.25,
+       "unseen_r": 218.73
+      },
+      {
+       "year": 2026,
+       "tuned_on": "2023-2025",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": -15
+       },
+       "tuned_r_yr": 244.08,
+       "unseen_r": 184.95
+      }
+     ],
+     "tuned_r_yr": 246.89,
+     "unseen_r_yr": 213.02,
+     "efficiency": 0.863,
+     "passed": true
+    },
+    "reshuffle": {
+     "trades": 4334,
+     "slots": 3,
+     "net_r_slot": 396.37,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0,
+     "actual_dd_r": 4.76,
+     "median_dd_r": 3.71,
+     "p95_dd_r": 5.2,
+     "worst_dd_r": 9.33,
+     "risk_pct_to_pass": 2.89,
+     "passed": true,
+     "yearly": {
+      "2020": 49.42,
+      "2021": 47.73,
+      "2022": 66.86,
+      "2023": 64.76,
+      "2024": 52.67,
+      "2025": 62.87,
+      "2026": 52.05
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 4.59,
+     "value": 0.993,
+     "passed": true
+    },
+    "passed": 4
+   },
+   "put_check": {
+    "reshuffle": {
+     "trades": 4398,
+     "slots": 3,
+     "net_r_slot": 217.62,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0002,
+     "actual_dd_r": 8.12,
+     "median_dd_r": 6.46,
+     "p95_dd_r": 9.43,
+     "worst_dd_r": 17.5,
+     "risk_pct_to_pass": 1.59,
+     "passed": true,
+     "yearly": {
+      "2020": 25.24,
+      "2021": 19.7,
+      "2022": 40.48,
+      "2023": 30.64,
+      "2024": 31.8,
+      "2025": 38.59,
+      "2026": 31.16
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.43,
+     "value": 0.0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "key": "N261",
+   "name": "Stretch, afternoon signed variation and value area, calm-day puts, stormy-day Hawkes jumps (three slots)",
+   "round": 18,
+   "net_r": 1141.61,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "start"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 792.24,
+    "every_year": 8,
+    "grid": [
+     {
+      "off": -0.25,
+      "start": -15,
+      "net_r": 882.59
+     },
+     {
+      "off": -0.25,
+      "start": 0,
+      "net_r": 833.83
+     },
+     {
+      "off": -0.25,
+      "start": 15,
+      "net_r": 792.24
+     },
+     {
+      "off": 0.0,
+      "start": -15,
+      "net_r": 1162.39
+     },
+     {
+      "off": 0.0,
+      "start": 15,
+      "net_r": 1031.21
+     },
+     {
+      "off": 0.25,
+      "start": -15,
+      "net_r": 1357.98
+     },
+     {
+      "off": 0.25,
+      "start": 0,
+      "net_r": 1333.63
+     },
+     {
+      "off": 0.25,
+      "start": 15,
+      "net_r": 1230.51
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": -15
+      },
+      "tuned_r_yr": 235.62,
+      "unseen_r": 202.1
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 236.56,
+      "unseen_r": 193.25
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 249.41,
+      "unseen_r": 208.27
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 1.2,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": -15
+      },
+      "tuned_r_yr": 234.39,
+      "unseen_r": 167.23
+     }
+    ],
+    "tuned_r_yr": 239.0,
+    "unseen_r_yr": 196.81,
+    "efficiency": 0.824,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 4487,
+    "slots": 3,
+    "net_r_slot": 380.54,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0,
+    "actual_dd_r": 5.3,
+    "median_dd_r": 3.86,
+    "p95_dd_r": 5.44,
+    "worst_dd_r": 11.75,
+    "risk_pct_to_pass": 2.76,
+    "passed": true,
+    "yearly": {
+     "2020": 45.73,
+     "2021": 45.22,
+     "2022": 68.86,
+     "2023": 63.23,
+     "2024": 50.1,
+     "2025": 59.85,
+     "2026": 47.55
+    }
+   },
+   "deflated_sharpe": {
+    "trials": 976,
+    "sharpe_annual": 4.42,
+    "value": 0.979,
+    "passed": true
+   },
+   "passed": 4,
+   "real_quotes": {
+    "sensitivity": {
+     "axes": [
+      "off",
+      "start"
+     ],
+     "profitable": 8,
+     "of": 8,
+     "min_r": 826.49,
+     "every_year": 8,
+     "grid": [
+      {
+       "off": -0.25,
+       "start": -15,
+       "net_r": 920.72
+      },
+      {
+       "off": -0.25,
+       "start": 0,
+       "net_r": 884.97
+      },
+      {
+       "off": -0.25,
+       "start": 15,
+       "net_r": 826.49
+      },
+      {
+       "off": 0.0,
+       "start": -15,
+       "net_r": 1203.62
+      },
+      {
+       "off": 0.0,
+       "start": 15,
+       "net_r": 1064.18
+      },
+      {
+       "off": 0.25,
+       "start": -15,
+       "net_r": 1426.28
+      },
+      {
+       "off": 0.25,
+       "start": 0,
+       "net_r": 1401.16
+      },
+      {
+       "off": 0.25,
+       "start": 15,
+       "net_r": 1295.15
+      }
+     ],
+     "passed": true
+    },
+    "walk_forward": {
+     "years": [
+      {
+       "year": 2023,
+       "tuned_on": "2020-2022",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": -15
+       },
+       "tuned_r_yr": 247.87,
+       "unseen_r": 214.59
+      },
+      {
+       "year": 2024,
+       "tuned_on": "2021-2023",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 249.9,
+       "unseen_r": 208.42
+      },
+      {
+       "year": 2025,
+       "tuned_on": "2022-2024",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": 15
+       },
+       "tuned_r_yr": 262.2,
+       "unseen_r": 181.49
+      },
+      {
+       "year": 2026,
+       "tuned_on": "2023-2025",
+       "pick": {
+        "ema": 1.2,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": -15
+       },
+       "tuned_r_yr": 245.93,
+       "unseen_r": 171.94
+      }
+     ],
+     "tuned_r_yr": 251.48,
+     "unseen_r_yr": 198.24,
+     "efficiency": 0.788,
+     "passed": true
+    },
+    "reshuffle": {
+     "trades": 4483,
+     "slots": 3,
+     "net_r_slot": 397.09,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0,
+     "actual_dd_r": 5.01,
+     "median_dd_r": 3.79,
+     "p95_dd_r": 5.34,
+     "worst_dd_r": 10.71,
+     "risk_pct_to_pass": 2.81,
+     "passed": true,
+     "yearly": {
+      "2020": 46.2,
+      "2021": 46.6,
+      "2022": 73.42,
+      "2023": 65.56,
+      "2024": 53.01,
+      "2025": 63.26,
+      "2026": 49.04
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 4.55,
+     "value": 0.993,
+     "passed": true
+    },
+    "passed": 4
+   },
+   "put_check": {
+    "reshuffle": {
+     "trades": 4574,
+     "slots": 3,
+     "net_r_slot": 219.28,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0004,
+     "actual_dd_r": 7.99,
+     "median_dd_r": 6.59,
+     "p95_dd_r": 9.66,
+     "worst_dd_r": 17.15,
+     "risk_pct_to_pass": 1.55,
+     "passed": true,
+     "yearly": {
+      "2020": 23.18,
+      "2021": 17.94,
+      "2022": 47.78,
+      "2023": 32.91,
+      "2024": 31.85,
+      "2025": 37.37,
+      "2026": 28.25
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.39,
+     "value": 0.0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "key": "N262",
+   "name": "Bought only: signed variation, afternoon stretch and value area (two slots)",
+   "round": 18,
+   "net_r": 479.57,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "start"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 331.67,
+    "every_year": 5,
+    "grid": [
+     {
+      "off": -0.25,
+      "start": -15,
+      "net_r": 368.03
+     },
+     {
+      "off": -0.25,
+      "start": 0,
+      "net_r": 379.18
+     },
+     {
+      "off": -0.25,
+      "start": 15,
+      "net_r": 331.67
+     },
+     {
+      "off": 0.0,
+      "start": -15,
+      "net_r": 469.77
+     },
+     {
+      "off": 0.0,
+      "start": 15,
+      "net_r": 430.53
+     },
+     {
+      "off": 0.25,
+      "start": -15,
+      "net_r": 606.83
+     },
+     {
+      "off": 0.25,
+      "start": 0,
+      "net_r": 611.06
+     },
+     {
+      "off": 0.25,
+      "start": 15,
+      "net_r": 544.39
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 115.03,
+      "unseen_r": 114.68
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 119.35,
+      "unseen_r": 84.19
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 142.91,
+      "unseen_r": 62.3
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": -15
+      },
+      "tuned_r_yr": 111.34,
+      "unseen_r": 18.91
+     }
+    ],
+    "tuned_r_yr": 122.16,
+    "unseen_r_yr": 71.51,
+    "efficiency": 0.585,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 2564,
+    "slots": 2,
+    "net_r_slot": 239.79,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0029,
+    "actual_dd_r": 10.61,
+    "median_dd_r": 7.55,
+    "p95_dd_r": 11.13,
+    "worst_dd_r": 20.08,
+    "risk_pct_to_pass": 1.35,
+    "passed": true,
+    "yearly": {
+     "2020": 31.1,
+     "2021": 12.79,
+     "2022": 68.03,
+     "2023": 59.37,
+     "2024": 38.01,
+     "2025": 26.74,
+     "2026": 3.76
+    }
+   },
+   "deflated_sharpe": {
+    "trials": 976,
+    "sharpe_annual": 2.36,
+    "value": 0.0,
+    "passed": false
+   },
+   "passed": 3,
+   "real_quotes": {
+    "sensitivity": {
+     "axes": [
+      "off",
+      "start"
+     ],
+     "profitable": 8,
+     "of": 8,
+     "min_r": 354.84,
+     "every_year": 7,
+     "grid": [
+      {
+       "off": -0.25,
+       "start": -15,
+       "net_r": 393.76
+      },
+      {
+       "off": -0.25,
+       "start": 0,
+       "net_r": 402.82
+      },
+      {
+       "off": -0.25,
+       "start": 15,
+       "net_r": 354.84
+      },
+      {
+       "off": 0.0,
+       "start": -15,
+       "net_r": 502.54
+      },
+      {
+       "off": 0.0,
+       "start": 15,
+       "net_r": 461.18
+      },
+      {
+       "off": 0.25,
+       "start": -15,
+       "net_r": 648.78
+      },
+      {
+       "off": 0.25,
+       "start": 0,
+       "net_r": 652.36
+      },
+      {
+       "off": 0.25,
+       "start": 15,
+       "net_r": 591.72
+      }
+     ],
+     "passed": true
+    },
+    "walk_forward": {
+     "years": [
+      {
+       "year": 2023,
+       "tuned_on": "2020-2022",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 122.25,
+       "unseen_r": 123.01
+      },
+      {
+       "year": 2024,
+       "tuned_on": "2021-2023",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 127.33,
+       "unseen_r": 94.1
+      },
+      {
+       "year": 2025,
+       "tuned_on": "2022-2024",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": 0
+       },
+       "tuned_r_yr": 151.12,
+       "unseen_r": 67.43
+      },
+      {
+       "year": 2026,
+       "tuned_on": "2023-2025",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": -15
+       },
+       "tuned_r_yr": 118.7,
+       "unseen_r": 21.74
+      }
+     ],
+     "tuned_r_yr": 129.85,
+     "unseen_r_yr": 78.2,
+     "efficiency": 0.602,
+     "passed": true
+    },
+    "reshuffle": {
+     "trades": 2564,
+     "slots": 2,
+     "net_r_slot": 255.39,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0021,
+     "actual_dd_r": 10.12,
+     "median_dd_r": 7.38,
+     "p95_dd_r": 10.86,
+     "worst_dd_r": 19.78,
+     "risk_pct_to_pass": 1.38,
+     "passed": true,
+     "yearly": {
+      "2020": 32.91,
+      "2021": 14.6,
+      "2022": 71.25,
+      "2023": 61.95,
+      "2024": 40.47,
+      "2025": 28.97,
+      "2026": 5.24
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.47,
+     "value": 0.0,
+     "passed": false
+    },
+    "passed": 3
+   },
+   "put_check": {
+    "reshuffle": {
+     "trades": 2564,
+     "slots": 2,
+     "net_r_slot": 256.66,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0024,
+     "actual_dd_r": 10.2,
+     "median_dd_r": 7.44,
+     "p95_dd_r": 10.94,
+     "worst_dd_r": 19.92,
+     "risk_pct_to_pass": 1.37,
+     "passed": true,
+     "yearly": {
+      "2020": 33.01,
+      "2021": 14.82,
+      "2022": 71.5,
+      "2023": 62.58,
+      "2024": 40.54,
+      "2025": 28.89,
+      "2026": 5.32
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.46,
+     "value": 0.0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "key": "N263",
+   "name": "Bought only: signed variation, overnight range, afternoon stretch and Keltner (three slots)",
+   "round": 18,
+   "net_r": 722.98,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "start"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 496.0,
+    "every_year": 5,
+    "grid": [
+     {
+      "off": -0.25,
+      "start": -15,
+      "net_r": 557.26
+     },
+     {
+      "off": -0.25,
+      "start": 0,
+      "net_r": 573.61
+     },
+     {
+      "off": -0.25,
+      "start": 15,
+      "net_r": 496.0
+     },
+     {
+      "off": 0.0,
+      "start": -15,
+      "net_r": 711.33
+     },
+     {
+      "off": 0.0,
+      "start": 15,
+      "net_r": 643.0
+     },
+     {
+      "off": 0.25,
+      "start": -15,
+      "net_r": 921.2
+     },
+     {
+      "off": 0.25,
+      "start": 0,
+      "net_r": 925.28
+     },
+     {
+      "off": 0.25,
+      "start": 15,
+      "net_r": 811.17
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 1.2,
+       "band": 0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 177.8,
+      "unseen_r": 182.93
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 1.0,
+       "band": 0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 177.69,
+      "unseen_r": 163.78
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 1.0,
+       "band": 0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 207.9,
+      "unseen_r": 88.76
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 1.0,
+       "band": 0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": -15
+      },
+      "tuned_r_yr": 172.11,
+      "unseen_r": 35.04
+     }
+    ],
+    "tuned_r_yr": 183.88,
+    "unseen_r_yr": 120.13,
+    "efficiency": 0.653,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 3747,
+    "slots": 3,
+    "net_r_slot": 240.99,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0,
+    "actual_dd_r": 12.99,
+    "median_dd_r": 5.33,
+    "p95_dd_r": 7.74,
+    "worst_dd_r": 13.55,
+    "risk_pct_to_pass": 1.94,
+    "passed": true,
+    "yearly": {
+     "2020": 34.64,
+     "2021": 19.78,
+     "2022": 56.08,
+     "2023": 58.25,
+     "2024": 40.93,
+     "2025": 26.22,
+     "2026": 5.09
+    }
+   },
+   "deflated_sharpe": {
+    "trials": 976,
+    "sharpe_annual": 2.36,
+    "value": 0.0,
+    "passed": false
+   },
+   "passed": 3,
+   "real_quotes": {
+    "sensitivity": {
+     "axes": [
+      "off",
+      "start"
+     ],
+     "profitable": 8,
+     "of": 8,
+     "min_r": 529.66,
+     "every_year": 7,
+     "grid": [
+      {
+       "off": -0.25,
+       "start": -15,
+       "net_r": 594.88
+      },
+      {
+       "off": -0.25,
+       "start": 0,
+       "net_r": 608.73
+      },
+      {
+       "off": -0.25,
+       "start": 15,
+       "net_r": 529.66
+      },
+      {
+       "off": 0.0,
+       "start": -15,
+       "net_r": 758.33
+      },
+      {
+       "off": 0.0,
+       "start": 15,
+       "net_r": 686.77
+      },
+      {
+       "off": 0.25,
+       "start": -15,
+       "net_r": 983.25
+      },
+      {
+       "off": 0.25,
+       "start": 0,
+       "net_r": 987.1
+      },
+      {
+       "off": 0.25,
+       "start": 15,
+       "net_r": 878.14
+      }
+     ],
+     "passed": true
+    },
+    "walk_forward": {
+     "years": [
+      {
+       "year": 2023,
+       "tuned_on": "2020-2022",
+       "pick": {
+        "ema": 1.2,
+        "band": 0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 188.93,
+       "unseen_r": 194.49
+      },
+      {
+       "year": 2024,
+       "tuned_on": "2021-2023",
+       "pick": {
+        "ema": 1.0,
+        "band": 0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 188.93,
+       "unseen_r": 180.57
+      },
+      {
+       "year": 2025,
+       "tuned_on": "2022-2024",
+       "pick": {
+        "ema": 1.0,
+        "band": 0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": 0
+       },
+       "tuned_r_yr": 220.08,
+       "unseen_r": 96.39
+      },
+      {
+       "year": 2026,
+       "tuned_on": "2023-2025",
+       "pick": {
+        "ema": 1.0,
+        "band": 0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": -15
+       },
+       "tuned_r_yr": 183.43,
+       "unseen_r": 39.69
+      }
+     ],
+     "tuned_r_yr": 195.34,
+     "unseen_r_yr": 130.5,
+     "efficiency": 0.668,
+     "passed": true
+    },
+    "reshuffle": {
+     "trades": 3747,
+     "slots": 3,
+     "net_r_slot": 256.11,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0,
+     "actual_dd_r": 12.56,
+     "median_dd_r": 5.21,
+     "p95_dd_r": 7.55,
+     "worst_dd_r": 13.15,
+     "risk_pct_to_pass": 1.99,
+     "passed": true,
+     "yearly": {
+      "2020": 36.48,
+      "2021": 21.67,
+      "2022": 59.03,
+      "2023": 60.59,
+      "2024": 43.31,
+      "2025": 28.46,
+      "2026": 6.57
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.46,
+     "value": 0.0,
+     "passed": false
+    },
+    "passed": 3
+   },
+   "put_check": {
+    "reshuffle": {
+     "trades": 3747,
+     "slots": 3,
+     "net_r_slot": 257.73,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0,
+     "actual_dd_r": 12.64,
+     "median_dd_r": 5.24,
+     "p95_dd_r": 7.59,
+     "worst_dd_r": 13.28,
+     "risk_pct_to_pass": 1.98,
+     "passed": true,
+     "yearly": {
+      "2020": 36.74,
+      "2021": 21.94,
+      "2022": 59.21,
+      "2023": 61.25,
+      "2024": 43.47,
+      "2025": 28.44,
+      "2026": 6.68
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.47,
+     "value": 0.0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "key": "N264",
+   "name": "Bought only: signed variation, acceptance, afternoon stretch and value area (three slots)",
+   "round": 18,
+   "net_r": 664.46,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "start"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 463.34,
+    "every_year": 5,
+    "grid": [
+     {
+      "off": -0.25,
+      "start": -15,
+      "net_r": 521.07
+     },
+     {
+      "off": -0.25,
+      "start": 0,
+      "net_r": 534.5
+     },
+     {
+      "off": -0.25,
+      "start": 15,
+      "net_r": 463.34
+     },
+     {
+      "off": 0.0,
+      "start": -15,
+      "net_r": 655.62
+     },
+     {
+      "off": 0.0,
+      "start": 15,
+      "net_r": 595.7
+     },
+     {
+      "off": 0.25,
+      "start": -15,
+      "net_r": 852.96
+     },
+     {
+      "off": 0.25,
+      "start": 0,
+      "net_r": 856.05
+     },
+     {
+      "off": 0.25,
+      "start": 15,
+      "net_r": 755.06
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 155.34,
+      "unseen_r": 147.46
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 157.19,
+      "unseen_r": 128.3
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 190.59,
+      "unseen_r": 90.55
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": 0
+      },
+      "tuned_r_yr": 151.37,
+      "unseen_r": 13.01
+     }
+    ],
+    "tuned_r_yr": 163.62,
+    "unseen_r_yr": 96.85,
+    "efficiency": 0.592,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 3392,
+    "slots": 3,
+    "net_r_slot": 221.49,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0,
+    "actual_dd_r": 8.75,
+    "median_dd_r": 5.07,
+    "p95_dd_r": 7.37,
+    "worst_dd_r": 12.96,
+    "risk_pct_to_pass": 2.03,
+    "passed": true,
+    "yearly": {
+     "2020": 29.18,
+     "2021": 16.27,
+     "2022": 57.74,
+     "2023": 51.67,
+     "2024": 36.89,
+     "2025": 24.62,
+     "2026": 5.11
+    }
+   },
+   "deflated_sharpe": {
+    "trials": 976,
+    "sharpe_annual": 2.42,
+    "value": 0.0,
+    "passed": false
+   },
+   "passed": 3,
+   "real_quotes": {
+    "sensitivity": {
+     "axes": [
+      "off",
+      "start"
+     ],
+     "profitable": 8,
+     "of": 8,
+     "min_r": 493.75,
+     "every_year": 7,
+     "grid": [
+      {
+       "off": -0.25,
+       "start": -15,
+       "net_r": 555.67
+      },
+      {
+       "off": -0.25,
+       "start": 0,
+       "net_r": 566.1
+      },
+      {
+       "off": -0.25,
+       "start": 15,
+       "net_r": 493.75
+      },
+      {
+       "off": 0.0,
+       "start": -15,
+       "net_r": 699.64
+      },
+      {
+       "off": 0.0,
+       "start": 15,
+       "net_r": 636.05
+      },
+      {
+       "off": 0.25,
+       "start": -15,
+       "net_r": 909.94
+      },
+      {
+       "off": 0.25,
+       "start": 0,
+       "net_r": 912.78
+      },
+      {
+       "off": 0.25,
+       "start": 15,
+       "net_r": 817.83
+      }
+     ],
+     "passed": true
+    },
+    "walk_forward": {
+     "years": [
+      {
+       "year": 2023,
+       "tuned_on": "2020-2022",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 165.16,
+       "unseen_r": 158.07
+      },
+      {
+       "year": 2024,
+       "tuned_on": "2021-2023",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 167.75,
+       "unseen_r": 142.15
+      },
+      {
+       "year": 2025,
+       "tuned_on": "2022-2024",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": 0
+       },
+       "tuned_r_yr": 201.6,
+       "unseen_r": 97.96
+      },
+      {
+       "year": 2026,
+       "tuned_on": "2023-2025",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": 0
+       },
+       "tuned_r_yr": 161.45,
+       "unseen_r": 16.58
+      }
+     ],
+     "tuned_r_yr": 173.99,
+     "unseen_r_yr": 105.9,
+     "efficiency": 0.609,
+     "passed": true
+    },
+    "reshuffle": {
+     "trades": 3392,
+     "slots": 3,
+     "net_r_slot": 235.33,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0,
+     "actual_dd_r": 8.48,
+     "median_dd_r": 4.95,
+     "p95_dd_r": 7.2,
+     "worst_dd_r": 12.76,
+     "risk_pct_to_pass": 2.08,
+     "passed": true,
+     "yearly": {
+      "2020": 30.74,
+      "2021": 17.95,
+      "2022": 60.57,
+      "2023": 53.86,
+      "2024": 39.11,
+      "2025": 26.65,
+      "2026": 6.44
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.53,
+     "value": 0.0,
+     "passed": false
+    },
+    "passed": 3
+   },
+   "put_check": {
+    "reshuffle": {
+     "trades": 3392,
+     "slots": 3,
+     "net_r_slot": 236.8,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0,
+     "actual_dd_r": 8.5,
+     "median_dd_r": 4.99,
+     "p95_dd_r": 7.24,
+     "worst_dd_r": 12.85,
+     "risk_pct_to_pass": 2.07,
+     "passed": true,
+     "yearly": {
+      "2020": 30.93,
+      "2021": 18.22,
+      "2022": 60.8,
+      "2023": 54.49,
+      "2024": 39.21,
+      "2025": 26.62,
+      "2026": 6.54
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.53,
+     "value": 0.0,
+     "passed": false
+    }
+   }
+  },
+  {
+   "key": "N265",
+   "name": "Bought only: signed variation with the gap, acceptance, stop-and-reverse and afternoon stretch (three slots)",
+   "round": 18,
+   "net_r": 670.8,
+   "sensitivity": {
+    "axes": [
+     "off",
+     "start"
+    ],
+    "profitable": 8,
+    "of": 8,
+    "min_r": 493.91,
+    "every_year": 6,
+    "grid": [
+     {
+      "off": -0.25,
+      "start": -15,
+      "net_r": 534.54
+     },
+     {
+      "off": -0.25,
+      "start": 0,
+      "net_r": 537.64
+     },
+     {
+      "off": -0.25,
+      "start": 15,
+      "net_r": 493.91
+     },
+     {
+      "off": 0.0,
+      "start": -15,
+      "net_r": 673.99
+     },
+     {
+      "off": 0.0,
+      "start": 15,
+      "net_r": 631.17
+     },
+     {
+      "off": 0.25,
+      "start": -15,
+      "net_r": 841.77
+     },
+     {
+      "off": 0.25,
+      "start": 0,
+      "net_r": 828.3
+     },
+     {
+      "off": 0.25,
+      "start": 15,
+      "net_r": 770.36
+     }
+    ],
+    "passed": true
+   },
+   "walk_forward": {
+    "years": [
+     {
+      "year": 2023,
+      "tuned_on": "2020-2022",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 161.0,
+      "unseen_r": 145.46
+     },
+     {
+      "year": 2024,
+      "tuned_on": "2021-2023",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:55",
+       "start": 0
+      },
+      "tuned_r_yr": 157.18,
+      "unseen_r": 123.73
+     },
+     {
+      "year": 2025,
+      "tuned_on": "2022-2024",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": -15
+      },
+      "tuned_r_yr": 176.01,
+      "unseen_r": 102.1
+     },
+     {
+      "year": 2026,
+      "tuned_on": "2023-2025",
+      "pick": {
+       "ema": 0.8,
+       "band": -0.25,
+       "off": 0.25,
+       "exit": "15:30",
+       "start": -15
+      },
+      "tuned_r_yr": 142.73,
+      "unseen_r": 17.95
+     }
+    ],
+    "tuned_r_yr": 159.23,
+    "unseen_r_yr": 99.38,
+    "efficiency": 0.624,
+    "passed": true
+   },
+   "reshuffle": {
+    "trades": 3783,
+    "slots": 3,
+    "net_r_slot": 223.6,
+    "shuffles": 20000,
+    "limit_r": 15.0,
+    "past_limit": 0.0001,
+    "actual_dd_r": 9.09,
+    "median_dd_r": 5.65,
+    "p95_dd_r": 8.21,
+    "worst_dd_r": 15.85,
+    "risk_pct_to_pass": 1.83,
+    "passed": true,
+    "yearly": {
+     "2020": 30.95,
+     "2021": 24.42,
+     "2022": 54.84,
+     "2023": 46.08,
+     "2024": 38.1,
+     "2025": 27.24,
+     "2026": 1.97
+    }
+   },
+   "deflated_sharpe": {
+    "trials": 976,
+    "sharpe_annual": 2.5,
+    "value": 0.0,
+    "passed": false
+   },
+   "passed": 3,
+   "real_quotes": {
+    "sensitivity": {
+     "axes": [
+      "off",
+      "start"
+     ],
+     "profitable": 8,
+     "of": 8,
+     "min_r": 534.18,
+     "every_year": 7,
+     "grid": [
+      {
+       "off": -0.25,
+       "start": -15,
+       "net_r": 577.03
+      },
+      {
+       "off": -0.25,
+       "start": 0,
+       "net_r": 578.37
+      },
+      {
+       "off": -0.25,
+       "start": 15,
+       "net_r": 534.18
+      },
+      {
+       "off": 0.0,
+       "start": -15,
+       "net_r": 724.1
+      },
+      {
+       "off": 0.0,
+       "start": 15,
+       "net_r": 679.62
+      },
+      {
+       "off": 0.25,
+       "start": -15,
+       "net_r": 893.67
+      },
+      {
+       "off": 0.25,
+       "start": 0,
+       "net_r": 880.84
+      },
+      {
+       "off": 0.25,
+       "start": 15,
+       "net_r": 826.9
+      }
+     ],
+     "passed": true
+    },
+    "walk_forward": {
+     "years": [
+      {
+       "year": 2023,
+       "tuned_on": "2020-2022",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 170.27,
+       "unseen_r": 154.29
+      },
+      {
+       "year": 2024,
+       "tuned_on": "2021-2023",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:55",
+        "start": 0
+       },
+       "tuned_r_yr": 166.57,
+       "unseen_r": 134.59
+      },
+      {
+       "year": 2025,
+       "tuned_on": "2022-2024",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": -15
+       },
+       "tuned_r_yr": 185.06,
+       "unseen_r": 109.51
+      },
+      {
+       "year": 2026,
+       "tuned_on": "2023-2025",
+       "pick": {
+        "ema": 0.8,
+        "band": -0.25,
+        "off": 0.25,
+        "exit": "15:30",
+        "start": -15
+       },
+       "tuned_r_yr": 151.01,
+       "unseen_r": 22.85
+      }
+     ],
+     "tuned_r_yr": 168.23,
+     "unseen_r_yr": 107.55,
+     "efficiency": 0.639,
+     "passed": true
+    },
+    "reshuffle": {
+     "trades": 3783,
+     "slots": 3,
+     "net_r_slot": 240.01,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0001,
+     "actual_dd_r": 8.56,
+     "median_dd_r": 5.48,
+     "p95_dd_r": 7.93,
+     "worst_dd_r": 15.47,
+     "risk_pct_to_pass": 1.89,
+     "passed": true,
+     "yearly": {
+      "2020": 32.97,
+      "2021": 26.54,
+      "2022": 58.1,
+      "2023": 48.29,
+      "2024": 40.7,
+      "2025": 29.63,
+      "2026": 3.79
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.64,
+     "value": 0.0,
+     "passed": false
+    },
+    "passed": 3
+   },
+   "put_check": {
+    "reshuffle": {
+     "trades": 3783,
+     "slots": 3,
+     "net_r_slot": 243.4,
+     "shuffles": 20000,
+     "limit_r": 15.0,
+     "past_limit": 0.0001,
+     "actual_dd_r": 8.47,
+     "median_dd_r": 5.47,
+     "p95_dd_r": 7.91,
+     "worst_dd_r": 15.47,
+     "risk_pct_to_pass": 1.9,
+     "passed": true,
+     "yearly": {
+      "2020": 33.43,
+      "2021": 27.13,
+      "2022": 58.51,
+      "2023": 49.16,
+      "2024": 41.14,
+      "2025": 29.99,
+      "2026": 4.04
+     }
+    },
+    "deflated_sharpe": {
+     "trials": 976,
+     "sharpe_annual": 2.66,
      "value": 0.0,
      "passed": false
     }
@@ -32108,7 +35358,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.91,
     "value": 0.0,
     "passed": false
@@ -32252,7 +35502,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.99,
      "value": 0.0,
      "passed": false
@@ -32284,7 +35534,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.84,
      "value": 0.0,
      "passed": false
@@ -32433,7 +35683,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.85,
     "value": 0.0,
     "passed": false
@@ -32577,7 +35827,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.94,
      "value": 0.0,
      "passed": false
@@ -32609,7 +35859,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.79,
      "value": 0.0,
      "passed": false
@@ -32758,7 +36008,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.82,
     "value": 0.0,
     "passed": false
@@ -32902,7 +36152,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.9,
      "value": 0.0,
      "passed": false
@@ -32934,7 +36184,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.76,
      "value": 0.0,
      "passed": false
@@ -33083,7 +36333,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.82,
     "value": 0.0,
     "passed": false
@@ -33227,7 +36477,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.91,
      "value": 0.0,
      "passed": false
@@ -33259,7 +36509,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.76,
      "value": 0.0,
      "passed": false
@@ -33408,7 +36658,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.76,
     "value": 0.0,
     "passed": false
@@ -33552,7 +36802,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.86,
      "value": 0.0,
      "passed": false
@@ -33584,7 +36834,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.7,
      "value": 0.0,
      "passed": false
@@ -33733,7 +36983,7 @@
     }
    },
    "deflated_sharpe": {
-    "trials": 822,
+    "trials": 976,
     "sharpe_annual": 1.76,
     "value": 0.0,
     "passed": false
@@ -33877,7 +37127,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.85,
      "value": 0.0,
      "passed": false
@@ -33909,7 +37159,7 @@
      }
     },
     "deflated_sharpe": {
-     "trials": 822,
+     "trials": 976,
      "sharpe_annual": 1.69,
      "value": 0.0,
      "passed": false
