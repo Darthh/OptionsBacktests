@@ -3,8 +3,8 @@
   "2020-01-01",
   "2026-11-30"
  ],
- "trials": 976,
- "every_run": 28678,
+ "trials": 1049,
+ "every_run": 31181,
  "limit_pct": 15.0,
  "risk_pct": 1.0,
  "shuffles": 20000,
@@ -18,13 +18,21 @@
  ],
  "ranking": [
   "N251",
+  "N267",
+  "N268",
+  "N270",
   "N252",
   "N253",
+  "N271",
   "N241",
+  "N272",
+  "N273",
   "N242",
   "N254",
   "N263",
   "N262",
+  "N274",
+  "N275",
   "N244",
   "N265",
   "N255",
@@ -85,7 +93,7 @@
   "N51": 3,
   "N52": 0,
   "N53": 3,
-  "N54": 5,
+  "N54": 4,
   "N55": 4,
   "N56": 5,
   "N57": 6,
@@ -227,7 +235,17 @@
   "N262": 9,
   "N263": 9,
   "N264": 9,
-  "N265": 9
+  "N265": 9,
+  "N266": 8,
+  "N267": 9,
+  "N268": 9,
+  "N269": 8,
+  "N270": 9,
+  "N271": 9,
+  "N272": 9,
+  "N273": 9,
+  "N274": 9,
+  "N275": 9
  },
  "strategies": {
   "N231": {
@@ -1174,7 +1192,7 @@
       "p95": 13.99
      },
      "dsr_luck": 0.999,
-     "dsr_luck_every_run": 0.989,
+     "dsr_luck_every_run": 0.988,
      "dsr_scorecard": 0.0,
      "dsr_same_window": 0.0,
      "unseen": {
@@ -1805,7 +1823,7 @@
       "p95": 14.78
      },
      "dsr_luck": 0.992,
-     "dsr_luck_every_run": 0.921,
+     "dsr_luck_every_run": 0.917,
      "dsr_scorecard": 0.0,
      "dsr_same_window": 0.0,
      "unseen": {
@@ -2085,7 +2103,7 @@
       "p95": 13.95
      },
      "dsr_luck": 0.999,
-     "dsr_luck_every_run": 0.978,
+     "dsr_luck_every_run": 0.977,
      "dsr_scorecard": 0.0,
      "dsr_same_window": 0.0,
      "unseen": {
@@ -2365,7 +2383,7 @@
       "p95": 13.88
      },
      "dsr_luck": 0.999,
-     "dsr_luck_every_run": 0.982,
+     "dsr_luck_every_run": 0.981,
      "dsr_scorecard": 0.0,
      "dsr_same_window": 0.0,
      "unseen": {
@@ -2651,8 +2669,8 @@
       "past": 0.0334,
       "p95": 14.33
      },
-     "dsr_luck": 0.996,
-     "dsr_luck_every_run": 0.948,
+     "dsr_luck": 0.995,
+     "dsr_luck_every_run": 0.946,
      "dsr_scorecard": 0.0,
      "dsr_same_window": 0.0,
      "unseen": {
@@ -2900,7 +2918,7 @@
       "p95": 13.78
      },
      "dsr_luck": 0.999,
-     "dsr_luck_every_run": 0.981,
+     "dsr_luck_every_run": 0.98,
      "dsr_scorecard": 0.0,
      "dsr_same_window": 0.0,
      "unseen": {
@@ -3148,7 +3166,7 @@
       "p95": 13.82
      },
      "dsr_luck": 0.999,
-     "dsr_luck_every_run": 0.983,
+     "dsr_luck_every_run": 0.982,
      "dsr_scorecard": 0.0,
      "dsr_same_window": 0.0,
      "unseen": {
@@ -3402,8 +3420,8 @@
       "past": 0.008,
       "p95": 12.31
      },
-     "dsr_luck": 0.995,
-     "dsr_luck_every_run": 0.943,
+     "dsr_luck": 0.994,
+     "dsr_luck_every_run": 0.94,
      "dsr_scorecard": 0.0,
      "dsr_same_window": 0.0,
      "unseen": {
@@ -3666,8 +3684,8 @@
       "past": 0.0051,
       "p95": 11.93
      },
-     "dsr_luck": 0.999,
-     "dsr_luck_every_run": 0.977,
+     "dsr_luck": 0.998,
+     "dsr_luck_every_run": 0.976,
      "dsr_scorecard": 0.0,
      "dsr_same_window": 0.0,
      "unseen": {
@@ -3931,7 +3949,7 @@
       "p95": 11.93
      },
      "dsr_luck": 0.999,
-     "dsr_luck_every_run": 0.98,
+     "dsr_luck_every_run": 0.978,
      "dsr_scorecard": 0.0,
      "dsr_same_window": 0.0,
      "unseen": {
@@ -8846,7 +8864,7 @@
      },
      "dsr_luck": 1.0,
      "dsr_luck_every_run": 1.0,
-     "dsr_scorecard": 0.0,
+     "dsr_scorecard": 0.001,
      "dsr_same_window": 0.0,
      "unseen": {
       "to": "2026-12-08",
@@ -9110,7 +9128,7 @@
      },
      "dsr_luck": 1.0,
      "dsr_luck_every_run": 1.0,
-     "dsr_scorecard": 0.0,
+     "dsr_scorecard": 0.001,
      "dsr_same_window": 0.0,
      "unseen": {
       "to": "2026-12-08",
@@ -14966,7 +14984,7 @@
       "p95": 12.69
      },
      "dsr_luck": 1.0,
-     "dsr_luck_every_run": 0.998,
+     "dsr_luck_every_run": 0.997,
      "dsr_scorecard": 0.0,
      "dsr_same_window": 0.0,
      "unseen": {
@@ -16951,6 +16969,8798 @@
       "tuned_r_yr": 169.08,
       "unseen_r_yr": 108.44,
       "efficiency": 0.641,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "passes": 15
+  },
+  "N267": {
+   "name": "Hawkes jumps, checklist stretch and afternoon signed variation (two slots)",
+   "slots": 2,
+   "prices": {
+    "model": {
+     "net_r_slot": 258.33,
+     "yearly": {
+      "2020": 38.96,
+      "2021": 21.07,
+      "2022": 63.68,
+      "2023": 49.0,
+      "2024": 42.86,
+      "2025": 31.91,
+      "2026": 10.85
+     },
+     "sharpe": 2.48,
+     "shuffle_trades": {
+      "past": 0.0003,
+      "p95": 9.86
+     },
+     "shuffle_days": {
+      "past": 0.0425,
+      "p95": 14.72
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.998,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 3,
+      "r_slot": -0.01
+     },
+     "nudged": {
+      "n": 52,
+      "profitable": 52,
+      "lowest": 222.28,
+      "lowest_setting": "Hawkes jumps: Choppiness Index down",
+      "each": [
+       [
+        "Hawkes jumps: strike 0.25 moves down",
+        237.17
+       ],
+       [
+        "Hawkes jumps: strike 0.25 moves up",
+        285.0
+       ],
+       [
+        "Hawkes jumps: exit 25 minutes down",
+        235.66
+       ],
+       [
+        "Hawkes jumps: exit 25 minutes up",
+        264.25
+       ],
+       [
+        "Hawkes jumps: first entry down",
+        260.82
+       ],
+       [
+        "Hawkes jumps: first entry up",
+        242.7
+       ],
+       [
+        "Hawkes jumps: last signal down",
+        260.62
+       ],
+       [
+        "Hawkes jumps: last signal up",
+        258.65
+       ],
+       [
+        "Hawkes jumps: half down",
+        260.7
+       ],
+       [
+        "Hawkes jumps: half up",
+        250.06
+       ],
+       [
+        "Hawkes jumps: edge down",
+        267.66
+       ],
+       [
+        "Hawkes jumps: edge up",
+        245.13
+       ],
+       [
+        "Hawkes jumps: k down",
+        261.53
+       ],
+       [
+        "Hawkes jumps: k up",
+        259.29
+       ],
+       [
+        "Hawkes jumps: look down",
+        255.63
+       ],
+       [
+        "Hawkes jumps: look up",
+        257.23
+       ],
+       [
+        "Hawkes jumps: Choppiness Index down",
+        222.28
+       ],
+       [
+        "Hawkes jumps: Choppiness Index up",
+        258.87
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        245.39
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        280.26
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        247.19
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        254.92
+       ],
+       [
+        "Crabel stretch: first entry down",
+        261.91
+       ],
+       [
+        "Crabel stretch: first entry up",
+        254.83
+       ],
+       [
+        "Crabel stretch: last signal down",
+        257.72
+       ],
+       [
+        "Crabel stretch: last signal up",
+        258.58
+       ],
+       [
+        "Crabel stretch: n down",
+        260.48
+       ],
+       [
+        "Crabel stretch: n up",
+        259.91
+       ],
+       [
+        "Crabel stretch: k down",
+        270.52
+       ],
+       [
+        "Crabel stretch: k up",
+        248.65
+       ],
+       [
+        "Crabel stretch: checklist, how many down",
+        253.21
+       ],
+       [
+        "Crabel stretch: checklist, how many up",
+        231.66
+       ],
+       [
+        "Crabel stretch: checklist, Choppiness Index down",
+        241.57
+       ],
+       [
+        "Crabel stretch: checklist, Choppiness Index up",
+        264.14
+       ],
+       [
+        "Crabel stretch: checklist, trend sessions down",
+        255.9
+       ],
+       [
+        "Crabel stretch: checklist, trend sessions up",
+        260.02
+       ],
+       [
+        "Crabel stretch: checklist, realised variance down",
+        255.46
+       ],
+       [
+        "Crabel stretch: checklist, realised variance up",
+        254.22
+       ],
+       [
+        "signed variation: strike 0.25 moves down",
+        241.31
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        288.58
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        223.81
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        259.64
+       ],
+       [
+        "signed variation: first entry down",
+        260.49
+       ],
+       [
+        "signed variation: first entry up",
+        252.86
+       ],
+       [
+        "signed variation: last signal down",
+        251.48
+       ],
+       [
+        "signed variation: last signal up",
+        257.67
+       ],
+       [
+        "signed variation: half down",
+        261.34
+       ],
+       [
+        "signed variation: half up",
+        249.48
+       ],
+       [
+        "signed variation: edge down",
+        262.0
+       ],
+       [
+        "signed variation: edge up",
+        252.06
+       ],
+       [
+        "signed variation: k down",
+        263.66
+       ],
+       [
+        "signed variation: k up",
+        256.04
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 128.89,
+        "unseen_r": 100.76
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 124.0,
+        "unseen_r": 130.35
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 141.58,
+        "unseen_r": 76.3
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 119.25,
+        "unseen_r": 31.13
+       }
+      ],
+      "tuned_r_yr": 128.43,
+      "unseen_r_yr": 86.44,
+      "efficiency": 0.673,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 274.62,
+     "yearly": {
+      "2020": 40.95,
+      "2021": 22.76,
+      "2022": 67.08,
+      "2023": 51.39,
+      "2024": 45.56,
+      "2025": 34.16,
+      "2026": 12.72
+     },
+     "sharpe": 2.59,
+     "shuffle_trades": {
+      "past": 0.0001,
+      "p95": 9.66
+     },
+     "shuffle_days": {
+      "past": 0.0351,
+      "p95": 14.4
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.999,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 3,
+      "r_slot": 0.0
+     },
+     "nudged": {
+      "n": 52,
+      "profitable": 52,
+      "lowest": 235.65,
+      "lowest_setting": "Hawkes jumps: Choppiness Index down",
+      "each": [
+       [
+        "Hawkes jumps: strike 0.25 moves down",
+        252.27
+       ],
+       [
+        "Hawkes jumps: strike 0.25 moves up",
+        303.23
+       ],
+       [
+        "Hawkes jumps: exit 25 minutes down",
+        251.11
+       ],
+       [
+        "Hawkes jumps: exit 25 minutes up",
+        281.37
+       ],
+       [
+        "Hawkes jumps: first entry down",
+        278.06
+       ],
+       [
+        "Hawkes jumps: first entry up",
+        258.18
+       ],
+       [
+        "Hawkes jumps: last signal down",
+        276.91
+       ],
+       [
+        "Hawkes jumps: last signal up",
+        275.02
+       ],
+       [
+        "Hawkes jumps: half down",
+        277.29
+       ],
+       [
+        "Hawkes jumps: half up",
+        266.11
+       ],
+       [
+        "Hawkes jumps: edge down",
+        284.64
+       ],
+       [
+        "Hawkes jumps: edge up",
+        260.65
+       ],
+       [
+        "Hawkes jumps: k down",
+        277.93
+       ],
+       [
+        "Hawkes jumps: k up",
+        275.51
+       ],
+       [
+        "Hawkes jumps: look down",
+        271.79
+       ],
+       [
+        "Hawkes jumps: look up",
+        273.52
+       ],
+       [
+        "Hawkes jumps: Choppiness Index down",
+        235.65
+       ],
+       [
+        "Hawkes jumps: Choppiness Index up",
+        277.11
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        260.96
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        297.7
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        263.06
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        271.53
+       ],
+       [
+        "Crabel stretch: first entry down",
+        278.43
+       ],
+       [
+        "Crabel stretch: first entry up",
+        270.91
+       ],
+       [
+        "Crabel stretch: last signal down",
+        274.0
+       ],
+       [
+        "Crabel stretch: last signal up",
+        274.91
+       ],
+       [
+        "Crabel stretch: n down",
+        276.8
+       ],
+       [
+        "Crabel stretch: n up",
+        276.24
+       ],
+       [
+        "Crabel stretch: k down",
+        287.17
+       ],
+       [
+        "Crabel stretch: k up",
+        264.57
+       ],
+       [
+        "Crabel stretch: checklist, how many down",
+        272.04
+       ],
+       [
+        "Crabel stretch: checklist, how many up",
+        246.04
+       ],
+       [
+        "Crabel stretch: checklist, Choppiness Index down",
+        256.59
+       ],
+       [
+        "Crabel stretch: checklist, Choppiness Index up",
+        281.02
+       ],
+       [
+        "Crabel stretch: checklist, trend sessions down",
+        272.21
+       ],
+       [
+        "Crabel stretch: checklist, trend sessions up",
+        276.35
+       ],
+       [
+        "Crabel stretch: checklist, realised variance down",
+        271.06
+       ],
+       [
+        "Crabel stretch: checklist, realised variance up",
+        270.71
+       ],
+       [
+        "signed variation: strike 0.25 moves down",
+        255.44
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        309.11
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        238.15
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        277.21
+       ],
+       [
+        "signed variation: first entry down",
+        276.64
+       ],
+       [
+        "signed variation: first entry up",
+        269.03
+       ],
+       [
+        "signed variation: last signal down",
+        267.13
+       ],
+       [
+        "signed variation: last signal up",
+        274.21
+       ],
+       [
+        "signed variation: half down",
+        277.78
+       ],
+       [
+        "signed variation: half up",
+        265.07
+       ],
+       [
+        "signed variation: edge down",
+        278.46
+       ],
+       [
+        "signed variation: edge up",
+        267.39
+       ],
+       [
+        "signed variation: k down",
+        279.99
+       ],
+       [
+        "signed variation: k up",
+        272.06
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 136.82,
+        "unseen_r": 108.45
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 132.13,
+        "unseen_r": 141.89
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 150.27,
+        "unseen_r": 82.56
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 127.27,
+        "unseen_r": 35.38
+       }
+      ],
+      "tuned_r_yr": 136.62,
+      "unseen_r_yr": 94.03,
+      "efficiency": 0.688,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 276.11,
+     "yearly": {
+      "2020": 41.16,
+      "2021": 23.07,
+      "2022": 67.3,
+      "2023": 51.84,
+      "2024": 45.7,
+      "2025": 34.16,
+      "2026": 12.87
+     },
+     "sharpe": 2.59,
+     "shuffle_trades": {
+      "past": 0.0002,
+      "p95": 9.73
+     },
+     "shuffle_days": {
+      "past": 0.0372,
+      "p95": 14.5
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.999,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 3,
+      "r_slot": -0.0
+     },
+     "nudged": {
+      "n": 52,
+      "profitable": 52,
+      "lowest": 236.71,
+      "lowest_setting": "Hawkes jumps: Choppiness Index down",
+      "each": [
+       [
+        "Hawkes jumps: strike 0.25 moves down",
+        256.08
+       ],
+       [
+        "Hawkes jumps: strike 0.25 moves up",
+        303.33
+       ],
+       [
+        "Hawkes jumps: exit 25 minutes down",
+        252.0
+       ],
+       [
+        "Hawkes jumps: exit 25 minutes up",
+        283.83
+       ],
+       [
+        "Hawkes jumps: first entry down",
+        279.75
+       ],
+       [
+        "Hawkes jumps: first entry up",
+        259.49
+       ],
+       [
+        "Hawkes jumps: last signal down",
+        278.45
+       ],
+       [
+        "Hawkes jumps: last signal up",
+        276.5
+       ],
+       [
+        "Hawkes jumps: half down",
+        278.79
+       ],
+       [
+        "Hawkes jumps: half up",
+        267.65
+       ],
+       [
+        "Hawkes jumps: edge down",
+        286.24
+       ],
+       [
+        "Hawkes jumps: edge up",
+        262.17
+       ],
+       [
+        "Hawkes jumps: k down",
+        279.5
+       ],
+       [
+        "Hawkes jumps: k up",
+        276.96
+       ],
+       [
+        "Hawkes jumps: look down",
+        273.36
+       ],
+       [
+        "Hawkes jumps: look up",
+        275.1
+       ],
+       [
+        "Hawkes jumps: Choppiness Index down",
+        236.71
+       ],
+       [
+        "Hawkes jumps: Choppiness Index up",
+        279.12
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        264.1
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        298.09
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        264.15
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        273.54
+       ],
+       [
+        "Crabel stretch: first entry down",
+        279.95
+       ],
+       [
+        "Crabel stretch: first entry up",
+        272.34
+       ],
+       [
+        "Crabel stretch: last signal down",
+        275.49
+       ],
+       [
+        "Crabel stretch: last signal up",
+        276.4
+       ],
+       [
+        "Crabel stretch: n down",
+        278.33
+       ],
+       [
+        "Crabel stretch: n up",
+        277.75
+       ],
+       [
+        "Crabel stretch: k down",
+        288.93
+       ],
+       [
+        "Crabel stretch: k up",
+        265.9
+       ],
+       [
+        "Crabel stretch: checklist, how many down",
+        273.57
+       ],
+       [
+        "Crabel stretch: checklist, how many up",
+        247.3
+       ],
+       [
+        "Crabel stretch: checklist, Choppiness Index down",
+        257.97
+       ],
+       [
+        "Crabel stretch: checklist, Choppiness Index up",
+        282.49
+       ],
+       [
+        "Crabel stretch: checklist, trend sessions down",
+        273.67
+       ],
+       [
+        "Crabel stretch: checklist, trend sessions up",
+        277.86
+       ],
+       [
+        "Crabel stretch: checklist, realised variance down",
+        272.64
+       ],
+       [
+        "Crabel stretch: checklist, realised variance up",
+        272.15
+       ],
+       [
+        "signed variation: strike 0.25 moves down",
+        258.72
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        309.34
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        239.14
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        279.9
+       ],
+       [
+        "signed variation: first entry down",
+        278.21
+       ],
+       [
+        "signed variation: first entry up",
+        270.57
+       ],
+       [
+        "signed variation: last signal down",
+        268.7
+       ],
+       [
+        "signed variation: last signal up",
+        275.69
+       ],
+       [
+        "signed variation: half down",
+        279.44
+       ],
+       [
+        "signed variation: half up",
+        266.7
+       ],
+       [
+        "signed variation: edge down",
+        280.02
+       ],
+       [
+        "signed variation: edge up",
+        268.98
+       ],
+       [
+        "signed variation: k down",
+        281.46
+       ],
+       [
+        "signed variation: k up",
+        273.66
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 137.09,
+        "unseen_r": 109.07
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 132.52,
+        "unseen_r": 142.6
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 149.89,
+        "unseen_r": 81.65
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 126.85,
+        "unseen_r": 34.89
+       }
+      ],
+      "tuned_r_yr": 136.59,
+      "unseen_r_yr": 94.01,
+      "efficiency": 0.688,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "passes": 15
+  },
+  "N268": {
+   "name": "Signed variation, checklist stop-and-reverse and afternoon stretch (two slots)",
+   "slots": 2,
+   "prices": {
+    "model": {
+     "net_r_slot": 256.55,
+     "yearly": {
+      "2020": 36.97,
+      "2021": 19.29,
+      "2022": 63.91,
+      "2023": 54.86,
+      "2024": 43.84,
+      "2025": 32.89,
+      "2026": 4.78
+     },
+     "sharpe": 2.49,
+     "shuffle_trades": {
+      "past": 0.0008,
+      "p95": 10.15
+     },
+     "shuffle_days": {
+      "past": 0.0444,
+      "p95": 14.78
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.998,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 5,
+      "r_slot": 1.32
+     },
+     "nudged": {
+      "n": 50,
+      "profitable": 50,
+      "lowest": 212.39,
+      "lowest_setting": "signed variation: Choppiness Index down",
+      "each": [
+       [
+        "signed variation: strike 0.25 moves down",
+        233.27
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        298.08
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        229.44
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        256.63
+       ],
+       [
+        "signed variation: first entry down",
+        256.11
+       ],
+       [
+        "signed variation: first entry up",
+        236.65
+       ],
+       [
+        "signed variation: last signal down",
+        257.71
+       ],
+       [
+        "signed variation: last signal up",
+        256.65
+       ],
+       [
+        "signed variation: half down",
+        255.25
+       ],
+       [
+        "signed variation: half up",
+        252.21
+       ],
+       [
+        "signed variation: edge down",
+        251.87
+       ],
+       [
+        "signed variation: edge up",
+        254.28
+       ],
+       [
+        "signed variation: k down",
+        259.71
+       ],
+       [
+        "signed variation: k up",
+        255.18
+       ],
+       [
+        "signed variation: Choppiness Index down",
+        212.39
+       ],
+       [
+        "signed variation: Choppiness Index up",
+        258.62
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        244.49
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        273.47
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        248.75
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        256.56
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        253.25
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        252.92
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        256.81
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        256.76
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        256.96
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        255.32
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        257.42
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        257.47
+       ],
+       [
+        "stop-and-reverse: every down",
+        256.65
+       ],
+       [
+        "stop-and-reverse: every up",
+        254.84
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        257.17
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        243.14
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        247.59
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        263.94
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        253.74
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        256.51
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        253.94
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        261.78
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        244.25
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        275.78
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        229.84
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        253.91
+       ],
+       [
+        "Crabel stretch: first entry down",
+        254.13
+       ],
+       [
+        "Crabel stretch: first entry up",
+        249.77
+       ],
+       [
+        "Crabel stretch: last signal down",
+        253.75
+       ],
+       [
+        "Crabel stretch: last signal up",
+        258.36
+       ],
+       [
+        "Crabel stretch: n down",
+        259.34
+       ],
+       [
+        "Crabel stretch: n up",
+        257.11
+       ],
+       [
+        "Crabel stretch: k down",
+        255.96
+       ],
+       [
+        "Crabel stretch: k up",
+        248.7
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 116.72,
+        "unseen_r": 120.12
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 119.71,
+        "unseen_r": 119.83
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 145.55,
+        "unseen_r": 80.3
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 121.04,
+        "unseen_r": 9.32
+       }
+      ],
+      "tuned_r_yr": 125.76,
+      "unseen_r_yr": 84.15,
+      "efficiency": 0.669,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 271.68,
+     "yearly": {
+      "2020": 38.65,
+      "2021": 20.96,
+      "2022": 67.21,
+      "2023": 57.03,
+      "2024": 46.15,
+      "2025": 35.27,
+      "2026": 6.41
+     },
+     "sharpe": 2.59,
+     "shuffle_trades": {
+      "past": 0.0004,
+      "p95": 9.94
+     },
+     "shuffle_days": {
+      "past": 0.0363,
+      "p95": 14.43
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.999,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 5,
+      "r_slot": 1.34
+     },
+     "nudged": {
+      "n": 50,
+      "profitable": 50,
+      "lowest": 223.41,
+      "lowest_setting": "signed variation: Choppiness Index down",
+      "each": [
+       [
+        "signed variation: strike 0.25 moves down",
+        246.9
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        316.16
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        243.51
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        272.56
+       ],
+       [
+        "signed variation: first entry down",
+        272.05
+       ],
+       [
+        "signed variation: first entry up",
+        250.98
+       ],
+       [
+        "signed variation: last signal down",
+        272.77
+       ],
+       [
+        "signed variation: last signal up",
+        271.86
+       ],
+       [
+        "signed variation: half down",
+        270.53
+       ],
+       [
+        "signed variation: half up",
+        267.07
+       ],
+       [
+        "signed variation: edge down",
+        267.12
+       ],
+       [
+        "signed variation: edge up",
+        269.03
+       ],
+       [
+        "signed variation: k down",
+        274.87
+       ],
+       [
+        "signed variation: k up",
+        270.15
+       ],
+       [
+        "signed variation: Choppiness Index down",
+        223.41
+       ],
+       [
+        "signed variation: Choppiness Index up",
+        276.05
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        259.17
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        288.45
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        263.53
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        271.96
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        268.86
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        268.15
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        271.94
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        271.9
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        272.16
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        270.34
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        272.55
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        272.63
+       ],
+       [
+        "stop-and-reverse: every down",
+        271.68
+       ],
+       [
+        "stop-and-reverse: every up",
+        269.92
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        275.81
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        257.48
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        262.0
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        279.96
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        268.89
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        271.64
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        268.69
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        277.27
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        258.22
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        292.07
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        243.58
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        270.24
+       ],
+       [
+        "Crabel stretch: first entry down",
+        269.1
+       ],
+       [
+        "Crabel stretch: first entry up",
+        264.9
+       ],
+       [
+        "Crabel stretch: last signal down",
+        268.75
+       ],
+       [
+        "Crabel stretch: last signal up",
+        273.78
+       ],
+       [
+        "Crabel stretch: n down",
+        274.52
+       ],
+       [
+        "Crabel stretch: n up",
+        272.16
+       ],
+       [
+        "Crabel stretch: k down",
+        271.52
+       ],
+       [
+        "Crabel stretch: k up",
+        263.71
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 122.99,
+        "unseen_r": 126.66
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 126.31,
+        "unseen_r": 129.68
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 152.85,
+        "unseen_r": 85.69
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 127.87,
+        "unseen_r": 12.16
+       }
+      ],
+      "tuned_r_yr": 132.5,
+      "unseen_r_yr": 90.43,
+      "efficiency": 0.682,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 274.24,
+     "yearly": {
+      "2020": 39.05,
+      "2021": 21.29,
+      "2022": 67.53,
+      "2023": 57.81,
+      "2024": 46.44,
+      "2025": 35.47,
+      "2026": 6.64
+     },
+     "sharpe": 2.6,
+     "shuffle_trades": {
+      "past": 0.0004,
+      "p95": 9.97
+     },
+     "shuffle_days": {
+      "past": 0.0377,
+      "p95": 14.48
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.999,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 5,
+      "r_slot": 1.36
+     },
+     "nudged": {
+      "n": 50,
+      "profitable": 50,
+      "lowest": 225.7,
+      "lowest_setting": "signed variation: Choppiness Index down",
+      "each": [
+       [
+        "signed variation: strike 0.25 moves down",
+        252.11
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        317.1
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        245.43
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        276.24
+       ],
+       [
+        "signed variation: first entry down",
+        274.77
+       ],
+       [
+        "signed variation: first entry up",
+        253.31
+       ],
+       [
+        "signed variation: last signal down",
+        275.43
+       ],
+       [
+        "signed variation: last signal up",
+        274.39
+       ],
+       [
+        "signed variation: half down",
+        273.12
+       ],
+       [
+        "signed variation: half up",
+        269.59
+       ],
+       [
+        "signed variation: edge down",
+        269.69
+       ],
+       [
+        "signed variation: edge up",
+        271.56
+       ],
+       [
+        "signed variation: k down",
+        277.52
+       ],
+       [
+        "signed variation: k up",
+        272.76
+       ],
+       [
+        "signed variation: Choppiness Index down",
+        225.7
+       ],
+       [
+        "signed variation: Choppiness Index up",
+        279.22
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        263.42
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        290.31
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        265.8
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        274.97
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        271.48
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        270.52
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        274.5
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        274.46
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        274.78
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        272.88
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        275.09
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        275.2
+       ],
+       [
+        "stop-and-reverse: every down",
+        274.28
+       ],
+       [
+        "stop-and-reverse: every up",
+        272.49
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        279.38
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        259.12
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        264.37
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        282.92
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        271.43
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        274.18
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        271.15
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        279.9
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        262.35
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        293.62
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        245.57
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        273.97
+       ],
+       [
+        "Crabel stretch: first entry down",
+        271.72
+       ],
+       [
+        "Crabel stretch: first entry up",
+        267.34
+       ],
+       [
+        "Crabel stretch: last signal down",
+        271.29
+       ],
+       [
+        "Crabel stretch: last signal up",
+        276.32
+       ],
+       [
+        "Crabel stretch: n down",
+        277.17
+       ],
+       [
+        "Crabel stretch: n up",
+        274.77
+       ],
+       [
+        "Crabel stretch: k down",
+        274.17
+       ],
+       [
+        "Crabel stretch: k up",
+        266.18
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 123.75,
+        "unseen_r": 127.77
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 127.16,
+        "unseen_r": 131.04
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 152.93,
+        "unseen_r": 85.14
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 127.82,
+        "unseen_r": 11.86
+       }
+      ],
+      "tuned_r_yr": 132.92,
+      "unseen_r_yr": 90.85,
+      "efficiency": 0.683,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "passes": 15
+  },
+  "N270": {
+   "name": "Signed variation twice, checklist stop-and-reverse, afternoon stretch and value area (three slots)",
+   "slots": 3,
+   "prices": {
+    "model": {
+     "net_r_slot": 252.44,
+     "yearly": {
+      "2020": 33.73,
+      "2021": 21.2,
+      "2022": 63.57,
+      "2023": 56.42,
+      "2024": 42.98,
+      "2025": 24.84,
+      "2026": 9.7
+     },
+     "sharpe": 2.51,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.49
+     },
+     "shuffle_days": {
+      "past": 0.0348,
+      "p95": 14.35
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.998,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 7,
+      "r_slot": 1.17
+     },
+     "nudged": {
+      "n": 86,
+      "profitable": 86,
+      "lowest": 225.58,
+      "lowest_setting": "signed variation from 10:00: Choppiness Index down",
+      "each": [
+       [
+        "signed variation from 10:00: strike 0.25 moves down",
+        237.13
+       ],
+       [
+        "signed variation from 10:00: strike 0.25 moves up",
+        280.24
+       ],
+       [
+        "signed variation from 10:00: exit 25 minutes down",
+        233.26
+       ],
+       [
+        "signed variation from 10:00: exit 25 minutes up",
+        253.61
+       ],
+       [
+        "signed variation from 10:00: first entry down",
+        252.05
+       ],
+       [
+        "signed variation from 10:00: first entry up",
+        239.75
+       ],
+       [
+        "signed variation from 10:00: last signal down",
+        252.72
+       ],
+       [
+        "signed variation from 10:00: last signal up",
+        252.51
+       ],
+       [
+        "signed variation from 10:00: half down",
+        251.01
+       ],
+       [
+        "signed variation from 10:00: half up",
+        251.88
+       ],
+       [
+        "signed variation from 10:00: edge down",
+        249.54
+       ],
+       [
+        "signed variation from 10:00: edge up",
+        252.5
+       ],
+       [
+        "signed variation from 10:00: k down",
+        254.85
+       ],
+       [
+        "signed variation from 10:00: k up",
+        252.17
+       ],
+       [
+        "signed variation from 10:00: Choppiness Index down",
+        225.58
+       ],
+       [
+        "signed variation from 10:00: Choppiness Index up",
+        253.41
+       ],
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves down",
+        238.32
+       ],
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves up",
+        268.94
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes down",
+        242.05
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes up",
+        249.73
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry down",
+        256.22
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry up",
+        245.76
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal down",
+        253.32
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal up",
+        252.7
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half down",
+        253.53
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half up",
+        252.45
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge down",
+        253.07
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge up",
+        253.54
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k down",
+        251.22
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k up",
+        256.45
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many down",
+        258.33
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many up",
+        234.5
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index down",
+        238.63
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index up",
+        254.82
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions down",
+        252.36
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions up",
+        253.55
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance down",
+        252.55
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance up",
+        252.9
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        244.4
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        263.73
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        247.25
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        252.45
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        253.44
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        249.01
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        252.62
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        252.44
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        252.89
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        251.35
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        252.78
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        252.46
+       ],
+       [
+        "stop-and-reverse: every down",
+        253.02
+       ],
+       [
+        "stop-and-reverse: every up",
+        251.84
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        253.95
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        245.75
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        248.21
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        257.43
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        250.21
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        251.91
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        250.18
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        253.82
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        242.95
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        262.92
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        234.3
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        250.78
+       ],
+       [
+        "Crabel stretch: first entry down",
+        248.12
+       ],
+       [
+        "Crabel stretch: first entry up",
+        248.98
+       ],
+       [
+        "Crabel stretch: last signal down",
+        250.22
+       ],
+       [
+        "Crabel stretch: last signal up",
+        253.91
+       ],
+       [
+        "Crabel stretch: n down",
+        252.14
+       ],
+       [
+        "Crabel stretch: n up",
+        250.43
+       ],
+       [
+        "Crabel stretch: k down",
+        251.02
+       ],
+       [
+        "Crabel stretch: k up",
+        245.92
+       ],
+       [
+        "value area: strike 0.25 moves down",
+        245.23
+       ],
+       [
+        "value area: strike 0.25 moves up",
+        261.5
+       ],
+       [
+        "value area: exit 25 minutes down",
+        243.13
+       ],
+       [
+        "value area: exit 25 minutes up",
+        248.71
+       ],
+       [
+        "value area: first entry down",
+        249.81
+       ],
+       [
+        "value area: first entry up",
+        248.46
+       ],
+       [
+        "value area: last signal down",
+        253.89
+       ],
+       [
+        "value area: last signal up",
+        252.69
+       ],
+       [
+        "value area: share down",
+        251.52
+       ],
+       [
+        "value area: share up",
+        255.15
+       ],
+       [
+        "value area: bins down",
+        251.83
+       ],
+       [
+        "value area: bins up",
+        252.18
+       ],
+       [
+        "value area: Choppiness Index down",
+        249.11
+       ],
+       [
+        "value area: Choppiness Index up",
+        266.1
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 171.19,
+        "unseen_r": 178.95
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 184.59,
+        "unseen_r": 156.97
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 215.96,
+        "unseen_r": 93.61
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 169.85,
+        "unseen_r": 43.51
+       }
+      ],
+      "tuned_r_yr": 185.4,
+      "unseen_r_yr": 120.78,
+      "efficiency": 0.651,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 267.45,
+     "yearly": {
+      "2020": 35.26,
+      "2021": 22.9,
+      "2022": 66.99,
+      "2023": 58.71,
+      "2024": 45.26,
+      "2025": 26.93,
+      "2026": 11.39
+     },
+     "sharpe": 2.61,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.32
+     },
+     "shuffle_days": {
+      "past": 0.0286,
+      "p95": 14.07
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 7,
+      "r_slot": 1.19
+     },
+     "nudged": {
+      "n": 86,
+      "profitable": 86,
+      "lowest": 238.19,
+      "lowest_setting": "signed variation from 10:00: Choppiness Index down",
+      "each": [
+       [
+        "signed variation from 10:00: strike 0.25 moves down",
+        251.15
+       ],
+       [
+        "signed variation from 10:00: strike 0.25 moves up",
+        297.21
+       ],
+       [
+        "signed variation from 10:00: exit 25 minutes down",
+        247.49
+       ],
+       [
+        "signed variation from 10:00: exit 25 minutes up",
+        269.21
+       ],
+       [
+        "signed variation from 10:00: first entry down",
+        267.6
+       ],
+       [
+        "signed variation from 10:00: first entry up",
+        254.23
+       ],
+       [
+        "signed variation from 10:00: last signal down",
+        267.7
+       ],
+       [
+        "signed variation from 10:00: last signal up",
+        267.58
+       ],
+       [
+        "signed variation from 10:00: half down",
+        266.02
+       ],
+       [
+        "signed variation from 10:00: half up",
+        266.78
+       ],
+       [
+        "signed variation from 10:00: edge down",
+        264.53
+       ],
+       [
+        "signed variation from 10:00: edge up",
+        267.33
+       ],
+       [
+        "signed variation from 10:00: k down",
+        269.88
+       ],
+       [
+        "signed variation from 10:00: k up",
+        267.09
+       ],
+       [
+        "signed variation from 10:00: Choppiness Index down",
+        238.19
+       ],
+       [
+        "signed variation from 10:00: Choppiness Index up",
+        269.95
+       ],
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves down",
+        252.67
+       ],
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves up",
+        284.68
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes down",
+        256.63
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes up",
+        265.04
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry down",
+        271.64
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry up",
+        260.59
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal down",
+        268.34
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal up",
+        267.73
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half down",
+        268.55
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half up",
+        267.36
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge down",
+        268.07
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge up",
+        268.43
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k down",
+        266.24
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k up",
+        271.45
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many down",
+        276.13
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many up",
+        248.03
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index down",
+        252.66
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index up",
+        270.58
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions down",
+        267.45
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions up",
+        268.62
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance down",
+        267.11
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance up",
+        268.14
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        259.11
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        278.63
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        262.02
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        267.64
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        268.8
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        264.08
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        267.63
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        267.45
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        267.94
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        266.29
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        267.77
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        267.47
+       ],
+       [
+        "stop-and-reverse: every down",
+        267.95
+       ],
+       [
+        "stop-and-reverse: every up",
+        266.82
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        271.34
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        260.31
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        262.81
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        273.01
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        265.23
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        266.9
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        264.94
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        269.08
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        257.17
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        278.39
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        248.39
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        266.58
+       ],
+       [
+        "Crabel stretch: first entry down",
+        262.96
+       ],
+       [
+        "Crabel stretch: first entry up",
+        263.97
+       ],
+       [
+        "Crabel stretch: last signal down",
+        265.14
+       ],
+       [
+        "Crabel stretch: last signal up",
+        269.1
+       ],
+       [
+        "Crabel stretch: n down",
+        267.11
+       ],
+       [
+        "Crabel stretch: n up",
+        265.32
+       ],
+       [
+        "Crabel stretch: k down",
+        266.14
+       ],
+       [
+        "Crabel stretch: k up",
+        260.87
+       ],
+       [
+        "value area: strike 0.25 moves down",
+        259.6
+       ],
+       [
+        "value area: strike 0.25 moves up",
+        278.0
+       ],
+       [
+        "value area: exit 25 minutes down",
+        257.59
+       ],
+       [
+        "value area: exit 25 minutes up",
+        264.24
+       ],
+       [
+        "value area: first entry down",
+        264.92
+       ],
+       [
+        "value area: first entry up",
+        263.46
+       ],
+       [
+        "value area: last signal down",
+        268.82
+       ],
+       [
+        "value area: last signal up",
+        267.82
+       ],
+       [
+        "value area: share down",
+        266.6
+       ],
+       [
+        "value area: share up",
+        270.25
+       ],
+       [
+        "value area: bins down",
+        266.86
+       ],
+       [
+        "value area: bins up",
+        267.2
+       ],
+       [
+        "value area: Choppiness Index down",
+        263.33
+       ],
+       [
+        "value area: Choppiness Index up",
+        282.3
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 181.16,
+        "unseen_r": 189.23
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 195.53,
+        "unseen_r": 170.77
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 227.37,
+        "unseen_r": 101.44
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 179.8,
+        "unseen_r": 48.56
+       }
+      ],
+      "tuned_r_yr": 195.96,
+      "unseen_r_yr": 130.21,
+      "efficiency": 0.664,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 270.2,
+     "yearly": {
+      "2020": 35.74,
+      "2021": 23.36,
+      "2022": 67.29,
+      "2023": 59.51,
+      "2024": 45.61,
+      "2025": 27.1,
+      "2026": 11.59
+     },
+     "sharpe": 2.63,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.33
+     },
+     "shuffle_days": {
+      "past": 0.0296,
+      "p95": 14.1
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 7,
+      "r_slot": 1.21
+     },
+     "nudged": {
+      "n": 86,
+      "profitable": 86,
+      "lowest": 240.74,
+      "lowest_setting": "signed variation from 10:00: Choppiness Index down",
+      "each": [
+       [
+        "signed variation from 10:00: strike 0.25 moves down",
+        255.67
+       ],
+       [
+        "signed variation from 10:00: strike 0.25 moves up",
+        298.88
+       ],
+       [
+        "signed variation from 10:00: exit 25 minutes down",
+        249.82
+       ],
+       [
+        "signed variation from 10:00: exit 25 minutes up",
+        272.72
+       ],
+       [
+        "signed variation from 10:00: first entry down",
+        270.45
+       ],
+       [
+        "signed variation from 10:00: first entry up",
+        256.83
+       ],
+       [
+        "signed variation from 10:00: last signal down",
+        270.47
+       ],
+       [
+        "signed variation from 10:00: last signal up",
+        270.3
+       ],
+       [
+        "signed variation from 10:00: half down",
+        268.78
+       ],
+       [
+        "signed variation from 10:00: half up",
+        269.5
+       ],
+       [
+        "signed variation from 10:00: edge down",
+        267.3
+       ],
+       [
+        "signed variation from 10:00: edge up",
+        270.05
+       ],
+       [
+        "signed variation from 10:00: k down",
+        272.69
+       ],
+       [
+        "signed variation from 10:00: k up",
+        269.87
+       ],
+       [
+        "signed variation from 10:00: Choppiness Index down",
+        240.74
+       ],
+       [
+        "signed variation from 10:00: Choppiness Index up",
+        273.02
+       ],
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves down",
+        256.83
+       ],
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves up",
+        286.41
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes down",
+        259.06
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes up",
+        268.24
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry down",
+        274.51
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry up",
+        263.2
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal down",
+        271.08
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal up",
+        270.47
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half down",
+        271.32
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half up",
+        270.07
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge down",
+        270.86
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge up",
+        271.12
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k down",
+        269.06
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k up",
+        274.15
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many down",
+        279.06
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many up",
+        250.3
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index down",
+        255.28
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index up",
+        273.44
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions down",
+        270.16
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions up",
+        271.37
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance down",
+        269.89
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance up",
+        270.87
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        262.99
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        280.92
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        264.58
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        270.69
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        271.65
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        266.67
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        270.38
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        270.2
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        270.73
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        269.02
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        270.51
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        270.23
+       ],
+       [
+        "stop-and-reverse: every down",
+        270.73
+       ],
+       [
+        "stop-and-reverse: every up",
+        269.58
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        274.76
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        262.44
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        265.43
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        276.06
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        267.95
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        269.63
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        267.6
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        271.85
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        260.95
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        280.47
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        250.78
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        270.09
+       ],
+       [
+        "Crabel stretch: first entry down",
+        265.74
+       ],
+       [
+        "Crabel stretch: first entry up",
+        266.65
+       ],
+       [
+        "Crabel stretch: last signal down",
+        267.88
+       ],
+       [
+        "Crabel stretch: last signal up",
+        271.84
+       ],
+       [
+        "Crabel stretch: n down",
+        269.93
+       ],
+       [
+        "Crabel stretch: n up",
+        268.14
+       ],
+       [
+        "Crabel stretch: k down",
+        269.0
+       ],
+       [
+        "Crabel stretch: k up",
+        263.55
+       ],
+       [
+        "value area: strike 0.25 moves down",
+        263.05
+       ],
+       [
+        "value area: strike 0.25 moves up",
+        280.2
+       ],
+       [
+        "value area: exit 25 minutes down",
+        260.09
+       ],
+       [
+        "value area: exit 25 minutes up",
+        267.42
+       ],
+       [
+        "value area: first entry down",
+        267.64
+       ],
+       [
+        "value area: first entry up",
+        266.16
+       ],
+       [
+        "value area: last signal down",
+        271.58
+       ],
+       [
+        "value area: last signal up",
+        270.54
+       ],
+       [
+        "value area: share down",
+        269.34
+       ],
+       [
+        "value area: share up",
+        273.04
+       ],
+       [
+        "value area: bins down",
+        269.59
+       ],
+       [
+        "value area: bins up",
+        269.94
+       ],
+       [
+        "value area: Choppiness Index down",
+        266.12
+       ],
+       [
+        "value area: Choppiness Index up",
+        285.08
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 182.17,
+        "unseen_r": 190.81
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 196.66,
+        "unseen_r": 172.35
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 227.22,
+        "unseen_r": 100.44
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 179.54,
+        "unseen_r": 48.35
+       }
+      ],
+      "tuned_r_yr": 196.4,
+      "unseen_r_yr": 130.71,
+      "efficiency": 0.666,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "passes": 15
+  },
+  "N271": {
+   "name": "Signed variation, checklist stop-and-reverse and afternoon Dual Thrust (two slots)",
+   "slots": 2,
+   "prices": {
+    "model": {
+     "net_r_slot": 248.25,
+     "yearly": {
+      "2020": 35.0,
+      "2021": 17.0,
+      "2022": 61.0,
+      "2023": 50.59,
+      "2024": 47.04,
+      "2025": 27.8,
+      "2026": 9.82
+     },
+     "sharpe": 2.56,
+     "shuffle_trades": {
+      "past": 0.0003,
+      "p95": 9.39
+     },
+     "shuffle_days": {
+      "past": 0.017,
+      "p95": 13.34
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.999,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 5,
+      "r_slot": 1.16
+     },
+     "nudged": {
+      "n": 50,
+      "profitable": 50,
+      "lowest": 199.2,
+      "lowest_setting": "signed variation: Choppiness Index down",
+      "each": [
+       [
+        "signed variation: strike 0.25 moves down",
+        226.16
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        289.48
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        219.81
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        247.86
+       ],
+       [
+        "signed variation: first entry down",
+        247.63
+       ],
+       [
+        "signed variation: first entry up",
+        228.92
+       ],
+       [
+        "signed variation: last signal down",
+        246.15
+       ],
+       [
+        "signed variation: last signal up",
+        248.42
+       ],
+       [
+        "signed variation: half down",
+        247.36
+       ],
+       [
+        "signed variation: half up",
+        245.47
+       ],
+       [
+        "signed variation: edge down",
+        244.3
+       ],
+       [
+        "signed variation: edge up",
+        246.87
+       ],
+       [
+        "signed variation: k down",
+        251.24
+       ],
+       [
+        "signed variation: k up",
+        247.26
+       ],
+       [
+        "signed variation: Choppiness Index down",
+        199.2
+       ],
+       [
+        "signed variation: Choppiness Index up",
+        250.96
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        236.41
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        265.42
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        240.54
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        247.99
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        240.96
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        241.68
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        248.24
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        248.48
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        246.62
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        246.81
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        248.21
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        248.59
+       ],
+       [
+        "stop-and-reverse: every down",
+        248.21
+       ],
+       [
+        "stop-and-reverse: every up",
+        246.82
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        246.73
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        224.45
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        234.36
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        255.88
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        244.3
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        247.39
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        246.2
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        251.85
+       ],
+       [
+        "Dual Thrust: strike 0.25 moves down",
+        238.13
+       ],
+       [
+        "Dual Thrust: strike 0.25 moves up",
+        262.34
+       ],
+       [
+        "Dual Thrust: exit 25 minutes down",
+        231.68
+       ],
+       [
+        "Dual Thrust: exit 25 minutes up",
+        240.61
+       ],
+       [
+        "Dual Thrust: first entry down",
+        251.28
+       ],
+       [
+        "Dual Thrust: first entry up",
+        244.4
+       ],
+       [
+        "Dual Thrust: last signal down",
+        245.45
+       ],
+       [
+        "Dual Thrust: last signal up",
+        251.93
+       ],
+       [
+        "Dual Thrust: k down",
+        256.01
+       ],
+       [
+        "Dual Thrust: k up",
+        245.35
+       ],
+       [
+        "Dual Thrust: n down",
+        255.05
+       ],
+       [
+        "Dual Thrust: n up",
+        235.13
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 110.45,
+        "unseen_r": 102.44
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 108.46,
+        "unseen_r": 127.39
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 141.59,
+        "unseen_r": 67.06
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 115.22,
+        "unseen_r": 30.74
+       }
+      ],
+      "tuned_r_yr": 118.93,
+      "unseen_r_yr": 83.65,
+      "efficiency": 0.703,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 262.55,
+     "yearly": {
+      "2020": 36.63,
+      "2021": 18.45,
+      "2022": 64.13,
+      "2023": 52.67,
+      "2024": 49.27,
+      "2025": 29.97,
+      "2026": 11.43
+     },
+     "sharpe": 2.66,
+     "shuffle_trades": {
+      "past": 0.0002,
+      "p95": 9.19
+     },
+     "shuffle_days": {
+      "past": 0.0144,
+      "p95": 13.08
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 5,
+      "r_slot": 1.19
+     },
+     "nudged": {
+      "n": 50,
+      "profitable": 50,
+      "lowest": 209.18,
+      "lowest_setting": "signed variation: Choppiness Index down",
+      "each": [
+       [
+        "signed variation: strike 0.25 moves down",
+        238.95
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        306.7
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        232.99
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        262.94
+       ],
+       [
+        "signed variation: first entry down",
+        262.75
+       ],
+       [
+        "signed variation: first entry up",
+        242.4
+       ],
+       [
+        "signed variation: last signal down",
+        260.21
+       ],
+       [
+        "signed variation: last signal up",
+        262.8
+       ],
+       [
+        "signed variation: half down",
+        261.81
+       ],
+       [
+        "signed variation: half up",
+        259.54
+       ],
+       [
+        "signed variation: edge down",
+        258.72
+       ],
+       [
+        "signed variation: edge up",
+        260.81
+       ],
+       [
+        "signed variation: k down",
+        265.56
+       ],
+       [
+        "signed variation: k up",
+        261.38
+       ],
+       [
+        "signed variation: Choppiness Index down",
+        209.18
+       ],
+       [
+        "signed variation: Choppiness Index up",
+        267.79
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        250.27
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        279.61
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        254.48
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        262.57
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        255.9
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        256.1
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        262.53
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        262.81
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        261.01
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        261.01
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        262.46
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        262.92
+       ],
+       [
+        "stop-and-reverse: every down",
+        262.4
+       ],
+       [
+        "stop-and-reverse: every up",
+        261.1
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        264.71
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        237.63
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        247.71
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        271.12
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        258.56
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        261.66
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        260.17
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        266.53
+       ],
+       [
+        "Dual Thrust: strike 0.25 moves down",
+        251.62
+       ],
+       [
+        "Dual Thrust: strike 0.25 moves up",
+        277.88
+       ],
+       [
+        "Dual Thrust: exit 25 minutes down",
+        245.11
+       ],
+       [
+        "Dual Thrust: exit 25 minutes up",
+        255.58
+       ],
+       [
+        "Dual Thrust: first entry down",
+        265.53
+       ],
+       [
+        "Dual Thrust: first entry up",
+        258.62
+       ],
+       [
+        "Dual Thrust: last signal down",
+        259.5
+       ],
+       [
+        "Dual Thrust: last signal up",
+        266.5
+       ],
+       [
+        "Dual Thrust: k down",
+        271.17
+       ],
+       [
+        "Dual Thrust: k up",
+        259.28
+       ],
+       [
+        "Dual Thrust: n down",
+        269.78
+       ],
+       [
+        "Dual Thrust: n up",
+        248.86
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 116.3,
+        "unseen_r": 107.86
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 114.26,
+        "unseen_r": 136.96
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 148.51,
+        "unseen_r": 71.85
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 121.6,
+        "unseen_r": 34.03
+       }
+      ],
+      "tuned_r_yr": 125.17,
+      "unseen_r_yr": 89.54,
+      "efficiency": 0.715,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 265.11,
+     "yearly": {
+      "2020": 37.1,
+      "2021": 18.86,
+      "2022": 64.44,
+      "2023": 53.35,
+      "2024": 49.49,
+      "2025": 30.22,
+      "2026": 11.66
+     },
+     "sharpe": 2.67,
+     "shuffle_trades": {
+      "past": 0.0002,
+      "p95": 9.23
+     },
+     "shuffle_days": {
+      "past": 0.0147,
+      "p95": 13.12
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 5,
+      "r_slot": 1.21
+     },
+     "nudged": {
+      "n": 50,
+      "profitable": 50,
+      "lowest": 211.38,
+      "lowest_setting": "signed variation: Choppiness Index down",
+      "each": [
+       [
+        "signed variation: strike 0.25 moves down",
+        244.16
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        307.63
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        234.9
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        266.62
+       ],
+       [
+        "signed variation: first entry down",
+        265.48
+       ],
+       [
+        "signed variation: first entry up",
+        244.74
+       ],
+       [
+        "signed variation: last signal down",
+        262.87
+       ],
+       [
+        "signed variation: last signal up",
+        265.34
+       ],
+       [
+        "signed variation: half down",
+        264.41
+       ],
+       [
+        "signed variation: half up",
+        262.06
+       ],
+       [
+        "signed variation: edge down",
+        261.3
+       ],
+       [
+        "signed variation: edge up",
+        263.34
+       ],
+       [
+        "signed variation: k down",
+        268.18
+       ],
+       [
+        "signed variation: k up",
+        263.98
+       ],
+       [
+        "signed variation: Choppiness Index down",
+        211.38
+       ],
+       [
+        "signed variation: Choppiness Index up",
+        270.9
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        254.53
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        281.48
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        256.75
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        265.58
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        258.45
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        258.44
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        265.09
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        265.37
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        263.59
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        263.54
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        265.0
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        265.49
+       ],
+       [
+        "stop-and-reverse: every down",
+        264.99
+       ],
+       [
+        "stop-and-reverse: every up",
+        263.67
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        268.26
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        239.16
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        250.05
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        274.08
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        261.11
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        264.21
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        262.65
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        269.15
+       ],
+       [
+        "Dual Thrust: strike 0.25 moves down",
+        255.16
+       ],
+       [
+        "Dual Thrust: strike 0.25 moves up",
+        280.08
+       ],
+       [
+        "Dual Thrust: exit 25 minutes down",
+        247.25
+       ],
+       [
+        "Dual Thrust: exit 25 minutes up",
+        258.96
+       ],
+       [
+        "Dual Thrust: first entry down",
+        268.15
+       ],
+       [
+        "Dual Thrust: first entry up",
+        261.2
+       ],
+       [
+        "Dual Thrust: last signal down",
+        262.07
+       ],
+       [
+        "Dual Thrust: last signal up",
+        268.99
+       ],
+       [
+        "Dual Thrust: k down",
+        273.75
+       ],
+       [
+        "Dual Thrust: k up",
+        261.77
+       ],
+       [
+        "Dual Thrust: n down",
+        272.48
+       ],
+       [
+        "Dual Thrust: n up",
+        251.34
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 117.15,
+        "unseen_r": 108.87
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 115.13,
+        "unseen_r": 138.41
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 148.66,
+        "unseen_r": 71.5
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 121.7,
+        "unseen_r": 34.06
+       }
+      ],
+      "tuned_r_yr": 125.66,
+      "unseen_r_yr": 90.09,
+      "efficiency": 0.717,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "passes": 15
+  },
+  "N272": {
+   "name": "Checklist signed variation and stop-and-reverse, afternoon stretch and signed variation (three slots)",
+   "slots": 3,
+   "prices": {
+    "model": {
+     "net_r_slot": 244.45,
+     "yearly": {
+      "2020": 41.8,
+      "2021": 13.99,
+      "2022": 68.01,
+      "2023": 44.78,
+      "2024": 42.15,
+      "2025": 26.47,
+      "2026": 7.25
+     },
+     "sharpe": 2.42,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 8.0
+     },
+     "shuffle_days": {
+      "past": 0.0427,
+      "p95": 14.74
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.996,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 10,
+      "r_slot": 0.69
+     },
+     "nudged": {
+      "n": 70,
+      "profitable": 70,
+      "lowest": 219.06,
+      "lowest_setting": "signed variation from 13:00: exit 25 minutes down",
+      "each": [
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves down",
+        225.24
+       ],
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves up",
+        273.64
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes down",
+        223.89
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes up",
+        248.29
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry down",
+        243.16
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry up",
+        238.85
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal down",
+        242.5
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal up",
+        244.53
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half down",
+        240.62
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half up",
+        240.97
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge down",
+        241.57
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge up",
+        246.09
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k down",
+        246.78
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k up",
+        247.77
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many down",
+        248.64
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many up",
+        230.71
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index down",
+        242.4
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index up",
+        241.51
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions down",
+        242.3
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions up",
+        242.33
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance down",
+        241.67
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance up",
+        244.79
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        236.41
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        255.77
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        238.93
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        244.89
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        239.73
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        241.25
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        244.63
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        244.59
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        244.54
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        243.52
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        245.04
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        244.56
+       ],
+       [
+        "stop-and-reverse: every down",
+        245.34
+       ],
+       [
+        "stop-and-reverse: every up",
+        244.14
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        238.62
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        232.53
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        238.36
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        246.65
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        242.59
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        243.26
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        243.57
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        247.58
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        234.2
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        257.88
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        221.74
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        242.58
+       ],
+       [
+        "Crabel stretch: first entry down",
+        242.31
+       ],
+       [
+        "Crabel stretch: first entry up",
+        241.32
+       ],
+       [
+        "Crabel stretch: last signal down",
+        242.33
+       ],
+       [
+        "Crabel stretch: last signal up",
+        245.93
+       ],
+       [
+        "Crabel stretch: n down",
+        244.9
+       ],
+       [
+        "Crabel stretch: n up",
+        245.79
+       ],
+       [
+        "Crabel stretch: k down",
+        244.6
+       ],
+       [
+        "Crabel stretch: k up",
+        238.49
+       ],
+       [
+        "signed variation from 13:00: strike 0.25 moves down",
+        230.74
+       ],
+       [
+        "signed variation from 13:00: strike 0.25 moves up",
+        262.99
+       ],
+       [
+        "signed variation from 13:00: exit 25 minutes down",
+        219.06
+       ],
+       [
+        "signed variation from 13:00: exit 25 minutes up",
+        243.31
+       ],
+       [
+        "signed variation from 13:00: first entry down",
+        245.06
+       ],
+       [
+        "signed variation from 13:00: first entry up",
+        238.79
+       ],
+       [
+        "signed variation from 13:00: last signal down",
+        240.39
+       ],
+       [
+        "signed variation from 13:00: last signal up",
+        243.62
+       ],
+       [
+        "signed variation from 13:00: half down",
+        248.24
+       ],
+       [
+        "signed variation from 13:00: half up",
+        239.21
+       ],
+       [
+        "signed variation from 13:00: edge down",
+        247.83
+       ],
+       [
+        "signed variation from 13:00: edge up",
+        240.86
+       ],
+       [
+        "signed variation from 13:00: k down",
+        248.01
+       ],
+       [
+        "signed variation from 13:00: k up",
+        242.88
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 191.38,
+        "unseen_r": 151.37
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 182.54,
+        "unseen_r": 175.9
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 211.08,
+        "unseen_r": 113.75
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 169.5,
+        "unseen_r": 27.48
+       }
+      ],
+      "tuned_r_yr": 188.62,
+      "unseen_r_yr": 119.62,
+      "efficiency": 0.634,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 260.15,
+     "yearly": {
+      "2020": 43.69,
+      "2021": 15.75,
+      "2022": 71.62,
+      "2023": 46.96,
+      "2024": 44.4,
+      "2025": 28.61,
+      "2026": 9.11
+     },
+     "sharpe": 2.53,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.81
+     },
+     "shuffle_days": {
+      "past": 0.035,
+      "p95": 14.39
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.999,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 10,
+      "r_slot": 0.72
+     },
+     "nudged": {
+      "n": 70,
+      "profitable": 70,
+      "lowest": 233.37,
+      "lowest_setting": "signed variation from 13:00: exit 25 minutes down",
+      "each": [
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves down",
+        239.55
+       ],
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves up",
+        290.51
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes down",
+        238.6
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes up",
+        264.51
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry down",
+        259.54
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry up",
+        254.09
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal down",
+        257.98
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal up",
+        260.38
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half down",
+        256.27
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half up",
+        256.33
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge down",
+        257.33
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge up",
+        261.46
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k down",
+        262.5
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k up",
+        263.25
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many down",
+        266.2
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many up",
+        243.07
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index down",
+        257.0
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index up",
+        257.9
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions down",
+        258.02
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions up",
+        257.98
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance down",
+        256.84
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance up",
+        260.84
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        251.8
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        271.36
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        254.38
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        260.77
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        255.78
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        257.01
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        260.32
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        260.29
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        260.29
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        259.16
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        260.73
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        260.26
+       ],
+       [
+        "stop-and-reverse: every down",
+        260.97
+       ],
+       [
+        "stop-and-reverse: every up",
+        259.82
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        256.52
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        247.72
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        253.61
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        262.83
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        258.3
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        258.91
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        259.02
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        263.55
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        248.92
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        274.25
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        236.31
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        259.28
+       ],
+       [
+        "Crabel stretch: first entry down",
+        257.98
+       ],
+       [
+        "Crabel stretch: first entry up",
+        257.14
+       ],
+       [
+        "Crabel stretch: last signal down",
+        257.94
+       ],
+       [
+        "Crabel stretch: last signal up",
+        261.82
+       ],
+       [
+        "Crabel stretch: n down",
+        260.57
+       ],
+       [
+        "Crabel stretch: n up",
+        261.43
+       ],
+       [
+        "Crabel stretch: k down",
+        260.56
+       ],
+       [
+        "Crabel stretch: k up",
+        254.13
+       ],
+       [
+        "signed variation from 13:00: strike 0.25 moves down",
+        244.96
+       ],
+       [
+        "signed variation from 13:00: strike 0.25 moves up",
+        281.19
+       ],
+       [
+        "signed variation from 13:00: exit 25 minutes down",
+        233.37
+       ],
+       [
+        "signed variation from 13:00: exit 25 minutes up",
+        259.84
+       ],
+       [
+        "signed variation from 13:00: first entry down",
+        260.71
+       ],
+       [
+        "signed variation from 13:00: first entry up",
+        254.42
+       ],
+       [
+        "signed variation from 13:00: last signal down",
+        255.65
+       ],
+       [
+        "signed variation from 13:00: last signal up",
+        259.48
+       ],
+       [
+        "signed variation from 13:00: half down",
+        264.11
+       ],
+       [
+        "signed variation from 13:00: half up",
+        254.45
+       ],
+       [
+        "signed variation from 13:00: edge down",
+        263.7
+       ],
+       [
+        "signed variation from 13:00: edge up",
+        255.86
+       ],
+       [
+        "signed variation from 13:00: k down",
+        263.73
+       ],
+       [
+        "signed variation from 13:00: k up",
+        258.41
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 202.26,
+        "unseen_r": 161.32
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 193.66,
+        "unseen_r": 190.88
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 222.79,
+        "unseen_r": 121.55
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 179.69,
+        "unseen_r": 32.82
+       }
+      ],
+      "tuned_r_yr": 199.6,
+      "unseen_r_yr": 129.34,
+      "efficiency": 0.648,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 262.51,
+     "yearly": {
+      "2020": 44.13,
+      "2021": 16.09,
+      "2022": 71.86,
+      "2023": 47.71,
+      "2024": 44.7,
+      "2025": 28.74,
+      "2026": 9.28
+     },
+     "sharpe": 2.53,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.83
+     },
+     "shuffle_days": {
+      "past": 0.036,
+      "p95": 14.46
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.999,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 10,
+      "r_slot": 0.73
+     },
+     "nudged": {
+      "n": 70,
+      "profitable": 70,
+      "lowest": 235.38,
+      "lowest_setting": "signed variation from 13:00: exit 25 minutes down",
+      "each": [
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves down",
+        244.35
+       ],
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves up",
+        291.11
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes down",
+        240.56
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes up",
+        267.6
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry down",
+        262.15
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry up",
+        256.22
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal down",
+        260.39
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal up",
+        262.7
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half down",
+        258.7
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half up",
+        258.62
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge down",
+        259.72
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge up",
+        263.68
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k down",
+        265.01
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k up",
+        265.57
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many down",
+        268.88
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many up",
+        245.27
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index down",
+        259.56
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index up",
+        260.32
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions down",
+        260.35
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions up",
+        260.32
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance down",
+        259.13
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance up",
+        263.32
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        255.29
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        273.26
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        256.55
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        263.44
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        258.06
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        259.19
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        262.68
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        262.66
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        262.67
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        261.5
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        263.08
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        262.62
+       ],
+       [
+        "stop-and-reverse: every down",
+        263.35
+       ],
+       [
+        "stop-and-reverse: every up",
+        262.18
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        259.51
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        249.33
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        255.75
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        265.43
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        260.65
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        261.26
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        261.29
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        265.95
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        252.75
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        275.54
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        238.06
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        262.74
+       ],
+       [
+        "Crabel stretch: first entry down",
+        260.45
+       ],
+       [
+        "Crabel stretch: first entry up",
+        259.38
+       ],
+       [
+        "Crabel stretch: last signal down",
+        260.28
+       ],
+       [
+        "Crabel stretch: last signal up",
+        264.17
+       ],
+       [
+        "Crabel stretch: n down",
+        263.01
+       ],
+       [
+        "Crabel stretch: n up",
+        263.84
+       ],
+       [
+        "Crabel stretch: k down",
+        262.99
+       ],
+       [
+        "Crabel stretch: k up",
+        256.42
+       ],
+       [
+        "signed variation from 13:00: strike 0.25 moves down",
+        248.52
+       ],
+       [
+        "signed variation from 13:00: strike 0.25 moves up",
+        282.73
+       ],
+       [
+        "signed variation from 13:00: exit 25 minutes down",
+        235.38
+       ],
+       [
+        "signed variation from 13:00: exit 25 minutes up",
+        263.04
+       ],
+       [
+        "signed variation from 13:00: first entry down",
+        263.16
+       ],
+       [
+        "signed variation from 13:00: first entry up",
+        256.82
+       ],
+       [
+        "signed variation from 13:00: last signal down",
+        258.1
+       ],
+       [
+        "signed variation from 13:00: last signal up",
+        261.84
+       ],
+       [
+        "signed variation from 13:00: half down",
+        266.61
+       ],
+       [
+        "signed variation from 13:00: half up",
+        256.91
+       ],
+       [
+        "signed variation from 13:00: edge down",
+        266.14
+       ],
+       [
+        "signed variation from 13:00: edge up",
+        258.31
+       ],
+       [
+        "signed variation from 13:00: k down",
+        266.08
+       ],
+       [
+        "signed variation from 13:00: k up",
+        260.85
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 203.15,
+        "unseen_r": 162.92
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 194.75,
+        "unseen_r": 192.69
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 222.53,
+        "unseen_r": 120.39
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 179.35,
+        "unseen_r": 32.22
+       }
+      ],
+      "tuned_r_yr": 199.94,
+      "unseen_r_yr": 129.76,
+      "efficiency": 0.649,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "passes": 15
+  },
+  "N273": {
+   "name": "Stretch, checklist stop-and-reverse and afternoon signed variation (two slots)",
+   "slots": 2,
+   "prices": {
+    "model": {
+     "net_r_slot": 243.9,
+     "yearly": {
+      "2020": 35.94,
+      "2021": 16.16,
+      "2022": 58.72,
+      "2023": 45.48,
+      "2024": 43.67,
+      "2025": 33.44,
+      "2026": 10.5
+     },
+     "sharpe": 2.42,
+     "shuffle_trades": {
+      "past": 0.0011,
+      "p95": 10.21
+     },
+     "shuffle_days": {
+      "past": 0.0367,
+      "p95": 14.45
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.996,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 4,
+      "r_slot": 0.85
+     },
+     "nudged": {
+      "n": 50,
+      "profitable": 50,
+      "lowest": 207.17,
+      "lowest_setting": "signed variation: exit 25 minutes down",
+      "each": [
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        229.95
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        275.68
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        225.22
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        243.25
+       ],
+       [
+        "Crabel stretch: first entry down",
+        245.36
+       ],
+       [
+        "Crabel stretch: first entry up",
+        236.79
+       ],
+       [
+        "Crabel stretch: last signal down",
+        243.09
+       ],
+       [
+        "Crabel stretch: last signal up",
+        243.1
+       ],
+       [
+        "Crabel stretch: n down",
+        242.73
+       ],
+       [
+        "Crabel stretch: n up",
+        245.62
+       ],
+       [
+        "Crabel stretch: k down",
+        256.88
+       ],
+       [
+        "Crabel stretch: k up",
+        231.57
+       ],
+       [
+        "Crabel stretch: Choppiness Index down",
+        213.71
+       ],
+       [
+        "Crabel stretch: Choppiness Index up",
+        243.27
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        231.85
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        260.83
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        236.11
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        243.92
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        236.8
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        239.82
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        244.19
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        244.12
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        243.55
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        242.45
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        244.58
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        243.95
+       ],
+       [
+        "stop-and-reverse: every down",
+        246.15
+       ],
+       [
+        "stop-and-reverse: every up",
+        243.6
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        241.36
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        225.48
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        235.18
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        251.7
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        240.89
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        243.17
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        242.89
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        248.47
+       ],
+       [
+        "signed variation: strike 0.25 moves down",
+        220.98
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        271.26
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        207.17
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        242.1
+       ],
+       [
+        "signed variation: first entry down",
+        245.87
+       ],
+       [
+        "signed variation: first entry up",
+        234.85
+       ],
+       [
+        "signed variation: last signal down",
+        237.55
+       ],
+       [
+        "signed variation: last signal up",
+        242.51
+       ],
+       [
+        "signed variation: half down",
+        247.39
+       ],
+       [
+        "signed variation: half up",
+        235.3
+       ],
+       [
+        "signed variation: edge down",
+        247.16
+       ],
+       [
+        "signed variation: edge up",
+        238.06
+       ],
+       [
+        "signed variation: k down",
+        249.24
+       ],
+       [
+        "signed variation: k up",
+        241.75
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 111.88,
+        "unseen_r": 103.48
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 109.04,
+        "unseen_r": 117.38
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 133.98,
+        "unseen_r": 84.78
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 114.84,
+        "unseen_r": 19.13
+       }
+      ],
+      "tuned_r_yr": 117.44,
+      "unseen_r_yr": 82.92,
+      "efficiency": 0.706,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 259.56,
+     "yearly": {
+      "2020": 37.68,
+      "2021": 17.86,
+      "2022": 62.01,
+      "2023": 47.79,
+      "2024": 46.13,
+      "2025": 35.72,
+      "2026": 12.37
+     },
+     "sharpe": 2.53,
+     "shuffle_trades": {
+      "past": 0.0008,
+      "p95": 9.97
+     },
+     "shuffle_days": {
+      "past": 0.0299,
+      "p95": 14.12
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.999,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 4,
+      "r_slot": 0.88
+     },
+     "nudged": {
+      "n": 50,
+      "profitable": 50,
+      "lowest": 220.71,
+      "lowest_setting": "signed variation: exit 25 minutes down",
+      "each": [
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        244.45
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        293.52
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        240.03
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        259.63
+       ],
+       [
+        "Crabel stretch: first entry down",
+        261.45
+       ],
+       [
+        "Crabel stretch: first entry up",
+        251.92
+       ],
+       [
+        "Crabel stretch: last signal down",
+        258.69
+       ],
+       [
+        "Crabel stretch: last signal up",
+        258.78
+       ],
+       [
+        "Crabel stretch: n down",
+        258.32
+       ],
+       [
+        "Crabel stretch: n up",
+        261.43
+       ],
+       [
+        "Crabel stretch: k down",
+        273.31
+       ],
+       [
+        "Crabel stretch: k up",
+        246.62
+       ],
+       [
+        "Crabel stretch: Choppiness Index down",
+        225.97
+       ],
+       [
+        "Crabel stretch: Choppiness Index up",
+        259.81
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        247.05
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        276.32
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        251.4
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        259.83
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        252.93
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        255.5
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        259.84
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        259.78
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        259.28
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        258.03
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        260.23
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        259.61
+       ],
+       [
+        "stop-and-reverse: every down",
+        261.73
+       ],
+       [
+        "stop-and-reverse: every up",
+        259.25
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        260.56
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        240.25
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        250.18
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        268.25
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        256.53
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        258.77
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        258.14
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        264.52
+       ],
+       [
+        "signed variation: strike 0.25 moves down",
+        234.14
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        290.81
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        220.71
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        259.04
+       ],
+       [
+        "signed variation: first entry down",
+        261.5
+       ],
+       [
+        "signed variation: first entry up",
+        250.41
+       ],
+       [
+        "signed variation: last signal down",
+        252.56
+       ],
+       [
+        "signed variation: last signal up",
+        258.4
+       ],
+       [
+        "signed variation: half down",
+        263.22
+       ],
+       [
+        "signed variation: half up",
+        250.17
+       ],
+       [
+        "signed variation: edge down",
+        262.99
+       ],
+       [
+        "signed variation: edge up",
+        252.62
+       ],
+       [
+        "signed variation: k down",
+        264.93
+       ],
+       [
+        "signed variation: k up",
+        257.15
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 119.26,
+        "unseen_r": 110.88
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 116.62,
+        "unseen_r": 127.67
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 141.87,
+        "unseen_r": 90.82
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 122.22,
+        "unseen_r": 29.0
+       }
+      ],
+      "tuned_r_yr": 124.99,
+      "unseen_r_yr": 91.5,
+      "efficiency": 0.732,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 261.76,
+     "yearly": {
+      "2020": 38.08,
+      "2021": 18.2,
+      "2022": 62.31,
+      "2023": 48.39,
+      "2024": 46.36,
+      "2025": 35.84,
+      "2026": 12.58
+     },
+     "sharpe": 2.54,
+     "shuffle_trades": {
+      "past": 0.0008,
+      "p95": 10.01
+     },
+     "shuffle_days": {
+      "past": 0.0314,
+      "p95": 14.17
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.999,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 4,
+      "r_slot": 0.88
+     },
+     "nudged": {
+      "n": 50,
+      "profitable": 50,
+      "lowest": 222.31,
+      "lowest_setting": "signed variation: exit 25 minutes down",
+      "each": [
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        248.72
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        294.44
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        241.63
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        262.6
+       ],
+       [
+        "Crabel stretch: first entry down",
+        263.67
+       ],
+       [
+        "Crabel stretch: first entry up",
+        254.07
+       ],
+       [
+        "Crabel stretch: last signal down",
+        260.89
+       ],
+       [
+        "Crabel stretch: last signal up",
+        260.94
+       ],
+       [
+        "Crabel stretch: n down",
+        260.46
+       ],
+       [
+        "Crabel stretch: n up",
+        263.59
+       ],
+       [
+        "Crabel stretch: k down",
+        275.62
+       ],
+       [
+        "Crabel stretch: k up",
+        248.7
+       ],
+       [
+        "Crabel stretch: Choppiness Index down",
+        227.89
+       ],
+       [
+        "Crabel stretch: Choppiness Index up",
+        261.87
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        250.94
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        277.84
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        253.32
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        262.49
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        255.06
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        257.51
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        262.05
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        261.98
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        261.52
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        260.2
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        262.41
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        261.81
+       ],
+       [
+        "stop-and-reverse: every down",
+        263.96
+       ],
+       [
+        "stop-and-reverse: every up",
+        261.44
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        263.79
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        241.37
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        252.1
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        270.82
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        258.73
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        260.96
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        260.27
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        266.78
+       ],
+       [
+        "signed variation: strike 0.25 moves down",
+        238.24
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        291.65
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        222.31
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        262.55
+       ],
+       [
+        "signed variation: first entry down",
+        263.75
+       ],
+       [
+        "signed variation: first entry up",
+        252.67
+       ],
+       [
+        "signed variation: last signal down",
+        254.87
+       ],
+       [
+        "signed variation: last signal up",
+        260.61
+       ],
+       [
+        "signed variation: half down",
+        265.6
+       ],
+       [
+        "signed variation: half up",
+        252.52
+       ],
+       [
+        "signed variation: edge down",
+        265.27
+       ],
+       [
+        "signed variation: edge up",
+        254.92
+       ],
+       [
+        "signed variation: k down",
+        267.11
+       ],
+       [
+        "signed variation: k up",
+        259.46
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 119.68,
+        "unseen_r": 111.86
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": -15
+        },
+        "tuned_r_yr": 117.21,
+        "unseen_r": 128.73
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 141.86,
+        "unseen_r": 90.3
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 122.1,
+        "unseen_r": 22.56
+       }
+      ],
+      "tuned_r_yr": 125.21,
+      "unseen_r_yr": 90.24,
+      "efficiency": 0.721,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "passes": 15
+  },
+  "N274": {
+   "name": "Checklist signed variation, stretch and stop-and-reverse, afternoon signed variation (three slots)",
+   "slots": 3,
+   "prices": {
+    "model": {
+     "net_r_slot": 237.9,
+     "yearly": {
+      "2020": 41.0,
+      "2021": 17.1,
+      "2022": 59.92,
+      "2023": 40.44,
+      "2024": 44.93,
+      "2025": 19.78,
+      "2026": 14.74
+     },
+     "sharpe": 2.51,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.53
+     },
+     "shuffle_days": {
+      "past": 0.0251,
+      "p95": 13.88
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.998,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 9,
+      "r_slot": 0.8
+     },
+     "nudged": {
+      "n": 78,
+      "profitable": 78,
+      "lowest": 211.72,
+      "lowest_setting": "signed variation from 13:00: exit 25 minutes down",
+      "each": [
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves down",
+        218.75
+       ],
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves up",
+        267.38
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes down",
+        216.44
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes up",
+        242.13
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry down",
+        236.61
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry up",
+        232.3
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal down",
+        235.58
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal up",
+        237.99
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half down",
+        234.08
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half up",
+        234.45
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge down",
+        235.02
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge up",
+        238.44
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k down",
+        239.46
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k up",
+        241.83
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many down",
+        241.98
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many up",
+        221.34
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index down",
+        233.68
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index up",
+        235.03
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions down",
+        235.75
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions up",
+        235.78
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance down",
+        232.49
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance up",
+        238.69
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        229.65
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        253.24
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        230.96
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        237.71
+       ],
+       [
+        "Crabel stretch: first entry down",
+        240.57
+       ],
+       [
+        "Crabel stretch: first entry up",
+        235.68
+       ],
+       [
+        "Crabel stretch: last signal down",
+        237.9
+       ],
+       [
+        "Crabel stretch: last signal up",
+        237.98
+       ],
+       [
+        "Crabel stretch: n down",
+        239.26
+       ],
+       [
+        "Crabel stretch: n up",
+        240.41
+       ],
+       [
+        "Crabel stretch: k down",
+        245.18
+       ],
+       [
+        "Crabel stretch: k up",
+        231.71
+       ],
+       [
+        "Crabel stretch: checklist, how many down",
+        245.75
+       ],
+       [
+        "Crabel stretch: checklist, how many up",
+        216.11
+       ],
+       [
+        "Crabel stretch: checklist, Choppiness Index down",
+        223.17
+       ],
+       [
+        "Crabel stretch: checklist, Choppiness Index up",
+        242.13
+       ],
+       [
+        "Crabel stretch: checklist, trend sessions down",
+        240.42
+       ],
+       [
+        "Crabel stretch: checklist, trend sessions up",
+        239.29
+       ],
+       [
+        "Crabel stretch: checklist, realised variance down",
+        233.3
+       ],
+       [
+        "Crabel stretch: checklist, realised variance up",
+        234.99
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        229.86
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        249.22
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        232.38
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        238.35
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        233.35
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        232.97
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        238.08
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        238.04
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        238.01
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        236.59
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        238.48
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        237.93
+       ],
+       [
+        "stop-and-reverse: every down",
+        239.29
+       ],
+       [
+        "stop-and-reverse: every up",
+        237.53
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        240.2
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        224.94
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        232.32
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        241.63
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        236.05
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        237.5
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        236.19
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        240.89
+       ],
+       [
+        "signed variation from 13:00: strike 0.25 moves down",
+        224.26
+       ],
+       [
+        "signed variation from 13:00: strike 0.25 moves up",
+        256.42
+       ],
+       [
+        "signed variation from 13:00: exit 25 minutes down",
+        211.72
+       ],
+       [
+        "signed variation from 13:00: exit 25 minutes up",
+        238.24
+       ],
+       [
+        "signed variation from 13:00: first entry down",
+        238.72
+       ],
+       [
+        "signed variation from 13:00: first entry up",
+        232.15
+       ],
+       [
+        "signed variation from 13:00: last signal down",
+        233.93
+       ],
+       [
+        "signed variation from 13:00: last signal up",
+        237.08
+       ],
+       [
+        "signed variation from 13:00: half down",
+        241.5
+       ],
+       [
+        "signed variation from 13:00: half up",
+        232.21
+       ],
+       [
+        "signed variation from 13:00: edge down",
+        241.2
+       ],
+       [
+        "signed variation from 13:00: edge up",
+        234.19
+       ],
+       [
+        "signed variation from 13:00: k down",
+        241.46
+       ],
+       [
+        "signed variation from 13:00: k up",
+        236.52
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 181.48,
+        "unseen_r": 155.5
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 174.37,
+        "unseen_r": 180.69
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 201.58,
+        "unseen_r": 85.26
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 154.67,
+        "unseen_r": 49.35
+       }
+      ],
+      "tuned_r_yr": 178.03,
+      "unseen_r_yr": 120.2,
+      "efficiency": 0.675,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 253.06,
+     "yearly": {
+      "2020": 42.81,
+      "2021": 18.84,
+      "2022": 63.43,
+      "2023": 42.43,
+      "2024": 47.12,
+      "2025": 21.71,
+      "2026": 16.73
+     },
+     "sharpe": 2.62,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.37
+     },
+     "shuffle_days": {
+      "past": 0.0204,
+      "p95": 13.58
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 0.999,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 9,
+      "r_slot": 0.84
+     },
+     "nudged": {
+      "n": 78,
+      "profitable": 78,
+      "lowest": 225.47,
+      "lowest_setting": "signed variation from 13:00: exit 25 minutes down",
+      "each": [
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves down",
+        232.53
+       ],
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves up",
+        283.74
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes down",
+        230.57
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes up",
+        257.85
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry down",
+        252.45
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry up",
+        247.01
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal down",
+        250.52
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal up",
+        253.3
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half down",
+        249.19
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half up",
+        249.27
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge down",
+        250.24
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge up",
+        253.26
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k down",
+        254.62
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k up",
+        256.78
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many down",
+        259.04
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many up",
+        232.99
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index down",
+        247.69
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index up",
+        250.9
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions down",
+        250.94
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions up",
+        250.89
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance down",
+        247.07
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance up",
+        254.23
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        244.31
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        269.31
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        245.82
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        253.18
+       ],
+       [
+        "Crabel stretch: first entry down",
+        255.89
+       ],
+       [
+        "Crabel stretch: first entry up",
+        250.7
+       ],
+       [
+        "Crabel stretch: last signal down",
+        253.06
+       ],
+       [
+        "Crabel stretch: last signal up",
+        253.17
+       ],
+       [
+        "Crabel stretch: n down",
+        254.44
+       ],
+       [
+        "Crabel stretch: n up",
+        255.65
+       ],
+       [
+        "Crabel stretch: k down",
+        260.66
+       ],
+       [
+        "Crabel stretch: k up",
+        246.6
+       ],
+       [
+        "Crabel stretch: checklist, how many down",
+        263.12
+       ],
+       [
+        "Crabel stretch: checklist, how many up",
+        229.7
+       ],
+       [
+        "Crabel stretch: checklist, Choppiness Index down",
+        237.3
+       ],
+       [
+        "Crabel stretch: checklist, Choppiness Index up",
+        257.71
+       ],
+       [
+        "Crabel stretch: checklist, trend sessions down",
+        255.67
+       ],
+       [
+        "Crabel stretch: checklist, trend sessions up",
+        254.49
+       ],
+       [
+        "Crabel stretch: checklist, realised variance down",
+        247.91
+       ],
+       [
+        "Crabel stretch: checklist, realised variance up",
+        250.31
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        244.72
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        264.27
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        247.3
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        253.69
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        248.86
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        248.1
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        253.24
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        253.21
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        253.21
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        251.7
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        253.64
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        253.09
+       ],
+       [
+        "stop-and-reverse: every down",
+        254.39
+       ],
+       [
+        "stop-and-reverse: every up",
+        252.68
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        258.05
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        239.53
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        247.04
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        257.38
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        251.23
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        252.64
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        251.08
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        256.35
+       ],
+       [
+        "signed variation from 13:00: strike 0.25 moves down",
+        237.95
+       ],
+       [
+        "signed variation from 13:00: strike 0.25 moves up",
+        274.09
+       ],
+       [
+        "signed variation from 13:00: exit 25 minutes down",
+        225.47
+       ],
+       [
+        "signed variation from 13:00: exit 25 minutes up",
+        254.28
+       ],
+       [
+        "signed variation from 13:00: first entry down",
+        253.86
+       ],
+       [
+        "signed variation from 13:00: first entry up",
+        247.24
+       ],
+       [
+        "signed variation from 13:00: last signal down",
+        248.66
+       ],
+       [
+        "signed variation from 13:00: last signal up",
+        252.4
+       ],
+       [
+        "signed variation from 13:00: half down",
+        256.83
+       ],
+       [
+        "signed variation from 13:00: half up",
+        246.91
+       ],
+       [
+        "signed variation from 13:00: edge down",
+        256.53
+       ],
+       [
+        "signed variation from 13:00: edge up",
+        248.66
+       ],
+       [
+        "signed variation from 13:00: k down",
+        256.64
+       ],
+       [
+        "signed variation from 13:00: k up",
+        251.51
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 192.16,
+        "unseen_r": 164.61
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 185.04,
+        "unseen_r": 193.75
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 212.52,
+        "unseen_r": 92.84
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 164.08,
+        "unseen_r": 55.47
+       }
+      ],
+      "tuned_r_yr": 188.45,
+      "unseen_r_yr": 129.36,
+      "efficiency": 0.686,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 255.84,
+     "yearly": {
+      "2020": 43.38,
+      "2021": 19.26,
+      "2022": 63.67,
+      "2023": 43.16,
+      "2024": 47.51,
+      "2025": 21.89,
+      "2026": 16.98
+     },
+     "sharpe": 2.63,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 7.38
+     },
+     "shuffle_days": {
+      "past": 0.0209,
+      "p95": 13.61
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 9,
+      "r_slot": 0.85
+     },
+     "nudged": {
+      "n": 78,
+      "profitable": 78,
+      "lowest": 227.87,
+      "lowest_setting": "signed variation from 13:00: exit 25 minutes down",
+      "each": [
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves down",
+        237.75
+       ],
+       [
+        "signed variation from 10:00 on the checklist: strike 0.25 moves up",
+        284.76
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes down",
+        232.93
+       ],
+       [
+        "signed variation from 10:00 on the checklist: exit 25 minutes up",
+        261.34
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry down",
+        255.48
+       ],
+       [
+        "signed variation from 10:00 on the checklist: first entry up",
+        249.56
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal down",
+        253.34
+       ],
+       [
+        "signed variation from 10:00 on the checklist: last signal up",
+        256.04
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half down",
+        252.03
+       ],
+       [
+        "signed variation from 10:00 on the checklist: half up",
+        251.98
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge down",
+        253.05
+       ],
+       [
+        "signed variation from 10:00 on the checklist: edge up",
+        255.9
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k down",
+        257.54
+       ],
+       [
+        "signed variation from 10:00 on the checklist: k up",
+        259.56
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many down",
+        262.1
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, how many up",
+        235.69
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index down",
+        250.67
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, Choppiness Index up",
+        253.72
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions down",
+        253.68
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, trend sessions up",
+        253.65
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance down",
+        249.8
+       ],
+       [
+        "signed variation from 10:00 on the checklist: checklist, realised variance up",
+        257.11
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        248.21
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        271.33
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        248.31
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        256.33
+       ],
+       [
+        "Crabel stretch: first entry down",
+        258.69
+       ],
+       [
+        "Crabel stretch: first entry up",
+        253.43
+       ],
+       [
+        "Crabel stretch: last signal down",
+        255.83
+       ],
+       [
+        "Crabel stretch: last signal up",
+        255.94
+       ],
+       [
+        "Crabel stretch: n down",
+        257.26
+       ],
+       [
+        "Crabel stretch: n up",
+        258.43
+       ],
+       [
+        "Crabel stretch: k down",
+        263.61
+       ],
+       [
+        "Crabel stretch: k up",
+        249.28
+       ],
+       [
+        "Crabel stretch: checklist, how many down",
+        265.79
+       ],
+       [
+        "Crabel stretch: checklist, how many up",
+        232.27
+       ],
+       [
+        "Crabel stretch: checklist, Choppiness Index down",
+        239.98
+       ],
+       [
+        "Crabel stretch: checklist, Choppiness Index up",
+        260.45
+       ],
+       [
+        "Crabel stretch: checklist, trend sessions down",
+        258.42
+       ],
+       [
+        "Crabel stretch: checklist, trend sessions up",
+        257.26
+       ],
+       [
+        "Crabel stretch: checklist, realised variance down",
+        250.74
+       ],
+       [
+        "Crabel stretch: checklist, realised variance up",
+        253.07
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        248.62
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        266.59
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        249.89
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        256.77
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        251.58
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        250.73
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        256.02
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        255.99
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        256.02
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        254.45
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        256.4
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        255.86
+       ],
+       [
+        "stop-and-reverse: every down",
+        257.18
+       ],
+       [
+        "stop-and-reverse: every up",
+        255.45
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        261.43
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        241.62
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        249.63
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        260.39
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        254.0
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        255.4
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        253.8
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        259.16
+       ],
+       [
+        "signed variation from 13:00: strike 0.25 moves down",
+        241.95
+       ],
+       [
+        "signed variation from 13:00: strike 0.25 moves up",
+        276.01
+       ],
+       [
+        "signed variation from 13:00: exit 25 minutes down",
+        227.87
+       ],
+       [
+        "signed variation from 13:00: exit 25 minutes up",
+        257.92
+       ],
+       [
+        "signed variation from 13:00: first entry down",
+        256.68
+       ],
+       [
+        "signed variation from 13:00: first entry up",
+        250.05
+       ],
+       [
+        "signed variation from 13:00: last signal down",
+        251.51
+       ],
+       [
+        "signed variation from 13:00: last signal up",
+        255.17
+       ],
+       [
+        "signed variation from 13:00: half down",
+        259.74
+       ],
+       [
+        "signed variation from 13:00: half up",
+        249.78
+       ],
+       [
+        "signed variation from 13:00: edge down",
+        259.37
+       ],
+       [
+        "signed variation from 13:00: edge up",
+        251.51
+       ],
+       [
+        "signed variation from 13:00: k down",
+        259.41
+       ],
+       [
+        "signed variation from 13:00: k up",
+        254.36
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 192.85,
+        "unseen_r": 166.12
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 185.89,
+        "unseen_r": 195.18
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 212.45,
+        "unseen_r": 91.83
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 163.99,
+        "unseen_r": 55.19
+       }
+      ],
+      "tuned_r_yr": 188.8,
+      "unseen_r_yr": 129.78,
+      "efficiency": 0.687,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "passes": 15
+  },
+  "N275": {
+   "name": "Signed variation, checklist gap and go and stop-and-reverse, afternoon stretch (three slots)",
+   "slots": 3,
+   "prices": {
+    "model": {
+     "net_r_slot": 233.11,
+     "yearly": {
+      "2020": 35.62,
+      "2021": 17.04,
+      "2022": 56.61,
+      "2023": 53.41,
+      "2024": 39.53,
+      "2025": 24.09,
+      "2026": 6.81
+     },
+     "sharpe": 2.65,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 6.98
+     },
+     "shuffle_days": {
+      "past": 0.0076,
+      "p95": 12.29
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.0,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 10,
+      "r_slot": 0.46
+     },
+     "nudged": {
+      "n": 68,
+      "profitable": 68,
+      "lowest": 198.45,
+      "lowest_setting": "signed variation: Choppiness Index down",
+      "each": [
+       [
+        "signed variation: strike 0.25 moves down",
+        217.67
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        261.18
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        214.3
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        234.1
+       ],
+       [
+        "signed variation: first entry down",
+        232.98
+       ],
+       [
+        "signed variation: first entry up",
+        220.2
+       ],
+       [
+        "signed variation: last signal down",
+        233.72
+       ],
+       [
+        "signed variation: last signal up",
+        233.17
+       ],
+       [
+        "signed variation: half down",
+        232.88
+       ],
+       [
+        "signed variation: half up",
+        230.82
+       ],
+       [
+        "signed variation: edge down",
+        230.3
+       ],
+       [
+        "signed variation: edge up",
+        230.95
+       ],
+       [
+        "signed variation: k down",
+        235.21
+       ],
+       [
+        "signed variation: k up",
+        232.53
+       ],
+       [
+        "signed variation: Choppiness Index down",
+        198.45
+       ],
+       [
+        "signed variation: Choppiness Index up",
+        234.83
+       ],
+       [
+        "gap and go: strike 0.25 moves down",
+        224.48
+       ],
+       [
+        "gap and go: strike 0.25 moves up",
+        242.32
+       ],
+       [
+        "gap and go: exit 25 minutes down",
+        224.25
+       ],
+       [
+        "gap and go: exit 25 minutes up",
+        232.54
+       ],
+       [
+        "gap and go: first entry down",
+        230.62
+       ],
+       [
+        "gap and go: first entry up",
+        232.14
+       ],
+       [
+        "gap and go: last signal down",
+        233.31
+       ],
+       [
+        "gap and go: last signal up",
+        232.69
+       ],
+       [
+        "gap and go: gap down",
+        241.44
+       ],
+       [
+        "gap and go: gap up",
+        235.73
+       ],
+       [
+        "gap and go: checklist, how many down",
+        230.69
+       ],
+       [
+        "gap and go: checklist, how many up",
+        232.42
+       ],
+       [
+        "gap and go: checklist, Choppiness Index down",
+        233.77
+       ],
+       [
+        "gap and go: checklist, Choppiness Index up",
+        231.97
+       ],
+       [
+        "gap and go: checklist, trend sessions down",
+        232.96
+       ],
+       [
+        "gap and go: checklist, trend sessions up",
+        233.92
+       ],
+       [
+        "gap and go: checklist, realised variance down",
+        231.94
+       ],
+       [
+        "gap and go: checklist, realised variance up",
+        232.57
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        225.01
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        244.56
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        227.39
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        232.4
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        226.87
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        229.44
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        231.69
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        233.56
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        232.73
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        232.46
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        233.44
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        233.18
+       ],
+       [
+        "stop-and-reverse: every down",
+        234.6
+       ],
+       [
+        "stop-and-reverse: every up",
+        232.02
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        240.27
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        212.69
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        225.82
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        238.67
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        230.79
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        232.94
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        230.71
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        236.11
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        221.61
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        247.23
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        211.91
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        233.95
+       ],
+       [
+        "Crabel stretch: first entry down",
+        229.49
+       ],
+       [
+        "Crabel stretch: first entry up",
+        229.11
+       ],
+       [
+        "Crabel stretch: last signal down",
+        230.89
+       ],
+       [
+        "Crabel stretch: last signal up",
+        234.82
+       ],
+       [
+        "Crabel stretch: n down",
+        234.76
+       ],
+       [
+        "Crabel stretch: n up",
+        232.38
+       ],
+       [
+        "Crabel stretch: k down",
+        235.25
+       ],
+       [
+        "Crabel stretch: k up",
+        223.28
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 162.74,
+        "unseen_r": 176.82
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 162.8,
+        "unseen_r": 146.64
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 193.22,
+        "unseen_r": 87.84
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 159.29,
+        "unseen_r": 30.94
+       }
+      ],
+      "tuned_r_yr": 169.51,
+      "unseen_r_yr": 112.91,
+      "efficiency": 0.666,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls": {
+     "net_r_slot": 246.77,
+     "yearly": {
+      "2020": 37.14,
+      "2021": 18.51,
+      "2022": 59.67,
+      "2023": 55.62,
+      "2024": 41.48,
+      "2025": 26.08,
+      "2026": 8.27
+     },
+     "sharpe": 2.76,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 6.82
+     },
+     "shuffle_days": {
+      "past": 0.0059,
+      "p95": 12.03
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.001,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 10,
+      "r_slot": 0.48
+     },
+     "nudged": {
+      "n": 68,
+      "profitable": 68,
+      "lowest": 209.16,
+      "lowest_setting": "signed variation: Choppiness Index down",
+      "each": [
+       [
+        "signed variation: strike 0.25 moves down",
+        230.32
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        276.89
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        227.18
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        248.35
+       ],
+       [
+        "signed variation: first entry down",
+        247.19
+       ],
+       [
+        "signed variation: first entry up",
+        233.33
+       ],
+       [
+        "signed variation: last signal down",
+        247.34
+       ],
+       [
+        "signed variation: last signal up",
+        246.9
+       ],
+       [
+        "signed variation: half down",
+        246.67
+       ],
+       [
+        "signed variation: half up",
+        244.31
+       ],
+       [
+        "signed variation: edge down",
+        244.05
+       ],
+       [
+        "signed variation: edge up",
+        244.36
+       ],
+       [
+        "signed variation: k down",
+        248.9
+       ],
+       [
+        "signed variation: k up",
+        246.09
+       ],
+       [
+        "signed variation: Choppiness Index down",
+        209.16
+       ],
+       [
+        "signed variation: Choppiness Index up",
+        250.04
+       ],
+       [
+        "gap and go: strike 0.25 moves down",
+        237.75
+       ],
+       [
+        "gap and go: strike 0.25 moves up",
+        256.02
+       ],
+       [
+        "gap and go: exit 25 minutes down",
+        237.6
+       ],
+       [
+        "gap and go: exit 25 minutes up",
+        246.39
+       ],
+       [
+        "gap and go: first entry down",
+        244.26
+       ],
+       [
+        "gap and go: first entry up",
+        245.79
+       ],
+       [
+        "gap and go: last signal down",
+        246.92
+       ],
+       [
+        "gap and go: last signal up",
+        246.36
+       ],
+       [
+        "gap and go: gap down",
+        255.44
+       ],
+       [
+        "gap and go: gap up",
+        249.3
+       ],
+       [
+        "gap and go: checklist, how many down",
+        244.51
+       ],
+       [
+        "gap and go: checklist, how many up",
+        245.21
+       ],
+       [
+        "gap and go: checklist, Choppiness Index down",
+        247.34
+       ],
+       [
+        "gap and go: checklist, Choppiness Index up",
+        245.67
+       ],
+       [
+        "gap and go: checklist, trend sessions down",
+        246.64
+       ],
+       [
+        "gap and go: checklist, trend sessions up",
+        247.61
+       ],
+       [
+        "gap and go: checklist, realised variance down",
+        245.49
+       ],
+       [
+        "gap and go: checklist, realised variance up",
+        246.31
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        238.37
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        258.15
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        240.81
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        246.23
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        240.83
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        243.05
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        245.31
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        247.29
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        246.45
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        246.05
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        247.09
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        246.86
+       ],
+       [
+        "stop-and-reverse: every down",
+        248.19
+       ],
+       [
+        "stop-and-reverse: every up",
+        245.65
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        256.94
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        225.42
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        238.88
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        253.06
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        244.47
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        246.6
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        244.07
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        250.08
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        234.36
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        261.92
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        224.51
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        248.59
+       ],
+       [
+        "Crabel stretch: first entry down",
+        243.08
+       ],
+       [
+        "Crabel stretch: first entry up",
+        242.97
+       ],
+       [
+        "Crabel stretch: last signal down",
+        244.46
+       ],
+       [
+        "Crabel stretch: last signal up",
+        248.7
+       ],
+       [
+        "Crabel stretch: n down",
+        248.48
+       ],
+       [
+        "Crabel stretch: n up",
+        245.98
+       ],
+       [
+        "Crabel stretch: k down",
+        249.24
+       ],
+       [
+        "Crabel stretch: k up",
+        236.84
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 171.36,
+        "unseen_r": 186.31
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 171.84,
+        "unseen_r": 157.9
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 202.73,
+        "unseen_r": 94.57
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 167.91,
+        "unseen_r": 35.08
+       }
+      ],
+      "tuned_r_yr": 178.46,
+      "unseen_r_yr": 120.99,
+      "efficiency": 0.678,
+      "passed": true
+     },
+     "checks": {
+      "nudged": true,
+      "walk_forward": true,
+      "shuffle_trades": true,
+      "shuffle_days": true,
+      "dsr_luck": true,
+      "dsr_scorecard": false
+     },
+     "video": [
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "real_calls_and_puts": {
+     "net_r_slot": 249.42,
+     "yearly": {
+      "2020": 37.61,
+      "2021": 18.89,
+      "2022": 59.93,
+      "2023": 56.31,
+      "2024": 41.87,
+      "2025": 26.29,
+      "2026": 8.51
+     },
+     "sharpe": 2.77,
+     "shuffle_trades": {
+      "past": 0.0,
+      "p95": 6.84
+     },
+     "shuffle_days": {
+      "past": 0.0062,
+      "p95": 12.06
+     },
+     "dsr_luck": 1.0,
+     "dsr_luck_every_run": 1.0,
+     "dsr_scorecard": 0.001,
+     "dsr_same_window": 0.0,
+     "unseen": {
+      "to": "2026-12-08",
+      "trades": 10,
+      "r_slot": 0.49
+     },
+     "nudged": {
+      "n": 68,
+      "profitable": 68,
+      "lowest": 211.6,
+      "lowest_setting": "signed variation: Choppiness Index down",
+      "each": [
+       [
+        "signed variation: strike 0.25 moves down",
+        234.75
+       ],
+       [
+        "signed variation: strike 0.25 moves up",
+        278.46
+       ],
+       [
+        "signed variation: exit 25 minutes down",
+        229.41
+       ],
+       [
+        "signed variation: exit 25 minutes up",
+        251.77
+       ],
+       [
+        "signed variation: first entry down",
+        249.94
+       ],
+       [
+        "signed variation: first entry up",
+        235.81
+       ],
+       [
+        "signed variation: last signal down",
+        250.05
+       ],
+       [
+        "signed variation: last signal up",
+        249.52
+       ],
+       [
+        "signed variation: half down",
+        249.33
+       ],
+       [
+        "signed variation: half up",
+        246.93
+       ],
+       [
+        "signed variation: edge down",
+        246.71
+       ],
+       [
+        "signed variation: edge up",
+        246.98
+       ],
+       [
+        "signed variation: k down",
+        251.61
+       ],
+       [
+        "signed variation: k up",
+        248.79
+       ],
+       [
+        "signed variation: Choppiness Index down",
+        211.6
+       ],
+       [
+        "signed variation: Choppiness Index up",
+        253.05
+       ],
+       [
+        "gap and go: strike 0.25 moves down",
+        241.66
+       ],
+       [
+        "gap and go: strike 0.25 moves up",
+        257.88
+       ],
+       [
+        "gap and go: exit 25 minutes down",
+        240.01
+       ],
+       [
+        "gap and go: exit 25 minutes up",
+        249.38
+       ],
+       [
+        "gap and go: first entry down",
+        246.91
+       ],
+       [
+        "gap and go: first entry up",
+        248.38
+       ],
+       [
+        "gap and go: last signal down",
+        249.62
+       ],
+       [
+        "gap and go: last signal up",
+        249.01
+       ],
+       [
+        "gap and go: gap down",
+        258.15
+       ],
+       [
+        "gap and go: gap up",
+        251.92
+       ],
+       [
+        "gap and go: checklist, how many down",
+        247.14
+       ],
+       [
+        "gap and go: checklist, how many up",
+        247.8
+       ],
+       [
+        "gap and go: checklist, Choppiness Index down",
+        249.97
+       ],
+       [
+        "gap and go: checklist, Choppiness Index up",
+        248.3
+       ],
+       [
+        "gap and go: checklist, trend sessions down",
+        249.27
+       ],
+       [
+        "gap and go: checklist, trend sessions up",
+        250.25
+       ],
+       [
+        "gap and go: checklist, realised variance down",
+        248.14
+       ],
+       [
+        "gap and go: checklist, realised variance up",
+        248.98
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves down",
+        242.14
+       ],
+       [
+        "stop-and-reverse: strike 0.25 moves up",
+        260.33
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes down",
+        243.27
+       ],
+       [
+        "stop-and-reverse: exit 25 minutes up",
+        249.18
+       ],
+       [
+        "stop-and-reverse: first entry down",
+        243.41
+       ],
+       [
+        "stop-and-reverse: first entry up",
+        245.57
+       ],
+       [
+        "stop-and-reverse: last signal down",
+        247.96
+       ],
+       [
+        "stop-and-reverse: last signal up",
+        249.93
+       ],
+       [
+        "stop-and-reverse: band_mult down",
+        249.11
+       ],
+       [
+        "stop-and-reverse: band_mult up",
+        248.68
+       ],
+       [
+        "stop-and-reverse: lookback down",
+        249.74
+       ],
+       [
+        "stop-and-reverse: lookback up",
+        249.5
+       ],
+       [
+        "stop-and-reverse: every down",
+        250.83
+       ],
+       [
+        "stop-and-reverse: every up",
+        248.28
+       ],
+       [
+        "stop-and-reverse: checklist, how many down",
+        260.18
+       ],
+       [
+        "stop-and-reverse: checklist, how many up",
+        227.35
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index down",
+        241.37
+       ],
+       [
+        "stop-and-reverse: checklist, Choppiness Index up",
+        255.93
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions down",
+        247.11
+       ],
+       [
+        "stop-and-reverse: checklist, trend sessions up",
+        249.23
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance down",
+        246.66
+       ],
+       [
+        "stop-and-reverse: checklist, realised variance up",
+        252.76
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves down",
+        238.25
+       ],
+       [
+        "Crabel stretch: strike 0.25 moves up",
+        263.63
+       ],
+       [
+        "Crabel stretch: exit 25 minutes down",
+        226.7
+       ],
+       [
+        "Crabel stretch: exit 25 minutes up",
+        252.2
+       ],
+       [
+        "Crabel stretch: first entry down",
+        245.78
+       ],
+       [
+        "Crabel stretch: first entry up",
+        245.45
+       ],
+       [
+        "Crabel stretch: last signal down",
+        247.09
+       ],
+       [
+        "Crabel stretch: last signal up",
+        251.34
+       ],
+       [
+        "Crabel stretch: n down",
+        251.19
+       ],
+       [
+        "Crabel stretch: n up",
+        248.64
+       ],
+       [
+        "Crabel stretch: k down",
+        251.93
+       ],
+       [
+        "Crabel stretch: k up",
+        239.38
+       ]
+      ]
+     },
+     "walk_forward": {
+      "years": [
+       {
+        "year": 2023,
+        "tuned_on": "2020-2022",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 172.4,
+        "unseen_r": 187.77
+       },
+       {
+        "year": 2024,
+        "tuned_on": "2021-2023",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:55",
+         "start": 0
+        },
+        "tuned_r_yr": 172.91,
+        "unseen_r": 159.67
+       },
+       {
+        "year": 2025,
+        "tuned_on": "2022-2024",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": 0
+        },
+        "tuned_r_yr": 202.74,
+        "unseen_r": 93.87
+       },
+       {
+        "year": 2026,
+        "tuned_on": "2023-2025",
+        "pick": {
+         "ema": 0.8,
+         "band": -0.25,
+         "off": 0.25,
+         "exit": "15:30",
+         "start": -15
+        },
+        "tuned_r_yr": 167.83,
+        "unseen_r": 34.94
+       }
+      ],
+      "tuned_r_yr": 178.97,
+      "unseen_r_yr": 121.6,
+      "efficiency": 0.679,
       "passed": true
      },
      "checks": {
