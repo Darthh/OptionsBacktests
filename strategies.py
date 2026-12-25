@@ -43,6 +43,11 @@ class Strategy:
     def signals(self, d: dict, spec: Spec) -> dict:
         return self.fn(d, spec, **self.params)
 
+    @property
+    def only_buys(self) -> bool:
+        """No playbook sells a call or a put to open; the bought ones are sold to close."""
+        return not any(m.spec.sell for m in self.members or (self,))
+
 
 # ---------------------------------------------------------------- signal families
 
@@ -3051,3 +3056,5 @@ STRATEGIES += [
 ]
 
 assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 265
+# The user's rule since 24 December 2026: no strategy may sell a call or a put to open. Those up to N265 that do are history.
+assert all(s.only_buys for s in STRATEGIES[265:]), "a new strategy sells an option to open"

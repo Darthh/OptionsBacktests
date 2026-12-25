@@ -1,6 +1,9 @@
-"""The quant scorecard video's four tests as the video words them, on every scored strategy, and the ranking the README
-uses. Writes results/recheck.json.
-Run after scorecard.py:  python recheck.py , or  python recheck.py N216 ...  (these in full whatever their first checks say)
+"""The quant scorecard video's four tests as the video words them, on every strategy that only buys options, and the ranking
+the README uses. Writes results/recheck.json.
+Run after scorecard.py:  python recheck.py , or  python recheck.py N149 ...  (these in full whatever their first checks say)
+
+Only buying (the user's rule, 24 December 2026): a strategy may buy calls and puts and then sell them, and nothing else. One
+with any playbook that sells an option to open is not checked or ranked.
 
 scorecard.py's four tests come from the same video. This runs them again more literally, at three sets of option prices
 (the model, real call quotes, real call and put quotes: realcheck.py):
@@ -214,11 +217,11 @@ def one_run_checks(row: dict) -> list[bool]:
 def main(also: list[str] = ()) -> None:
     _spread()
     card, trials = json.loads(CARD.read_text()), json.loads(RESULTS.read_text())["meta"]["trials"]
-    scored = [r["key"] for r in card["strategies"]]
+    scored = [s.key for s in ST.STRATEGIES if s.only_buys]
     fits = [realcheck.opra_fit(), realcheck.put_fit()]
     prices = dict(zip(PRICES, ({}, *(dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"])) for f in fits))))
     one_year = np.array(json.loads((E.ROOT / "results" / "verify.json").read_text())["sr_all"])
-    every_run = trials + 243 * len(scored)  # every neighbour the scorecard ran, counted as a try too
+    every_run = trials + 243 * len(card["strategies"])  # every neighbour the scorecard ran, counted as a try too
     workers = max(1, min(12, (os.cpu_count() or 8) - 4))
     with Pool(workers, initializer=_spread) as pool:
         rows = {}
@@ -228,7 +231,7 @@ def main(also: list[str] = ()) -> None:
             rows[p] = dict(zip(scored, pool.map(_base, [(k, const, sr_all, trials, every_run) for k in scored], chunksize=1)))
         first = {k: sum(sum(one_run_checks(rows[p][k])) for p in PRICES) for k in scored}
         keys = [k for k in scored if first[k] >= SHORT or k in also]
-        print(f"{len(scored)} strategies scored; {len(keys)} go on to the nudges and the walk-forward:", " ".join(keys), flush=True)
+        print(f"{len(scored)} strategies only buy; {len(keys)} go on to the nudges and the walk-forward:", " ".join(keys), flush=True)
         moved = {k: nudges(BY[k]) for k in keys}
         plan = [(k, label, s, p) for p in PRICES for k in keys for label, s in moved[k]]
         nets = pool.map(_net, [(s, prices[p]) for _, _, s, p in plan], chunksize=4)

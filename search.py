@@ -36,6 +36,8 @@ def logged() -> dict:
 
 
 def trial(s: Strategy, note: str = "") -> dict:
+    if not s.only_buys:  # the user's rule since 24 December 2026
+        raise ValueError(f"{s.key} sells an option to open; only bought calls and puts are tested")
     res = E.run(s, start=FULL[0], end=FULL[1], keep_paths=False)
     st, y = E.stats(res), E.yearly(res)
     row = dict(tag=s.key, note=note, net_r=round(st["net_r"], 1), trades=st["trades"],
