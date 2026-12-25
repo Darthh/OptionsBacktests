@@ -2,7 +2,7 @@
 
 **Can simple rules make money trading same-day (0DTE) QQQ options?** This repository tests 265 strategies minute by minute from January 2020 to November 2026. Below are the best three, the tests they passed and why each test is there.
 
-![Cumulative R per slot for N246, N256, N247 at three sets of option prices: the model, real call quotes, and real call and put quotes. All rise, the last one much more slowly.](docs/assets/top3-equity.png)
+![Cumulative R per slot for N251, N252, N253 at three sets of option prices: the model, real call quotes, and real call and put quotes. All three rise together.](docs/assets/top3-equity.png)
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c3ab" alt="MIT license"></a>
@@ -14,7 +14,8 @@
 
 - **The catalog** holds 265 strategies written over 18 rounds, and 976 variants were tried in all.
 - **[The ranking](#how-strategies-are-ranked) puts checks passed before R.** Six checks at three sets of option prices make 18.
-- **40 strategies pass every check except this repository's own strictest one, at every price level.**
+- **Only buying counts.** A ranked strategy buys calls and puts and then sells them, nothing else. The 75 strategies that sell an option to open are out of the ranking.
+- **19 strategies pass every check except this repository's own strictest one, at every price level.**
 - **Long result lists show their top 10.** The full lists are in [`results/`](results), and every strategy's rules are in [`strategies.py`](strategies.py).
 
 ## Contents
@@ -22,7 +23,6 @@
 - [How strategies are ranked](#how-strategies-are-ranked)
 - [The top 3](#the-top-3)
 - [The top 10](#the-top-10)
-- [The best that only buy](#the-best-that-only-buy)
 - [How they trade](#how-they-trade)
 - [What it takes to run them](#what-it-takes-to-run-them)
 - [The top 3 in detail](#the-top-3-in-detail)
@@ -64,79 +64,59 @@
 
 **Checks passed come first; R only breaks ties.** A strategy that makes more R but fails a check ranks below one that passes it.
 
+- **Only buying.** Since 24 December 2026 a strategy may only buy calls and puts and then sell them. One that sells any option to open is neither checked nor ranked; that took out 75 of 265, among them all of the previous top 10. Their results stay in the round sections below.
 - **Six checks.** Nearby settings, walk-forward, trades shuffled one by one and in whole days, and the deflated Sharpe at two bars: the best that luck alone would give, and this repository's own, much higher bar. [The tests, and why](#the-tests-and-why) explains each.
 - **Three sets of option prices.** The option model, prices fitted to real call quotes, and prices fitted to real call and put quotes. That makes 18.
 - **Ties** go to R a slot at real call and put quotes, the most cautious prices.
+- **15 is the most a buyer has passed.** The three checks nobody passes are this repository's own deflated Sharpe bar at each price level. It would take a Sharpe ratio above 4; the best here is 2.7.
 
 ## The top 3
 
-|  | **N246** | **N256** | **N247** |
+|  | **N251** | **N252** | **N253** |
 | --- | --- | --- | --- |
-| Buys on breakouts every day | z-score, Camarilla from 13:00, fresh variation from 13:00 | signed variation in trends, Crabel stretch from 13:00, value area in trends from 13:00, Keltner in trends from 13:00 | z-score, Camarilla from 13:00, acceptance from 13:00 |
-| Buys on stormy days as well | acceptance, rolling forecast | Hawkes jumps in trends | fresh variation, rolling forecast |
-| Sells puts on calm days at | 10:00, 10:30 (1.25 moves out) | 10:00, 10:30 (1.25 moves out) | 10:00, 10:30 (1.25 moves out) |
-| Most options open at once (slots) | 3 | 3 | 3 |
-| **Checks passed, of 18** | **17** | **17** | **17** |
-| Checks passed, of 6: option model | 6 | 6 | 6 |
-| Checks passed, of 6: real call quotes | 6 | 6 | 6 |
+| Buys on breakouts every day | z-score, Camarilla from 13:00, fresh variation from 13:00 | z-score, signed jumps, Camarilla from 13:00, fresh variation from 13:00 | fresh variation, z-score, Camarilla from 13:00, Dual Thrust from 13:00 |
+| Most options open at once (slots) | 2 | 3 | 3 |
+| **Checks passed, of 18** | **15** | **15** | **15** |
+| Checks passed, of 6: option model | 5 | 5 | 5 |
+| Checks passed, of 6: real call quotes | 5 | 5 | 5 |
 | Checks passed, of 6: real call and put quotes | 5 | 5 | 5 |
-| R a slot: option model | +403R | +402R | +394R |
-| R a slot: real call quotes | +422R | +419R | +413R |
-| R a slot: real call and put quotes | +250R | +242R | +240R |
+| R a slot: option model | +261R | +248R | +246R |
+| R a slot: real call quotes | +277R | +266R | +264R |
+| R a slot: real call and put quotes | +278R | +268R | +266R |
 | Losing years 2020–2026, at any price level | none | none | none |
-| Sharpe ratio: model / real calls / real calls and puts | 4.6 / 4.7 / 2.7 | 4.3 / 4.5 / 2.5 | 4.4 / 4.5 / 2.6 |
-| Worst drawdown a slot (model) | 7.0R | 7.4R | 7.9R |
-| Trades, and share that won | 5,223, 55% | 4,741, 57% | 5,356, 54% |
+| Sharpe ratio: model / real calls / real calls and puts | 2.6 / 2.7 / 2.7 | 2.6 / 2.7 / 2.7 | 2.5 / 2.6 / 2.6 |
+| Worst drawdown a slot (model) | 9.4R | 8.9R | 9.5R |
+| Trades, and share that won | 2,542, 48% | 4,053, 46% | 4,221, 45% |
 
 **R** is the most one trade is set to lose, costs included, so +100R is one hundred times that risk. **A slot** is room for one open option. Dividing by slots stops a strategy from looking better just by holding more at once.
 
-> **The weak spot: put prices.** There are no free intraday quotes for same-day puts. The nearest real evidence is one-day puts at the close, which sold for about 63% of the model's price 1.25 moves out and 54% at 1.5. N246, N256, N247 sell puts, so their R falls at those prices, though they still pass five of six checks and make money every year from 2020. **[The buy-only strategies](#the-best-that-only-buy) sell no options at all**, and their results are nearly the same at all three price levels.
+> **All three price levels agree.** These strategies buy options half an expected move in the money, where real quotes are close to the model, so R barely changes from one set of prices to the next. Put prices are still [not checked on real same-day quotes](#the-put-prices).
 
 ## The top 10
 
-Ranked by checks passed, then by R a slot at real call and put quotes:
+Ranked by checks passed, then by R a slot at real call and put quotes. All of them only buy.
 
-| # | Strategy | Checks, of 18 | Model · real calls · real calls and puts, of 6 | Sells puts | R a slot, model | R a slot, real calls | R a slot, real calls and puts | Losing years, any level |
-| --- | --- | ---: | --- | --- | ---: | ---: | ---: | --- |
-| 1 | **N246** Z-score, afternoon Camarilla and fresh variation, calm-day puts, stormy-day acceptance and rolling model | **17** | 6 · 6 · 5 | yes | +403R | +422R | +250R | none |
-| 2 | **N256** Signed variation, afternoon stretch, value area and Keltner, calm-day puts, stormy-day Hawkes jumps | **17** | 6 · 6 · 5 | yes | +402R | +419R | +242R | none |
-| 3 | **N247** Z-score, afternoon Camarilla and acceptance, calm-day puts, stormy-day fresh variation and rolling model | **17** | 6 · 6 · 5 | yes | +394R | +413R | +240R | none |
-| 4 | **N257** Signed variation, afternoon stretch and value area, calm-day puts, stormy-day Hawkes jumps | **17** | 6 · 6 · 5 | yes | +394R | +410R | +233R | none |
-| 5 | **N248** Z-score, afternoon Camarilla and fresh variation, calm-day puts, stormy-day rolling model | **17** | 6 · 6 · 5 | yes | +387R | +404R | +232R | none |
-| 6 | **N258** Signed variation twice and afternoon value area, calm-day puts, stormy-day stretch | **17** | 6 · 6 · 5 | yes | +392R | +409R | +232R | none |
-| 7 | **N259** Hawkes jumps, afternoon stretch and value area, calm-day puts, stormy-day signed variation | **17** | 6 · 6 · 5 | yes | +393R | +409R | +230R | none |
-| 8 | **N236** Z-score and afternoon Camarilla, calm-day puts, three stormy-day breakouts | **17** | 6 · 6 · 5 | yes | +381R | +400R | +226R | none |
-| 9 | **N250** Meta-labelled z-score and afternoon Camarilla, calm-day puts, stormy-day stop-and-reverse and rolling model | **17** | 6 · 6 · 5 | yes | +377R | +397R | +224R | none |
-| 10 | **N249** Z-score, afternoon Camarilla and fresh variation, calm-day puts, stormy-day signed jumps and rolling model | **17** | 6 · 6 · 5 | yes | +337R | +353R | +222R | none |
+| # | Strategy | Checks, of 18 | Slots | R a slot, model | Real calls | Real calls and puts | Sharpe ratio | Walk-forward | Orders past 15%, whole days | Losing years, any level | Uses a z-score or Camarilla |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 1 | **N251** z-score, afternoon Camarilla and fresh variation | **15** | 2 | +261R | +277R | +278R | 2.7 | 59% | 1.6% | none | z-score and Camarilla |
+| 2 | **N252** z-score, signed jumps, afternoon Camarilla and fresh variation | **15** | 3 | +248R | +266R | +268R | 2.7 | 63% | 1.4% | none | z-score and Camarilla |
+| 3 | **N253** fresh variation, z-score, afternoon Camarilla and Dual Thrust | **15** | 3 | +246R | +264R | +266R | 2.6 | 62% | 2.5% | none | z-score and Camarilla |
+| 4 | **N241** z-score, signed jumps, afternoon Camarilla and overnight range | **15** | 3 | +245R | +263R | +265R | 2.6 | 55% | 2.9% | none | z-score and Camarilla |
+| 5 | **N242** z-score, signed jumps, afternoon Camarilla and trend scanning | **15** | 3 | +242R | +259R | +261R | 2.6 | 58% | 2.8% | none | z-score and Camarilla |
+| 6 | **N254** z-score, acceptance and afternoon Camarilla | **15** | 2 | +243R | +259R | +261R | 2.7 | 61% | 2.4% | none | z-score and Camarilla |
+| 7 | **N263** signed variation, overnight range, afternoon stretch and Keltner | **15** | 3 | +241R | +256R | +258R | 2.5 | 67% | 3.1% | none | **no** |
+| 8 | **N262** signed variation, afternoon stretch and value area | **15** | 2 | +240R | +255R | +257R | 2.5 | 60% | 3.9% | none | **no** |
+| 9 | **N244** z-score, signed jumps, afternoon consensus and Camarilla | **15** | 3 | +230R | +246R | +248R | 2.6 | 61% | 1.1% | none | z-score and Camarilla |
+| 10 | **N265** signed variation with the gap, acceptance, stop-and-reverse and afternoon stretch | **15** | 3 | +224R | +240R | +243R | 2.7 | 64% | 1.0% | none | **no** |
 
-- **Nothing passes all 18.** The missing check is this repository's own deflated Sharpe bar at real put prices, which would take a Sharpe ratio above 4. The best there is 2.7.
-- **What the count does not show.** The strategies at 17 earn two of their passes, this repository's own bar on the model and at real call quotes, at prices where a sold put brings in more than the real evidence says.
-- **The strategies with the most R rank lower.** N216 makes +490R a slot on the model but fails the drawdown and luck checks at real put prices.
-
-## The best that only buy
-
-These buy calls and puts and never sell an option, so the unverified put prices barely touch them and no margin is needed. They miss only this repository's own deflated Sharpe bar, at each price level, so they cannot pass more than 15 checks:
-
-| Strategy | Checks, of 18 | Slots | R a slot, model | R a slot, real calls | R a slot, real calls and puts | Sharpe ratio | Walk-forward | Orders past 15%, whole days |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **N251** z-score, afternoon Camarilla and fresh variation | **15** | 2 | +261R | +277R | +278R | 2.7 | 59% | 1.6% |
-| **N252** z-score, signed jumps, afternoon Camarilla and fresh variation | **15** | 3 | +248R | +266R | +268R | 2.7 | 63% | 1.4% |
-| **N253** fresh variation, z-score, afternoon Camarilla and Dual Thrust | **15** | 3 | +246R | +264R | +266R | 2.6 | 62% | 2.5% |
-| **N241** z-score, signed jumps, afternoon Camarilla and overnight range | **15** | 3 | +245R | +263R | +265R | 2.6 | 55% | 2.9% |
-| **N242** z-score, signed jumps, afternoon Camarilla and trend scanning | **15** | 3 | +242R | +259R | +261R | 2.6 | 58% | 2.8% |
-| **N254** z-score, acceptance and afternoon Camarilla | **15** | 2 | +243R | +259R | +261R | 2.7 | 61% | 2.4% |
-| **N263** signed variation, overnight range, afternoon stretch and Keltner | **15** | 3 | +241R | +256R | +258R | 2.5 | 67% | 3.1% |
-| **N262** signed variation, afternoon stretch and value area | **15** | 2 | +240R | +255R | +257R | 2.5 | 60% | 3.9% |
-| **N244** z-score, signed jumps, afternoon consensus and Camarilla | **15** | 3 | +230R | +246R | +248R | 2.6 | 61% | 1.1% |
-| **N265** signed variation with the gap, acceptance, stop-and-reverse and afternoon stretch | **15** | 3 | +224R | +240R | +243R | 2.7 | 64% | 1.0% |
-
-The last three columns are at real call and put quotes.
+- **The Sharpe ratio, walk-forward and orders past 15%** are at real call and put quotes.
+- **They all pass the same 15 checks,** so R decides the order. The gaps are small: first and tenth are 35R apart over seven years.
+- **More R exists lower down.** N149 makes +519R on its one slot on the model, but its losses come in runs too deep for both shuffled-order checks.
 
 ## How they trade
 
-- **Every day: buy movement.** Buy a call when QQQ breaks out upwards and a put when it breaks down, from 10:00 to 15:00. Sell when the move fails, or at 15:30. Most options are bought half an expected move in the money, which costs more but loses less to time.
-- **On calm days, some also sell time.** A calm day is one when yesterday's close of VXN (the Nasdaq-100 volatility index) is below its median of the previous 60 sessions. They sell a put 1.25 to 1.5 expected moves below the price, buy it back if it doubles, or let it expire at 16:00.
-- **On stormy days those slots buy more breakouts instead.** Calm and stormy days never overlap.
+- **Buy to open, sell to close.** Buy a call when QQQ breaks out upwards and a put when it breaks down, from 10:00 to 15:00. Sell when the move fails, or at 15:30. Most options are bought half an expected move in the money, which costs more but loses less to time.
+- **Only the premium is at risk.** No option is sold to open, so a trade can never lose more than it cost and no margin is needed.
 - **Slots are shared in the newest strategies.** Several rules compete for them, first come first served, so no more options are open than there are slots.
 - **"In trends"** means the rule may only buy while the Choppiness Index of the last 14 candles is under 38.2, its usual line for a trending market (round 18).
 - **Afternoon versions** of a rule only enter from 13:00. Most breakouts earned 1.3 to 2.8 times as much a trade then as from 10:00 to 11:00.
@@ -168,26 +148,17 @@ Exact rules and strikes for every strategy are in [`strategies.py`](strategies.p
 
 ## What it takes to run them
 
-| Piece | Trades | Won | Average 1R a contract | In 2026 | Largest 1R | Average premium or credit |
+| Piece | Trades | Won | Average 1R a contract | In 2026 | Largest 1R | Average premium |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Z-score, every day, in the money (N246, N247) | 886 | 48% | $211 | $356 | $743 | $210 premium |
-| Camarilla from 13:00, in the money (N246, N247) | 1,038 | 48% | $139 | $233 | $528 | $137 premium |
-| Fresh variation from 13:00, in the money (N246) | 976 | 46% | $129 | $210 | $458 | $128 premium |
-| Acceptance, stormy days, in the money (N246) | 476 | 47% | $237 | $381 | $688 | $236 premium |
-| Rolling forecast, stormy days, in the money (N246, N247) | 852 | 43% | $233 | $390 | $1,067 | $232 premium |
-| Short put 10:00, 1.25 moves out (N246, N256, N247) | 894 | 72% | $36 | $59 | $97 | $33 credit |
-| Short put 10:30, 1.25 moves out (N246, N256, N247) | 894 | 71% | $32 | $51 | $91 | $29 credit |
-| Signed variation in trends, every day, in the money (N256) | 1,183 | 48% | $187 | $319 | $1,040 | $186 premium |
-| Crabel stretch from 13:00, in the money (N256) | 1,121 | 46% | $140 | $233 | $477 | $139 premium |
-| Value area in trends from 13:00, in the money (N256) | 734 | 46% | $122 | $206 | $452 | $121 premium |
-| Keltner in trends from 13:00, in the money (N256) | 730 | 41% | $123 | $204 | $432 | $122 premium |
-| Hawkes jumps in trends, stormy days, in the money (N256) | 494 | 51% | $216 | $373 | $1,040 | $214 premium |
-| Acceptance from 13:00, in the money (N247) | 694 | 49% | $135 | $215 | $458 | $133 premium |
-| Fresh variation, stormy days, in the money (N247) | 970 | 43% | $240 | $401 | $1,040 | $239 premium |
+| Z-score, every day, in the money (N251, N252, N253) | 886 | 48% | $211 | $356 | $743 | $210 premium |
+| Camarilla from 13:00, in the money (N251, N252, N253) | 1,038 | 48% | $139 | $233 | $528 | $137 premium |
+| Fresh variation from 13:00, in the money (N251, N252) | 976 | 46% | $129 | $210 | $458 | $128 premium |
+| Signed jumps, every day, in the money (N252) | 1,453 | 43% | $230 | $395 | $1,040 | $228 premium |
+| Fresh variation, every day, in the money (N253) | 1,917 | 42% | $211 | $358 | $1,040 | $210 premium |
+| Dual Thrust from 13:00, in the money (N253) | 737 | 47% | $136 | $229 | $458 | $134 premium |
 
-- **Equal risk means unequal contracts.** A short put's 1R is a fraction of a bought option's, so matching the two takes several puts for each option.
-- **Selling puts needs margin.** Under standard Reg T rules a naked short put needs about 20% of the underlying less the amount it is out of the money, plus its premium: roughly $13,000 a contract at 2026's average QQQ price of $684. The bought-only strategies need only the premium.
-- **Worst drawdowns were 7.0R to 7.9R a slot** on the model, marked each minute.
+- **The account needs the premium and nothing more.** With every slot full, that is one contract's premium a slot.
+- **Worst drawdowns were 8.9R to 9.5R a slot** on the model, marked each minute.
 
 ## The top 3 in detail
 
@@ -195,68 +166,68 @@ Exact rules and strikes for every strategy are in [`strategies.py`](strategies.p
 
 | R a slot by year | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 to 30 Nov |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| N246, option model | +54.2R | +48.4R | +70.5R | +64.9R | +59.4R | +58.0R | +47.8R |
-| N246, real call quotes | +55.9R | +49.9R | +75.4R | +67.3R | +61.9R | +61.7R | +49.5R |
-| N246, real call and put quotes | +33.5R | +22.9R | +52.4R | +35.2R | +42.1R | +36.5R | +27.8R |
-| N256, option model | +49.4R | +51.2R | +74.6R | +70.2R | +54.9R | +59.4R | +42.8R |
-| N256, real call quotes | +49.9R | +52.8R | +79.1R | +72.4R | +57.5R | +63.1R | +44.1R |
-| N256, real call and put quotes | +26.9R | +25.3R | +54.0R | +39.6R | +36.6R | +36.4R | +23.3R |
-| N247, option model | +47.0R | +50.1R | +70.4R | +62.9R | +56.1R | +60.1R | +47.4R |
-| N247, real call quotes | +48.7R | +51.7R | +75.4R | +65.4R | +58.8R | +64.0R | +49.3R |
-| N247, real call and put quotes | +25.6R | +24.7R | +51.1R | +32.5R | +38.9R | +39.3R | +28.0R |
+| N251, option model | +34.9R | +14.7R | +71.2R | +55.3R | +46.1R | +28.7R | +10.0R |
+| N251, real call quotes | +36.6R | +16.4R | +74.8R | +58.1R | +48.5R | +30.9R | +11.7R |
+| N251, real call and put quotes | +36.7R | +16.6R | +75.0R | +58.5R | +48.6R | +30.9R | +11.8R |
+| N252, option model | +32.2R | +14.1R | +63.0R | +54.3R | +49.6R | +26.5R | +8.2R |
+| N252, real call quotes | +34.2R | +16.0R | +66.6R | +57.2R | +52.4R | +29.1R | +10.1R |
+| N252, real call and put quotes | +34.5R | +16.3R | +66.9R | +57.8R | +52.6R | +29.2R | +10.3R |
+| N253, option model | +31.7R | +16.6R | +66.3R | +51.3R | +46.6R | +26.7R | +6.8R |
+| N253, real call quotes | +33.7R | +18.5R | +70.2R | +54.0R | +49.2R | +29.4R | +8.8R |
+| N253, real call and put quotes | +34.0R | +18.9R | +70.6R | +54.6R | +49.4R | +29.5R | +9.0R |
 
 ### By period
 
-| Period (model) | **N246** | **N256** | **N247** |
+| Period (model) | **N251** | **N252** | **N253** |
 | --- | --- | --- | --- |
-| 2020–2023 | +238.0R, PF 1.72, DD 5.9R, 3,057 trades | +245.3R, PF 1.84, DD 6.9R, 2,773 trades | +230.3R, PF 1.68, DD 7.3R, 3,110 trades |
-| 2024–2025 | +117.3R, PF 1.72, DD 7.0R, 1,507 trades | +114.3R, PF 1.77, DD 7.4R, 1,377 trades | +116.2R, PF 1.68, DD 7.9R, 1,555 trades |
-| 2026 to 30 Nov | +47.8R, PF 1.76, DD 3.8R, 659 trades | +42.8R, PF 1.75, DD 3.9R, 591 trades | +47.4R, PF 1.70, DD 4.0R, 691 trades |
-| Jan 2020 – Nov 2026 | +403.2R, PF 1.73, DD 7.0R, 5,223 trades | +402.4R, PF 1.81, DD 7.4R, 4,741 trades | +393.9R, PF 1.69, DD 7.9R, 5,356 trades |
+| 2020–2023 | +176.1R, PF 1.73, DD 5.7R, 1,482 trades | +163.6R, PF 1.61, DD 6.5R, 2,360 trades | +165.9R, PF 1.60, DD 7.1R, 2,457 trades |
+| 2024–2025 | +74.8R, PF 1.60, DD 9.4R, 728 trades | +76.1R, PF 1.57, DD 8.9R, 1,171 trades | +73.3R, PF 1.52, DD 9.5R, 1,221 trades |
+| 2026 to 30 Nov | +10.0R, PF 1.19, DD 7.4R, 332 trades | +8.2R, PF 1.14, DD 7.4R, 522 trades | +6.8R, PF 1.11, DD 7.7R, 543 trades |
+| Jan 2020 – Nov 2026 | +261.0R, PF 1.62, DD 9.4R, 2,542 trades | +247.8R, PF 1.54, DD 8.9R, 4,053 trades | +246.0R, PF 1.51, DD 9.5R, 4,221 trades |
 
 ### Robustness
 
-| What changes (model, R a slot) | **N246** | **N256** | **N247** |
+| What changes (model, R a slot) | **N251** | **N252** | **N253** |
 | --- | --- | --- | --- |
-| Nothing | +403.2R | +402.4R | +393.9R |
-| $0.02 half spread, $0.65 fee | +338.8R | +338.6R | +330.2R |
-| $0.05 half spread, $0.65 fee (a fast market) | +210.9R | +212.5R | +203.8R |
-| Options 10% cheaper | +405.3R | +395.2R | +399.1R |
-| Options 10% dearer | +398.4R | +404.7R | +390.4R |
-| Options 20% dearer | +393.2R | +402.7R | +385.4R |
-| Put wing of one-day options (c = 0.06) | +237.1R | +229.5R | +226.5R |
-| Flat smile | +157.6R | +151.7R | +147.1R |
-| Everything sold by 15:00 | +309.2R | +309.8R | +306.4R |
-| First entries 15 minutes earlier | +405.1R | +397.8R | +391.9R |
-| First entries 15 minutes later | +371.6R | +359.8R | +370.2R |
+| Nothing | +261.0R | +247.8R | +246.0R |
+| $0.02 half spread, $0.65 fee | +233.5R | +222.1R | +219.5R |
+| $0.05 half spread, $0.65 fee (a fast market) | +171.1R | +163.5R | +158.8R |
+| Options 10% cheaper | +343.9R | +332.1R | +329.8R |
+| Options 10% dearer | +195.7R | +182.8R | +181.4R |
+| Options 20% dearer | +138.5R, loses 2026 | +125.8R, loses 2026 | +124.1R, loses 2026 |
+| Put wing of one-day options (c = 0.06) | +257.0R | +245.8R | +244.3R |
+| Flat smile | +254.9R | +244.8R | +243.4R |
+| Everything sold by 15:00 | +149.9R | +150.6R | +150.6R |
+| First entries 15 minutes earlier | +266.0R | +245.2R | +243.7R |
+| First entries 15 minutes later | +252.2R | +242.6R | +241.0R |
 
 - **They make money under every change.**
-- **Neighbouring settings.** 243 of 243 (N246), 243 of 243 (N256), 243 of 243 (N247) make money in every year on the model.
+- **Neighbouring settings.** 198 of 243 (N251), 216 of 243 (N252), 180 of 243 (N253) make money in every year on the model.
 
 ### Walk-forward
 
 Each year from 2023, the best of the 243 settings on the three years before is traded on the unseen year.
 
-| Unseen year (real call and put quotes, R a slot a year: tuned → unseen) | **N246** | **N256** | **N247** |
+| Unseen year (real call and put quotes, R a slot a year: tuned → unseen) | **N251** | **N252** | **N253** |
 | --- | --- | --- | --- |
-| 2023 | +55.2R → +27.9R | +51.6R → +34.6R | +50.3R → +22.6R |
-| 2024 | +45.1R → +49.4R | +46.5R → +49.5R | +43.3R → +45.6R |
-| 2025 | +55.0R → +37.0R | +58.1R → +35.1R | +51.3R → +38.9R |
-| 2026 | +46.5R → +23.2R | +48.7R → +20.3R | +43.7R → +23.9R |
-| **Efficiency** | **70%** | **69%** | **71%** |
+| 2023 | +73.8R → +55.6R | +63.9R → +60.3R | +65.6R → +52.4R |
+| 2024 | +68.1R → +53.0R | +62.3R → +52.3R | +63.0R → +60.0R |
+| 2025 | +74.0R → +35.1R | +71.8R → +33.7R | +73.1R → +32.8R |
+| 2026 | +57.0R → +13.0R | +58.3R → +12.1R | +57.2R → +11.9R |
+| **Efficiency** | **59%** | **63%** | **62%** |
 
 ### Luck and fragility
 
-- **Random direction.** None of 200 coin-flip runs reaches its strategy. Their medians are 59% (N246), 57% (N256), 58% (N247) of the real totals.
-- **Weekly bootstrap.** The 95% intervals of R per trade are +0.20 to +0.27 (N246), +0.21 to +0.30 (N256), +0.19 to +0.26 (N247).
-- **Without the best 5% of trades** they make +134R (N246), +153R (N256), +122R (N247) a slot.
-- **Longest losing streaks:** 14 (N246), 15 (N256), 14 (N247) trades. **Longest waits for a new high:** 72 (N246), 85 (N256), 83 (N247) days.
+- **Random direction.** None of 200 coin-flip runs reaches its strategy. Their medians are 58% (N251), 57% (N252), 59% (N253) of the real totals.
+- **Weekly bootstrap.** The 95% intervals of R per trade are +0.15 to +0.26 (N251), +0.14 to +0.23 (N252), +0.13 to +0.22 (N253).
+- **Without the best 5% of trades** they make +27R (N251), +5R (N252), −6R (N253) a slot.
+- **Longest losing streaks:** 14 (N251), 21 (N252), 16 (N253) trades. **Longest waits for a new high:** 343 (N251), 213 (N252), 254 (N253) days.
 
 ### What could still sink them
 
-- **The put prices,** for the ones that sell puts. See the next section.
-- **Stops may slip.** The model fills each buy-back at twice the credit, or at the minute's open if that is worse.
-- **They are close cousins.** The top strategies share the same few breakouts and the same calm-day puts, so they win and lose together: the daily results of the ten from round 18 correlate at 0.73 to 0.99.
+- **Little since spring 2025.** The chart flattens after April 2025: in the 19 months since, they made 12R to 14R a slot. In 2026 to 30 November they made +11.8R a slot (N251), +10.3R a slot (N252), +9.0R a slot (N253) at real call and put quotes, against +40.2R, +38.7R, +38.5R in an average year.
+- **A few big days carry them.** Without the best 5% of trades all three make far less, so skipping trades is costly.
+- **They are close cousins.** The top strategies share the same few breakouts, so they win and lose together: the daily results of the top 10 correlate at 0.77 to 0.98.
 - **No year is out of sample.** Strategies were chosen on the same 2020–2026 data, 976 tries in all. The deflated Sharpe allows for that, but only new data can settle it.
 
 ## The put prices
@@ -270,60 +241,60 @@ The real same-day quotes cover calls only, so "real call quotes" leaves far puts
 | Real same-day calls at 10:00 ÷ model | 0.94 | 0.89 | 0.83 | 0.69 | 0.63 | 0.47 | no quotes | no quotes |
 
 - **The method works on calls.** One-day calls at the close land near the real same-day calls at 10:00, so its answer for puts deserves weight.
-- **At 1.5 moves out, where most of these puts are sold, real puts cost 54% of the model's price.** The scorecard reruns every strategy at those prices as `put_check`.
-- **None of the 114 scored strategies then passes this repository's own deflated Sharpe bar.** The best Sharpe ratio is 2.7. 42 do pass the four tests as the video words them: N246, N256, N247, N257, N248, N258, N259, N236, N250, N249, N261, N237, N260, N238, N240, N239, N226, N227, N228, N230, N224, N225, N229, N251, N252, N253, N241, N242, N254, N263, N262, N244, N265, N255, N231, N264, N245, N232, N243, N233, N234, N235. N171, the leader before round 14, falls from +320R to +33R a slot.
-- **The strategies with the most R need dearer puts.** N216, N218 and N217 keep their passes only if far puts sell for roughly 90% to 95% of the model's price. The current leaders pass five of six checks at 54%. Real same-day put quotes would settle it.
+- **Bought options barely feel it.** The ranked strategies buy half a move in the money, where real prices sit close to the model's. Their R at real call and put quotes is within 9% of the model's, and higher for all ten.
+- **Sold options felt it badly.** Far puts really sold for 54% to 63% of the model's price. A calm-day short put makes +314R on the model and +41R at real put prices, and N171, the leader before round 14, falls from +320R to +33R a slot. The strategies that sold them are no longer ranked.
+- **Real same-day put quotes are still missing.** They would settle what is left of the question.
 
 ## The tests, and why
 
 A good backtest proves little when hundreds were tried, so each check rules out one way of being fooled. Results are at real call and put quotes, the hardest of the three price levels.
 
-| Check | The question it answers | To pass | N246 | N256 | N247 |
+| Check | The question it answers | To pass | N251 | N252 | N253 |
 | --- | --- | --- | --- | --- | --- |
-| **1. Nearby settings** | Is it one lucky setting? Every number in the rules is moved up and down on its own. | 7 in 8 nudged versions make money | 70 of 70 | 82 of 82 | 70 of 70 |
-| **2. Walk-forward** | Does it work on years it has not seen? Tune on three years, trade the next, 2023 to 2026. | Unseen years earn at least 50% of the tuned years | 70% | 69% | 71% |
-| **3a. Shuffled trades** | Was the order of wins kind? The same trades in 20,000 random orders, risking 1% of the account a slot. | At most 1 order in 20 falls more than 15% | 0.0% | 0.0% | 0.1% |
-| **3b. Shuffled days** | Do bad days pile up? The same, with each day's trades kept together. | The same limit | 2.6% | 3.9% | 4.2% |
+| **1. Nearby settings** | Is it one lucky setting? Every number in the rules is moved up and down on its own. | 7 in 8 nudged versions make money | 38 of 38 | 50 of 50 | 50 of 50 |
+| **2. Walk-forward** | Does it work on years it has not seen? Tune on three years, trade the next, 2023 to 2026. | Unseen years earn at least 50% of the tuned years | 59% | 63% | 62% |
+| **3a. Shuffled trades** | Was the order of wins kind? The same trades in 20,000 random orders, risking 1% of the account a slot. | At most 1 order in 20 falls more than 15% | 0.1% | 0.0% | 0.0% |
+| **3b. Shuffled days** | Do bad days pile up? The same, with each day's trades kept together. | The same limit | 1.6% | 1.4% | 2.5% |
 | **4a. Deflated Sharpe, luck bar** | Is it just the luckiest of many tries? The Sharpe ratio is compared with the best of 976 strategies that have no edge. | At least 0.95 | 1.000 | 1.000 | 1.000 |
-| **4b. Deflated Sharpe, this repository's bar** | The same with a much higher bar, set by how widely this repository's own strategies spread. | At least 0.95 | 0.001 (fails) | 0.000 (fails) | 0.000 (fails) |
+| **4b. Deflated Sharpe, this repository's bar** | The same with a much higher bar, set by how widely this repository's own strategies spread. | At least 0.95 | 0.000 (fails) | 0.000 (fails) | 0.000 (fails) |
 
 Four of them come from a TikTok video, "The quant scorecard" by kwaant: nearby settings, walk-forward, shuffled trades and the deflated Sharpe against luck. [`recheck.py`](recheck.py) reproduces the video's own examples (about 0.85 and 0.99). Shuffling whole days and the higher bar are this repository's additions.
 
 ## Every check on the top 10
 
-[`recheck.py`](recheck.py) runs the four single-run checks (3a, 3b, 4a and 4b) on all 114 scored strategies at all three price levels. The 45 that pass at least 9 of those 12 go on to the nudges and the walk-forward. The rest cannot reach the top 10.
+[`recheck.py`](recheck.py) runs the four single-run checks (3a, 3b, 4a and 4b) on all 190 strategies that only buy, at all three price levels. The 19 that pass at least 9 of those 12 go on to the nudges and the walk-forward. The rest cannot reach the top 10.
 
 At real call quotes:
 
 | Strategy | R a slot | 1. Nearby settings | 2. Walk-forward | 3. Orders past 15%: trades · whole days | 4. Deflated Sharpe: luck bar · this repository's bar | Checks, of 6 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **N246** | +422R | 70 of 70 | 82% | 0.0% · 0.0% | 1.000 · 0.998 | **6** |
-| **N256** | +419R | 82 of 82 | 82% | 0.0% · 0.0% | 1.000 · 0.985 | **6** |
-| **N247** | +413R | 70 of 70 | 84% | 0.0% · 0.0% | 1.000 · 0.991 | **6** |
-| **N257** | +410R | 68 of 68 | 82% | 0.0% · 0.0% | 1.000 · 0.993 | **6** |
-| **N248** | +404R | 58 of 58 | 84% | 0.0% · 0.0% | 1.000 · 0.999 | **6** |
-| **N258** | +409R | 66 of 66 | 83% | 0.0% · 0.0% | 1.000 · 0.991 | **6** |
-| **N259** | +409R | 68 of 68 | 82% | 0.0% · 0.0% | 1.000 · 0.995 | **6** |
-| **N236** | +400R | 68 of 68 | 81% | 0.0% · 0.0% | 1.000 · 0.987 | **6** |
-| **N250** | +397R | 60 of 60 | 82% | 0.0% · 0.0% | 1.000 · 0.989 | **6** |
-| **N249** | +353R | 70 of 70 | 79% | 0.0% · 0.0% | 1.000 · 0.986 | **6** |
+| **N251** | +277R | 38 of 38 | 59% | 0.1% · 1.5% | 1.000 · 0.000 | **5** |
+| **N252** | +266R | 50 of 50 | 63% | 0.0% · 1.3% | 1.000 · 0.000 | **5** |
+| **N253** | +264R | 50 of 50 | 62% | 0.0% · 2.4% | 1.000 · 0.000 | **5** |
+| **N241** | +263R | 44 of 44 | 55% | 0.0% · 2.7% | 1.000 · 0.000 | **5** |
+| **N242** | +259R | 46 of 46 | 58% | 0.0% · 2.7% | 1.000 · 0.000 | **5** |
+| **N254** | +259R | 36 of 36 | 61% | 0.0% · 2.3% | 1.000 · 0.001 | **5** |
+| **N263** | +256R | 52 of 52 | 67% | 0.0% · 2.9% | 1.000 · 0.000 | **5** |
+| **N262** | +255R | 42 of 42 | 60% | 0.1% · 3.7% | 1.000 · 0.000 | **5** |
+| **N244** | +246R | 48 of 48 | 61% | 0.0% · 1.1% | 1.000 · 0.000 | **5** |
+| **N265** | +240R | 56 of 56 | 64% | 0.0% · 1.0% | 1.000 · 0.000 | **5** |
 
 At real call and put quotes:
 
 | Strategy | R a slot | 1. Nearby settings | 2. Walk-forward | 3. Orders past 15%: trades · whole days | 4. Deflated Sharpe: luck bar · this repository's bar | Checks, of 6 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **N246** | +250R | 70 of 70 | 70% | 0.0% · 2.6% | 1.000 · 0.001 | **5** |
-| **N256** | +242R | 82 of 82 | 69% | 0.0% · 3.9% | 1.000 · 0.000 | **5** |
-| **N247** | +240R | 70 of 70 | 71% | 0.1% · 4.2% | 1.000 · 0.000 | **5** |
-| **N257** | +233R | 68 of 68 | 71% | 0.0% · 3.6% | 1.000 · 0.000 | **5** |
-| **N248** | +232R | 58 of 58 | 68% | 0.0% · 1.9% | 1.000 · 0.000 | **5** |
-| **N258** | +232R | 66 of 66 | 74% | 0.0% · 3.7% | 1.000 · 0.000 | **5** |
-| **N259** | +230R | 68 of 68 | 70% | 0.0% · 3.4% | 1.000 · 0.000 | **5** |
-| **N236** | +226R | 68 of 68 | 66% | 0.0% · 4.0% | 1.000 · 0.000 | **5** |
-| **N250** | +224R | 60 of 60 | 76% | 0.1% · 4.3% | 1.000 · 0.000 | **5** |
-| **N249** | +222R | 70 of 70 | 68% | 0.0% · 0.4% | 1.000 · 0.001 | **5** |
+| **N251** | +278R | 38 of 38 | 59% | 0.1% · 1.6% | 1.000 · 0.000 | **5** |
+| **N252** | +268R | 50 of 50 | 63% | 0.0% · 1.4% | 1.000 · 0.000 | **5** |
+| **N253** | +266R | 50 of 50 | 62% | 0.0% · 2.5% | 1.000 · 0.000 | **5** |
+| **N241** | +265R | 44 of 44 | 55% | 0.0% · 2.9% | 1.000 · 0.000 | **5** |
+| **N242** | +261R | 46 of 46 | 58% | 0.0% · 2.8% | 1.000 · 0.000 | **5** |
+| **N254** | +261R | 36 of 36 | 61% | 0.0% · 2.4% | 1.000 · 0.001 | **5** |
+| **N263** | +258R | 52 of 52 | 67% | 0.0% · 3.1% | 1.000 · 0.000 | **5** |
+| **N262** | +257R | 42 of 42 | 60% | 0.1% · 3.9% | 1.000 · 0.000 | **5** |
+| **N244** | +248R | 48 of 48 | 61% | 0.0% · 1.1% | 1.000 · 0.000 | **5** |
+| **N265** | +243R | 56 of 56 | 64% | 0.0% · 1.0% | 1.000 · 0.000 | **5** |
 
-- **Unseen sessions.** The price file runs to 8 December 2026, and the six sessions after 30 November played no part in choosing any strategy. At real call and put quotes, 11 of the 45 lost money on them, from −1.5R to +1.2R a slot. Six sessions say little either way.
+- **Unseen sessions.** The price file runs to 8 December 2026, and the six sessions after 30 November played no part in choosing any strategy. At real call and put quotes, 3 of the 19 lost money on them, from −0.4R to +1.2R a slot. Six sessions say little either way.
 - **Counting every neighbour as a try** (28,678 in all), 10 of the top 10 still clear the luck bar at real call and put quotes.
 
 ## The quant scorecard
@@ -607,20 +578,20 @@ What did not work:
 
 ## Round 18: no z-score and no Camarilla
 
-The user's brief (24 December 2026): research quant and options strategies people really use, write ten that use neither the z-score nor Camarilla, and keep going until at least one is in the top 5. All of round 17's top 5 used both. 144 variants were logged (Q918–Q1061). N256 and N257 are in the top 5.
+The user's brief (24 December 2026): research quant and options strategies people really use, write ten that use neither the z-score nor Camarilla, and keep going until at least one is in the top 5. All of round 17's top 5 used both. 144 variants were logged (Q918–Q1061). N256 and N257 finished the round second and fourth, before strategies that sell options were taken out of the ranking. The Rank column is today's.
 
 | Strategy | Checks, of 18 | Rank | Options sold | R a slot, model | Real calls | Real calls and puts | Worst year, any level | Scorecard: model · real calls |
 | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | --- |
-| **N256** Signed variation, afternoon stretch, value area and Keltner, calm-day puts, stormy-day Hawkes jumps | 17 | 2 | 38% of trades | +402.4R | +418.9R | +242.0R | +23.3R | 4 of 4 · 4 of 4 |
-| **N257** Signed variation, afternoon stretch and value area, calm-day puts, stormy-day Hawkes jumps | 17 | 4 | 39% of trades | +393.9R | +410.0R | +233.2R | +21.8R | 4 of 4 · 4 of 4 |
-| **N258** Signed variation twice and afternoon value area, calm-day puts, stormy-day stretch | 17 | 6 | 39% of trades | +391.7R | +409.4R | +231.7R | +18.1R | 4 of 4 · 4 of 4 |
-| **N259** Hawkes jumps, afternoon stretch and value area, calm-day puts, stormy-day signed variation | 17 | 7 | 39% of trades | +393.3R | +409.2R | +229.8R | +21.6R | 4 of 4 · 4 of 4 |
-| **N260** Signed variation twice, calm-day puts, stormy-day overnight range | 17 | 13 | 41% of trades | +379.8R | +396.4R | +217.6R | +19.7R | 4 of 4 · 4 of 4 |
-| **N261** Stretch, afternoon signed variation and value area, calm-day puts, stormy-day Hawkes jumps | 17 | 11 | 40% of trades | +380.5R | +397.1R | +219.3R | +17.9R | 4 of 4 · 4 of 4 |
-| **N262** Bought only: signed variation, afternoon stretch and value area | 15 | 31 | none | +239.8R | +255.4R | +256.7R | +3.8R | 3 of 4 · 3 of 4 |
-| **N263** Bought only: signed variation, overnight range, afternoon stretch and Keltner | 15 | 30 | none | +241.0R | +256.1R | +257.7R | +5.1R | 3 of 4 · 3 of 4 |
-| **N264** Bought only: signed variation, acceptance, afternoon stretch and value area | 15 | 36 | none | +221.5R | +235.3R | +236.8R | +5.1R | 3 of 4 · 3 of 4 |
-| **N265** Bought only: signed variation with the gap, acceptance, stop-and-reverse and afternoon stretch | 15 | 33 | none | +223.6R | +240.0R | +243.4R | +2.0R | 3 of 4 · 3 of 4 |
+| **N256** Signed variation, afternoon stretch, value area and Keltner, calm-day puts, stormy-day Hawkes jumps | 17 | out, sells puts | 38% of trades | +402.4R | +418.9R | +242.0R | +23.3R | 4 of 4 · 4 of 4 |
+| **N257** Signed variation, afternoon stretch and value area, calm-day puts, stormy-day Hawkes jumps | 17 | out, sells puts | 39% of trades | +393.9R | +410.0R | +233.2R | +21.8R | 4 of 4 · 4 of 4 |
+| **N258** Signed variation twice and afternoon value area, calm-day puts, stormy-day stretch | 17 | out, sells puts | 39% of trades | +391.7R | +409.4R | +231.7R | +18.1R | 4 of 4 · 4 of 4 |
+| **N259** Hawkes jumps, afternoon stretch and value area, calm-day puts, stormy-day signed variation | 17 | out, sells puts | 39% of trades | +393.3R | +409.2R | +229.8R | +21.6R | 4 of 4 · 4 of 4 |
+| **N260** Signed variation twice, calm-day puts, stormy-day overnight range | 17 | out, sells puts | 41% of trades | +379.8R | +396.4R | +217.6R | +19.7R | 4 of 4 · 4 of 4 |
+| **N261** Stretch, afternoon signed variation and value area, calm-day puts, stormy-day Hawkes jumps | 17 | out, sells puts | 40% of trades | +380.5R | +397.1R | +219.3R | +17.9R | 4 of 4 · 4 of 4 |
+| **N262** Bought only: signed variation, afternoon stretch and value area | 15 | 8 | none | +239.8R | +255.4R | +256.7R | +3.8R | 3 of 4 · 3 of 4 |
+| **N263** Bought only: signed variation, overnight range, afternoon stretch and Keltner | 15 | 7 | none | +241.0R | +256.1R | +257.7R | +5.1R | 3 of 4 · 3 of 4 |
+| **N264** Bought only: signed variation, acceptance, afternoon stretch and value area | 15 | 13 | none | +221.5R | +235.3R | +236.8R | +5.1R | 3 of 4 · 3 of 4 |
+| **N265** Bought only: signed variation with the gap, acceptance, stop-and-reverse and afternoon stretch | 15 | 10 | none | +223.6R | +240.0R | +243.4R | +2.0R | 3 of 4 · 3 of 4 |
 
 N256 to N261 buy on every day and sell two puts on calm days. N262 to N265 only buy. A test in [`test_engine.py`](test_engine.py) makes the z-score and Camarilla code raise an error and checks that all ten still run, because several older rules used a z-score inside another signal.
 
@@ -1289,7 +1260,7 @@ OptionsBacktests/
 ├── run.py               the kill rule (+127R a slot in 2024), the survivors from 2020, the ranking -> results/results.json
 ├── verify.py            verification suite for survivors and scorecard strategies -> results/verify.json
 ├── scorecard.py         four tests on Round 9’s top three and Rounds 10–18, and the put check -> results/scorecard.json
-├── recheck.py           six checks at three price levels, and the ranking by checks passed -> results/recheck.json
+├── recheck.py           six checks at three price levels on strategies that only buy, and the ranking -> results/recheck.json
 ├── snapshot.py          round 13: the bars, VXN file and OPRA grid frozen in a versioned ArcticDB library -> results/snapshot.json
 ├── research_round12.py  optional offline comparison with Qlib and entry overlap analysis
 ├── realcheck.py         single calls at real OPRA asks vs the model, and the real put wing -> results/realcheck.json
@@ -1342,7 +1313,7 @@ python verify.py N246 N247 N248 N249 N250 N251 N252 N253 N254 N255   # round 17
 python verify.py N256 N257 N258 N259 N260 N261 N262 N263 N264 N265   # round 18
 python realcheck.py       # calls at real OPRA asks vs the model, and the real put wing
 python scorecard.py       # the four tests on the model and at real quotes, and the put check
-python recheck.py         # the six checks at three price levels, and the ranking (about five minutes)
+python recheck.py         # the six checks at three price levels, and the ranking (about fifteen minutes)
 python snapshot.py round13   # optional (pip install arcticdb): freeze the data in a versioned ArcticDB library
 python report.py          # dashboard data and README charts
 python app.py
@@ -1363,7 +1334,7 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 | `python search.py <batch> [...]` | Run round 2’s named batches and append each new variant to `results/search.jsonl`; `--count` prints how many have been tried. |
 | `python verify.py [N115 ...]` | NasdaqBacktests’ verification suite on January 2020 – November 2026 (every survivor by default), in parallel on every core but four; entries in `results/verify.json` are replaced by key. |
 | `python scorecard.py` | The four-test quant scorecard (parameter sensitivity, walk-forward efficiency, Monte Carlo reshuffle, deflated Sharpe) on round 9’s top 3 and rounds 10–18, on the model (from `results/verify.json`) and at real-quote prices (`realcheck.opra_fit`, the 243 settings run again); writes `results/scorecard.json`. With keys (`python scorecard.py N196 ...`) only those are scored in full; the rest keep tests 1–3 and re-run 3–4, so the deflated Sharpe counts every new try. |
-| `python recheck.py [N216 ...]` | The six checks at three price levels on every scored strategy that can reach the top 10, and any named; ranks them by checks passed and writes `results/recheck.json`. |
+| `python recheck.py [N149 ...]` | The six checks at three price levels on every strategy that only buys and can reach the top 10, and any named; ranks them by checks passed and writes `results/recheck.json`. |
 | `python realcheck.py` | Single calls at real OPRA asks against the model, and the put wing from real one-day puts at the close. |
 | `python snapshot.py [name]` | Write the minute bars, the daily VXN file and the OPRA grid to a local ArcticDB library (`data/arctic`, not committed) as new versions when they changed, pin them in a named snapshot and record versions, row counts and SHA-256 hashes in `results/snapshot.json`. Needs `pip install arcticdb`. |
 | `python report.py` | Rebuild `results/dashboard.json` and the charts in `docs/assets/`. |
@@ -1434,4 +1405,4 @@ These are round 9’s limits, on its own top 3. The current top 3’s are under 
 
 ## Contributing and license
 
-Issues and pull requests are welcome. Add a strategy by appending it to `strategies.py` with its reasoning before its first run, log searched variants through `search.py`, and keep the kill rules (+127R a slot in 2024, and no losing year from 2020). MIT, see [LICENSE](LICENSE). Research only; not financial advice.
+Issues and pull requests are welcome. Add a strategy by appending it to `strategies.py` with its reasoning before its first run. **It may only buy calls and puts and then sell them:** since 24 December 2026 nothing may sell an option to open, and `strategies.py`, `search.py` and `test_engine.py` refuse one that does. Then log searched variants through `search.py`, and keep the kill rules (+127R a slot in 2024, and no losing year from 2020). MIT, see [LICENSE](LICENSE). Research only; not financial advice.

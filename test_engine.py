@@ -415,14 +415,33 @@ def test_round18():
         assert E.max_open(E.run(s, **window)["trades"]) <= slots(s)
 
 
+def test_only_buying():
+    """Nothing new may sell a call or a put to open: a searched variant that does is refused before it runs."""
+    import search
+    from verify import BY
+    sells = [k for k, s in BY.items() if not s.only_buys]
+    assert len(sells) == 75 and max(int(k[1:]) for k in sells) == 261
+    for k in ("N18", "N256"):  # a sold strangle, and a mix with two sold puts
+        try:
+            search.trial(BY[k])
+        except ValueError as e:
+            assert "sells an option to open" in str(e)
+        else:
+            raise AssertionError(f"{k} was tested although it sells to open")
+
+
 def test_recheck():
     """recheck.py's deflated Sharpe gives the video's own answers, its shuffles count drawdowns right, and every nudge
-    moves something without leaving calm and stormy sessions overlapping."""
+    moves something without leaving calm and stormy sessions overlapping; nothing that sells an option to open is ranked."""
+    import json
     import recheck as R
     from statistics import NormalDist
     from verify import BY
     z = np.array([NormalDist().inv_cdf((i + 0.5) / 2016) for i in range(2016)])  # 8 years of sessions
     x = z / z.std() + 1.4 / np.sqrt(252)  # the video's two strategies: Sharpe 1.4 a year
+    assert BY["N251"].only_buys and BY["N14"].only_buys and not any(BY[k].only_buys for k in ("N18", "N171", "N256"))
+    ranking = json.loads(R.OUT.read_text())["ranking"]
+    assert len(ranking) >= 10 and all(BY[k].only_buys for k in ranking)
     assert round(R.luck_bar_dsr(x, 300), 2) in (0.85, 0.86) and round(R.luck_bar_dsr(x, 10), 2) == 0.99
     assert R.past_limit(np.array([-0.1, -0.1]), n=50)[0] == 1.0 and R.past_limit(np.array([-0.1, 0.5]), n=50)[0] == 0.0
     r, day = np.array([-0.1, -0.1, 0.3, 0.3]), np.array([0, 0, 1, 1])
@@ -470,5 +489,7 @@ if __name__ == "__main__":
         print("round 17 signals and meta-labelling ok")
         test_round18()
         print("round 18 signals ok, none with a z-score or Camarilla")
+        test_only_buying()
+        print("only buying ok")
         test_recheck()
         print("video recheck ok")
