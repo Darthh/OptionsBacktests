@@ -2889,4 +2889,165 @@ STRATEGIES += [
                _late(_ACCEPT, "N255c"), _late(_META("x", "Camarilla", 1.1), "N255d"), _late(_NIGHT, "N255e")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 255
+# ---------------------------------------------------------------- round 18: no z-score, no Camarilla (2026-12-24)
+# Every rule here measures "away from the open" in noise areas, not in standard deviations, and none reads a Camarilla line.
+
+def _away(d, k=0.5):
+    """Closes more than k noise areas above and below the 09:30 open; a noise area is the mean |move since the open| at that
+    clock time over the last 14 sessions (Zarattini, Aziz & Barbon 2024)."""
+    m, O, C = _noise(14) * k, d["O"][:, None], d["C"]
+    with np.errstate(invalid="ignore"):
+        return C > O * (1 + m), C < O * (1 - m)
+
+
+def _m5_returns(d) -> np.ndarray:
+    return np.nan_to_num(np.log(d["C"] / np.column_stack([d["O"], d["C"][:, :-1]])))
+
+
+def _fading(a: np.ndarray, half: float) -> np.ndarray:
+    """Each session's running mean of a, weighted with a half-life of `half` candles."""
+    return pd.DataFrame(a.astype(float)).T.ewm(halflife=half, adjust=False).mean().T.values
+
+
+def _so_far(d) -> tuple[np.ndarray, np.ndarray]:
+    """The session's high and low up to each candle."""
+    return np.fmax.accumulate(_g(d, d["h5"]), axis=1), np.fmin.accumulate(_g(d, d["l5"]), axis=1)
+
+
+def noise_variation(d, spec, half=6, edge=0.4, k=0.5):
+    """fresh_variation without its z-score: the squared 5-minute rises minus the squared falls since the open, weighted with
+    a half-life of `half` candles, over their sum. Beyond edge, with the price k noise areas from the open the same way, it is
+    followed; out when the price is back through the open."""
+    r, (up, down), C, O = _m5_returns(d), _away(d, k), d["C"], d["O"][:, None]
+    a, b = _fading(np.where(r > 0, r * r, 0), half), _fading(np.where(r < 0, r * r, 0), half)
+    x = (a - b) / (a + b + 1e-14)
+    with np.errstate(invalid="ignore"):
+        return _held(d, spec, (x > edge) & up, (x < -edge) & down, C < O, C > O)
+
+
+def hawkes_jumps(d, spec, half=6, edge=0.5, k=0.5, look=20):
+    """A Hawkes process' two intensities: a 5-minute move larger than its clock slot's median |move| of the last `look`
+    sessions is a jump, and the count of up and of down jumps decays with a half-life of `half` candles. When one side leads
+    by edge of their sum and the price is k noise areas from the open the same way, it is followed; out through the open."""
+    r, (up, down), C, O = _m5_returns(d), _away(d, k), d["C"], d["O"][:, None]
+    usual = pd.DataFrame(np.abs(r)).rolling(look).median().shift(1).values
+    with np.errstate(invalid="ignore"):
+        a, b = _fading(r > usual, half), _fading(r < -usual, half)
+        x = (a - b) / (a + b + 1e-9)
+        return _held(d, spec, (x > edge) & up, (x < -edge) & down, C < O, C > O)
+
+
+def crabel_stretch(d, spec, n=10, k=2.0):
+    """Crabel's stretch (1990): the n-session mean of the smaller of high - open and open - low, as a share of the open. A
+    close k stretches above the open is a long, below it a short; out back through the open."""
+    (H, L), C, O = _so_far(d), d["C"], d["O"][:, None]
+    x = np.minimum(H[:, -1] - d["O"], d["O"] - L[:, -1]) / d["O"]
+    s = k * pd.Series(x).rolling(n).mean().shift(1).values[:, None]
+    with np.errstate(invalid="ignore"):
+        return _held(d, spec, C > O * (1 + s), C < O * (1 - s), C < O, C > O)
+
+
+def value_area(d, spec, share=0.7, bins=40):
+    """Market Profile's value area: the band of prices around yesterday's busiest one that holds `share` of its 5-minute
+    closes, grown one of `bins` steps at a time towards the busier side. A close above it is a long, below it a short; out on
+    a close back through its middle."""
+    C, hi, lo = d["C"], *np.full((2, len(d["C"]), 1), np.nan)
+    for i in range(1, len(C)):
+        x = C[i - 1][np.isfinite(C[i - 1])]
+        if len(x) < 60:
+            continue
+        n, edges = np.histogram(x, bins=bins)
+        a = b = int(n.argmax())
+        got = n[a]
+        while got < share * len(x):
+            up, down = n[b + 1] if b + 1 < bins else -1, n[a - 1] if a else -1
+            a, b, got = (a, b + 1, got + up) if up >= down else (a - 1, b, got + down)
+        hi[i], lo[i] = edges[b + 1], edges[a]
+    with np.errstate(invalid="ignore"):
+        return _held(d, spec, C > hi, C < lo, C < (hi + lo) / 2, C > (hi + lo) / 2)
+
+
+def noise_acceptance(d, spec, share=0.85, k=0.5):
+    """acceptance without its z-score: at least `share` of today's 5-minute closes beyond both the 09:30 open and the prior
+    close, with the price k noise areas from the open the same way; out back past the farther of the two."""
+    C, hi, lo, (up, down) = d["C"], np.fmax(d["O"], d["P"])[:, None], np.fmin(d["O"], d["P"])[:, None], _away(d, k)
+    n = np.arange(1, E.SLOTS + 1)
+    with np.errstate(invalid="ignore"):
+        a, b = np.cumsum(C > hi, axis=1) / n, np.cumsum(C < lo, axis=1) / n
+        return _held(d, spec, (a > share) & up, (b > share) & down, C < hi, C > lo)
+
+
+# The user: ten more from published quant and options ideas, none of them using a z-score or Camarilla, with at least one in
+# the top 5. 144 variants were logged (Q918-Q1061). What the search found:
+#   1. Fresh variation loses nothing without its z-score: half a noise area from the open does the same job (+290R).
+#   2. The seven breakouts checked earned two to four times as much a trade in the least choppy quarter of candles. Taking entries
+#      only under Dreiss' own trending line for his Choppiness Index, 38.2, raised the Sharpe ratio of seven of eight signals.
+#   3. Crabel's stretch, a Hawkes jump count and yesterday's value area are good breakouts that no earlier round used.
+# R-Breaker made the best mixes (up to +250R) but was left out: it also draws its lines from yesterday's high, low and close,
+# and its afternoon trades move with Camarilla's (daily correlation 0.76).
+# Not kept: Vortex, Ehlers' super smoother, Shiryaev-Roberts drift detection, the session Aroon, a range extension, the
+# efficiency ratio, the signature's Levy area, a TWAP trail, ADX, the 20-session trend, a z-free consensus and ridge models.
+_R18 = "Round 18: no z-score and no Camarilla"
+_TREND38, _WITH_GAP = ("chop", 38.2), ("gap", 0)
+_VARY, _HAWK, _STRETCH, _VALUE, _STAY = (_new("x", n, f) for n, f in (
+    ("signed variation beyond the noise area", noise_variation), ("Hawkes jumps", hawkes_jumps),
+    ("Crabel stretch", crabel_stretch), ("value area", value_area), ("acceptance beyond the noise area", noise_acceptance)))
+_KELT = _as(next(s for s in STRATEGIES if s.key == "N115"), "x", offset=-0.5)
+_T38 = lambda s, key="x": _storm(s, key, -0.5, _TREND38)
+_TR = ", only while the Choppiness Index of the last 14 candles is under 38.2"
+_RULE.update(
+    vary="signed variation: the squared 5-minute rises minus the squared falls since the open, weighted with a 30-minute "
+         "half-life, over their sum, pass 0.4 with the price half a noise area (the mean move since the open at that time over "
+         "14 sessions) the same way, out back through the open",
+    hawk="Hawkes jumps: 5-minute moves over their usual size count as jumps that fade with a 30-minute half-life; one side leads "
+         "by half of their sum with the price half a noise area the same way, out back through the open",
+    stretch="Crabel's stretch: a close beyond the 09:30 open +- twice the 10-session mean of the smaller of high - open and "
+            "open - low, out back through the open",
+    value="the value area: a close outside the prices that held 70% of yesterday's 5-minute closes, out back through its middle",
+    stay="acceptance: at least 85% of today's 5-minute closes beyond both the 09:30 open and the prior close, with the price "
+         "half a noise area the same way, out on a close back past the farther of the two",
+    kelt="a Keltner channel: a close beyond EMA30 +- 2 x ATR14, out back through the EMA30")
+_RULE.update({f"{k}_38": _RULE[k] + _TR for k in ("vary", "hawk", "stretch", "value", "stay", "kelt", "night")})
+_RULE.update({f"{k}_pm": _RULE[k] + _PM for k in ("vary", "stretch", "value_38", "kelt_38")})
+_RULE["vary_38_gap"] = _RULE["vary_38"] + " and only the way of the overnight gap"
+_eighteen = lambda *a: replace(_sixteen(*a), source=_R18)
+STRATEGIES += [
+    _eighteen("N256", "Signed variation, afternoon stretch, value area and Keltner, calm-day puts, stormy-day Hawkes jumps",
+              "N257 with a fourth buying signal sharing the slots.", _IN("vary_38", "stretch_pm", "value_38_pm", "kelt_38_pm"),
+              _IN("hawk_38"), 3, _T38(_VARY, "N256a"), _late(_STRETCH, "N256b"), _late(_T38(_VALUE), "N256c"),
+              _late(_T38(_KELT), "N256d"), _storm(_T38(_HAWK), "N256e", -0.5)),
+    _eighteen("N257", "Signed variation, afternoon stretch and value area, calm-day puts, stormy-day Hawkes jumps",
+              "Three anchors that differ: today's candles, today's open and yesterday's busiest prices.",
+              _IN("vary_38", "stretch_pm", "value_38_pm"), _IN("hawk_38"), 3, _T38(_VARY, "N257a"), _late(_STRETCH, "N257b"),
+              _late(_T38(_VALUE), "N257c"), _storm(_T38(_HAWK), "N257d", -0.5)),
+    _eighteen("N258", "Signed variation twice and afternoon value area, calm-day puts, stormy-day stretch",
+              "N257 with the stretch moved to stormy days and signed variation again in the afternoon.",
+              _IN("vary_38", "vary_pm", "value_38_pm"), _IN("stretch_38"), 3, _T38(_VARY, "N258a"), _late(_VARY, "N258b"),
+              _late(_T38(_VALUE), "N258c"), _storm(_T38(_STRETCH), "N258d", -0.5)),
+    _eighteen("N259", "Hawkes jumps, afternoon stretch and value area, calm-day puts, stormy-day signed variation",
+              "N257 with its two morning signals changing places.", _IN("hawk_38", "stretch_pm", "value_38_pm"), _IN("vary_38"),
+              3, _T38(_HAWK, "N259a"), _late(_STRETCH, "N259b"), _late(_T38(_VALUE), "N259c"),
+              _storm(_T38(_VARY), "N259d", -0.5)),
+    _eighteen("N260", "Signed variation twice, calm-day puts, stormy-day overnight range", "The simplest: one signal, and one "
+              "more on stormy days.", _IN("vary_38", "vary_pm"), _IN("night_38"), 3, _T38(_VARY, "N260a"),
+              _late(_VARY, "N260b"), _storm(_T38(_NIGHT), "N260c", -0.5)),
+    _eighteen("N261", "Stretch, afternoon signed variation and value area, calm-day puts, stormy-day Hawkes jumps",
+              "N257 with the stretch in the morning and signed variation in the afternoon.",
+              _IN("stretch_38", "vary_pm", "value_38_pm"), _IN("hawk_38"), 3, _T38(_STRETCH, "N261a"), _late(_VARY, "N261b"),
+              _late(_T38(_VALUE), "N261c"), _storm(_T38(_HAWK), "N261d", -0.5)),
+    _eighteen("N262", "Bought only: signed variation, afternoon stretch and value area", "N257's buying side alone.",
+              _IN("vary_38", "stretch_pm", "value_38_pm"), [], 2, _T38(_VARY, "N262a"), _late(_STRETCH, "N262b"),
+              _late(_T38(_VALUE), "N262c")),
+    _eighteen("N263", "Bought only: signed variation, overnight range, afternoon stretch and Keltner", "Two signals from the "
+              "morning on and two for the afternoon.", _IN("vary_38", "night_38", "stretch_pm", "kelt_38_pm"), [], 3,
+              _T38(_VARY, "N263a"), _T38(_NIGHT, "N263b"), _late(_STRETCH, "N263c"), _late(_T38(_KELT), "N263d")),
+    _eighteen("N264", "Bought only: signed variation, acceptance, afternoon stretch and value area", "N262 with acceptance and "
+              "a third slot: smaller drawdowns.", _IN("vary_38", "stay_38", "stretch_pm", "value_38_pm"), [], 3,
+              _T38(_VARY, "N264a"), _T38(_STAY, "N264b"), _late(_STRETCH, "N264c"), _late(_T38(_VALUE), "N264d")),
+    _eighteen("N265", "Bought only: signed variation with the gap, acceptance, stop-and-reverse and afternoon stretch",
+              "The mix with the highest Sharpe ratio of the four.", _IN("vary_38_gap", "stay_38", "rev", "stretch_pm"), [], 3,
+              _storm(_T38(_VARY), "N265a", -0.5, _WITH_GAP), _T38(_STAY, "N265b"), _as(_N03_, "N265c", offset=-0.5),
+              _late(_STRETCH, "N265d")),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 265

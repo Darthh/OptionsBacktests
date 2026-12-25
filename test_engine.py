@@ -374,6 +374,47 @@ def test_round17():
         assert E.max_open(E.run(s, **window)["trades"]) <= slots(s)
 
 
+def test_round18():
+    """Round 18's rules read only what was known; no playbook of N256-N265 computes a z-score or a Camarilla line; N262-N265
+    only buy."""
+    import strategies as ST
+    from verify import BY, slots
+    d, sp = E.load(), E.Spec(**ST.R3)
+    cut, k = int(np.searchsorted(d["days"], np.datetime64("2024-06-12"))), ST._slot("12:00")
+    seen = np.searchsorted(d["e5"], d["day0"][cut] + 12 * 60, "right")
+    later = dict(d, **{f: np.array(d[f]) for f in ("C", "O", "P", "vol", "h5", "l5", "c5", "atr5")})
+    later["C"][cut, k + 1:] = 1.0
+    for f in ("C", "O", "P", "vol"):
+        later[f][cut + 1:] = later[f][cut + 1:][::-1]
+    for f, x in (("h5", 9e3), ("l5", 1.0), ("c5", 1.0), ("atr5", 9.0)):
+        later[f][seen:] = x
+    for fn in (ST.noise_variation, ST.hawkes_jumps, ST.crabel_stretch, ST.value_area, ST.noise_acceptance):
+        for kw in ({}, dict(base=fn, calls=(ST._TREND38, ST._WITH_GAP), puts=(ST._TREND38, ST._WITH_GAP))):
+            a, b = (ST.sided if kw else fn)(d, sp, **kw), (ST.sided if kw else fn)(later, sp, **kw)
+            for f in ("long", "short", "exit_long", "exit_short"):
+                assert (a[f][:cut] == b[f][:cut]).all() and (a[f][cut, :k + 1] == b[f][cut, :k + 1]).all(), (fn.__name__, kw, f)
+            assert a["long"].sum() > 300 and a["short"].sum() > 300 and not (a["long"] & a["short"]).any()
+            on = np.flatnonzero((a["long"] | a["short"]).any(axis=0))
+            assert on.min() >= ST._slot("10:00") and on.max() < ST._slot("15:00")
+    # the user's rule for this round: the banned functions raise, and every playbook must still give its signals
+    def banned(*a, **kw):
+        raise AssertionError("a z-score or Camarilla line was used")
+    window, old = dict(start="2024-01-01", end="2024-12-31", keep_paths=False), {f: getattr(ST, f) for f in ("z_move", "pivots")}
+    try:
+        for f in old:
+            setattr(ST, f, banned)
+        for key in range(256, 266):
+            for m in BY[f"N{key}"].members:
+                m.signals(d, m.spec)
+    finally:
+        for f, v in old.items():
+            setattr(ST, f, v)
+    for key in range(256, 266):
+        s = BY[f"N{key}"]
+        assert any(m.spec.sell for m in s.members) == (key <= 261)
+        assert E.max_open(E.run(s, **window)["trades"]) <= slots(s)
+
+
 def test_recheck():
     """recheck.py's deflated Sharpe gives the video's own answers, its shuffles count drawdowns right, and every nudge
     moves something without leaving calm and stormy sessions overlapping."""
@@ -387,7 +428,7 @@ def test_recheck():
     r, day = np.array([-0.1, -0.1, 0.3, 0.3]), np.array([0, 0, 1, 1])
     assert R.past_limit(r, day, 200)[0] == 1.0 > R.past_limit(r, None, 200)[0] > 0, "days keep their losses together"
     for k in ("N171", "N217", "N218", "N220", "N224", "N227", "N230", "N233", "N236", "N238", "N242", "N244",
-              "N246", "N249", "N250", "N251", "N255"):
+              "N246", "N249", "N250", "N251", "N255", "N256", "N260", "N264", "N265"):
         moved = R.nudges(BY[k])
         assert len(moved) == len({label for label, _ in moved}) >= 18
         for label, s in moved:
@@ -427,5 +468,7 @@ if __name__ == "__main__":
         print("round 16 signals and shared slots ok")
         test_round17()
         print("round 17 signals and meta-labelling ok")
+        test_round18()
+        print("round 18 signals ok, none with a z-score or Camarilla")
         test_recheck()
         print("video recheck ok")
