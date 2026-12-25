@@ -456,6 +456,52 @@ def test_round19():
         assert s.only_buys and E.max_open(E.run(s, start="2024-01-01", end="2024-12-31", keep_paths=False)["trades"]) <= slots(s)
 
 
+def test_round20():
+    """Round 20's entries read only what was known, are held until back through the open, and N276-N285 only buy, without a
+    z-score or a Camarilla line."""
+    import strategies as ST
+    from verify import BY, slots, variant
+    d, sp = E.load(), E.Spec(**ST.R3)
+    cut, k = int(np.searchsorted(d["days"], np.datetime64("2024-06-12"))), ST._slot("12:00")
+    noon = d["day0"][cut] + 12 * 60
+    later = dict(d, **{f: np.array(d[f]) for f in ("C", "O", "P", "vol", "h5", "l5", "c5", "atr5", "c1")})
+    later["C"][cut, k + 1:] = 1.0
+    for f in ("C", "O", "P", "vol"):
+        later[f][cut + 1:] = later[f][cut + 1:][::-1]
+    for f, x in (("h5", 9e3), ("l5", 1.0), ("c5", 1.0), ("atr5", 9.0)):
+        later[f][np.searchsorted(d["e5"], noon, "right"):] = x
+    later["c1"][np.searchsorted(d["t1"], noon):] = 1.0  # the bar that starts at 12:00 closes after the slot
+    C, O = d["C"], d["O"][:, None]
+    for fn, kw in ((ST.straight_hour, {}), (ST.noise_break, {}), (ST.round_strikes, {}), (ST.range_edge, {}), (ST.stacked, {}),
+                   (ST.streak, {}), (ST.patient, dict(of=ST.donchian)), (ST.patient, dict(of=ST.elder_impulse))):
+        a, b = fn(d, sp, **kw), fn(later, sp, **kw)
+        for f in ("long", "short"):
+            assert (a[f][:cut] == b[f][:cut]).all() and (a[f][cut, :k + 1] == b[f][cut, :k + 1]).all(), (fn.__name__, f)
+        assert a["long"].sum() > 100 and a["short"].sum() > 100 and not (a["long"] & a["short"]).any()
+        if fn is not ST.streak:
+            on = d["J"] >= 0
+            with np.errstate(invalid="ignore"):
+                assert (a["exit_long"] == on & (C < O)).all() and (a["exit_short"] == on & (C > O)).all() and not (a["long"] & (C <= O)).any()
+    fade = variant(BY["N276"].members[-1], dict(start=15))
+    assert fade.params["at"] == "10:15" and (fade.spec.window_start, fade.spec.window_end) == ("10:15", "10:16")
+
+    def banned(*a, **kw):
+        raise AssertionError("a z-score or Camarilla line was used")
+    old = {f: getattr(ST, f) for f in ("z_move", "pivots")}
+    try:
+        for f in old:
+            setattr(ST, f, banned)
+        for key in range(276, 286):
+            for m in BY[f"N{key}"].members:
+                m.signals(d, m.spec)
+    finally:
+        for f, v in old.items():
+            setattr(ST, f, v)
+    for key in range(276, 286):
+        s = BY[f"N{key}"]
+        assert s.only_buys and E.max_open(E.run(s, start="2024-01-01", end="2024-12-31", keep_paths=False)["trades"]) <= slots(s)
+
+
 def test_only_buying():
     """Nothing new may sell a call or a put to open: a searched variant that does is refused before it runs."""
     import search
@@ -488,7 +534,7 @@ def test_recheck():
     r, day = np.array([-0.1, -0.1, 0.3, 0.3]), np.array([0, 0, 1, 1])
     assert R.past_limit(r, day, 200)[0] == 1.0 > R.past_limit(r, None, 200)[0] > 0, "days keep their losses together"
     for k in ("N171", "N217", "N218", "N220", "N224", "N227", "N230", "N233", "N236", "N238", "N242", "N244",
-              "N246", "N249", "N250", "N251", "N255", "N256", "N260", "N264", "N265", "N266", "N270", "N275"):
+              "N246", "N249", "N250", "N251", "N255", "N256", "N260", "N264", "N265", "N266", "N270", "N275", "N276", "N279", "N282", "N284"):
         moved = R.nudges(BY[k])
         assert len(moved) == len({label for label, _ in moved}) >= 18
         for label, s in moved:
@@ -532,6 +578,8 @@ if __name__ == "__main__":
         print("round 18 signals ok, none with a z-score or Camarilla")
         test_round19()
         print("round 19 checklist ok")
+        test_round20()
+        print("round 20 entries ok")
         test_only_buying()
         print("only buying ok")
         test_recheck()

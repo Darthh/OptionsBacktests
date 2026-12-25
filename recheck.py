@@ -47,7 +47,9 @@ NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Kel
          ST.signed_jump: "signed jumps", ST.consensus: "consensus", ST.overnight_range: "overnight range",
          ST.trend_scan: "trend scanning", ST.fresh_variation: "fresh variation", ST.acceptance: "acceptance",
          ST.meta_label: "meta-labelling", ST.noise_variation: "signed variation", ST.hawkes_jumps: "Hawkes jumps",
-         ST.crabel_stretch: "Crabel stretch", ST.value_area: "value area", ST.noise_acceptance: "acceptance", ST.gap_go: "gap and go"}
+         ST.crabel_stretch: "Crabel stretch", ST.value_area: "value area", ST.noise_acceptance: "acceptance", ST.gap_go: "gap and go", ST.straight_hour: "straight hour", ST.noise_break: "noise-area break",
+         ST.round_strikes: "round strikes", ST.range_edge: "range edge", ST.stacked: "four timeframes", ST.streak: "three-day fade",
+         ST.donchian: "Donchian", ST.elder_impulse: "Elder impulse"}
 # the numbers inside each breakout's rule: (+-20%, or a step in minutes)
 NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=5), ST.keltner: dict(ema=0.2, mult=0.2),
            ST.rolling_model: dict(z_in=0.2, train=0.2, lam=0.2, every=5), ST.initial_balance: dict(ib=5),
@@ -58,7 +60,10 @@ NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=
            ST.meta_label: dict(level=0.2, train=0.2, lam=0.2, p_in=0.9),  # p_in from about 0 to twice as high
            ST.noise_variation: dict(half=0.2, edge=0.2, k=0.2), ST.hawkes_jumps: dict(half=0.2, edge=0.2, k=0.2, look=0.2),
            ST.crabel_stretch: dict(n=0.2, k=0.2), ST.value_area: dict(share=0.2, bins=0.2),
-           ST.noise_acceptance: dict(share=0.1, k=0.2), ST.gap_go: dict(gap=0.2)}
+           ST.noise_acceptance: dict(share=0.1, k=0.2), ST.gap_go: dict(gap=0.2),
+           ST.straight_hour: dict(n=0.2, er=0.2), ST.noise_break: dict(k=0.2, look=0.2), ST.round_strikes: dict(step=0.2, clear=0.2),
+           ST.range_edge: dict(grow=0.2, loc=0.1, look=0.2), ST.stacked: dict(fast=0.2), ST.streak: dict(n=1),
+           ST.donchian: dict(n=0.2), ST.elder_impulse: dict(ema=0.2)}
 DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_general: dict(lookback=14),
             ST.rolling_model: dict(z_in=1.0, train=252, lam=0.1, every=30), ST.dual_thrust: dict(n=4),
             ST.r_breaker: dict(setup=0.35, brk=0.25), ST.cusum_events: dict(h=0.5), ST.internal_bar_strength: dict(edge=0.2),
@@ -66,14 +71,17 @@ DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_g
             ST.fresh_variation: dict(half=6, edge=0.4, z_in=0.5), ST.acceptance: dict(share=0.85, z_in=0.5),
             ST.meta_label: dict(train=504, lam=0.3, p_in=0.05), ST.noise_variation: dict(half=6, edge=0.4, k=0.5),
             ST.hawkes_jumps: dict(half=6, edge=0.5, k=0.5, look=20), ST.crabel_stretch: dict(n=10, k=2.0),
-            ST.value_area: dict(share=0.7, bins=40), ST.noise_acceptance: dict(share=0.85, k=0.5), ST.gap_go: dict(gap=0.2)}
+            ST.value_area: dict(share=0.7, bins=40), ST.noise_acceptance: dict(share=0.85, k=0.5), ST.gap_go: dict(gap=0.2),
+            ST.straight_hour: dict(n=60, er=0.3), ST.noise_break: dict(k=1.0, look=14), ST.round_strikes: dict(step=5.0, clear=0.1),
+            ST.range_edge: dict(grow=1.0, loc=0.85, look=14), ST.stacked: dict(fast=9), ST.streak: dict(n=3),
+            ST.donchian: dict(n=20), ST.elder_impulse: dict(ema=13)}
 PRICES = ("model", "real_calls", "real_calls_and_puts")
 CHECKS = ("nudged", "walk_forward", "shuffle_trades", "shuffle_days", "dsr_luck", "dsr_scorecard")
 SHORT = 9  # of the 12 one-run checks (the last four, at three price levels)
 
 
 def base_of(m):
-    return m.params.get("base", m.fn)
+    return m.params.get("of") or m.params.get("base", m.fn)
 
 
 def _look_back(m, f: float):
@@ -102,7 +110,7 @@ def _clock(m, end: str, minutes: int):
     b = base_of(m)
     if b is ST.rolling_model or (b is ST.initial_balance and end == "start" and minutes < 0):  # its range is not done yet
         return None
-    if b is ST.internal_bar_strength:  # one look a day
+    if b in (ST.internal_bar_strength, ST.streak):  # one look a day
         name, old = "at", "10:00"
         if end == "end":
             return None

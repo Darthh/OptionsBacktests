@@ -3128,6 +3128,141 @@ STRATEGIES += [
               _REV3("N275c"), _late(_STRETCH, "N275d")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 275
+# ---------------------------------------------------------------- round 20: other kinds of entry, held patiently (2026-12-25)
+# None of these entries is used by a strategy ranked before this round. All but the fade are held until the price is back
+# through the 09:30 open, whatever their own exit was.
+
+def _through_open(d, spec, up, down):
+    """Bought on the day's side of the open while up / down hold, sold once the price is back through it."""
+    C, O = d["C"], d["O"][:, None]
+    with np.errstate(invalid="ignore"):
+        return _held(d, spec, up & (C > O), down & (C < O), C < O, C > O)
+
+
+def patient(d, spec, of, **kw):
+    """Another rule's entries (`of`), with _through_open's exit instead of its own."""
+    s = of(d, spec, **kw)
+    return _through_open(d, spec, s["long"], s["short"])
+
+
+def straight_hour(d, spec, n=60, er=0.3):
+    """Kaufman's efficiency ratio on one-minute closes: the net move of the last n minutes over the path they took, above er."""
+    c = pd.Series(d["c1"].astype(float))
+    x = (c.diff(n) / c.diff().abs().rolling(n).sum()).values
+    at = np.searchsorted(d["t1"], d["day0"][:, None] + E.FIRST_SLOT + 5 * np.arange(E.SLOTS)) - 1  # the minute that ends the slot
+    x = np.where(d["J"] >= 0, x[at.clip(min=0)], np.nan)
+    with np.errstate(invalid="ignore"):
+        return _through_open(d, spec, x > er, x < -er)
+
+
+def noise_break(d, spec, k=1.0, look=14):
+    """Zarattini, Aziz & Barbon's noise-area break, looked at on every candle: a close beyond the higher (lower) of the open and
+    the prior close by k noise areas."""
+    m = _noise(look) * k
+    with np.errstate(invalid="ignore"):
+        return _through_open(d, spec, d["C"] > np.fmax(d["O"], d["P"])[:, None] * (1 + m), d["C"] < np.fmin(d["O"], d["P"])[:, None] * (1 - m))
+
+
+def round_strikes(d, spec, step=5.0, clear=0.1):
+    """Round strikes, where option interest gathers: a close more than clear x step past the next multiple of `step` dollars
+    above the open, or below it."""
+    O = d["O"][:, None]
+    with np.errstate(invalid="ignore"):
+        return _through_open(d, spec, d["C"] > (np.ceil(O / step) + clear) * step, d["C"] < (np.floor(O / step) - clear) * step)
+
+
+def range_edge(d, spec, grow=1.0, loc=0.85, look=14):
+    """A session wider so far than grow x its mean width at this time over `look` sessions, with the close in the outer
+    1 - loc of it."""
+    H, L = _so_far(d)
+    w = (H - L) / d["O"][:, None]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        wide, x = w > grow * pd.DataFrame(w).rolling(look).mean().shift(1).values, (d["C"] - L) / (H - L)
+        return _through_open(d, spec, wide & (x > loc), wide & (x < 1 - loc))
+
+
+def stacked(d, spec, fast=9):
+    """Four timeframes in line: the averages of fast, 3, 12 and 36 x fast candles (about the 5, 15, 60 and 180-minute charts) in
+    order, each moving the same way over 3 candles, with the price beyond the fastest."""
+    c = pd.Series(d["c5"])
+    e = [c.ewm(span=fast * k, adjust=False).mean() for k in (1, 3, 12, 36)]
+    line = lambda s: np.logical_and.reduce([s * (c - e[0]) > 0, *(s * (a - b) > 0 for a, b in zip(e, e[1:])), *(s * x.diff(3) > 0 for x in e)])
+    return _through_open(d, spec, _g(d, line(1)) > 0.5, _g(d, line(-1)) > 0.5)
+
+
+def streak(d, spec, n=3, at="10:00"):
+    """n lower closes in a row buy a call at `at`, n higher ones a put: a fade of the last days, once a session."""
+    x, k = pd.Series(d["P"]).diff(), _slot(at)
+    long, short, ok = _empty(d), _empty(d), d["J"][:, k] >= 0
+    long[:, k], short[:, k] = ok & ((x < 0).rolling(n).sum() == n), ok & ((x > 0).rolling(n).sum() == n)
+    return dict(long=long, short=short, inside=_empty(d), atr=_g(d, d["atr5"]))
+
+
+# The user: ten more of other kinds than the last round's, from research and from what kept working in earlier tests. 115 variants
+# were logged (Q1125-Q1239). What the search found:
+#   1. Patience pays. Sixteen rules were run with their own exit and held until back through the open; fifteen made more held,
+#      among them Donchian (+55R to +237R), Elder impulse (+26R to +253R) and MACD (-4R to +143R).
+#   2. The popular indicators alone (MACD, RSI, ADX, Heikin-Ashi, Ichimoku, Parabolic SAR) and the daily bounces (RSI(2), a VXN
+#      stretch) made little or nothing, as in round 3.
+#   3. The noise-area break with three of the checklist's four things has the best Sharpe ratio of any single signal (2.47).
+#   4. Fading three closes one way is weak alone (+61R) but wins on other days than breakouts do, so it lifts a mix.
+# Not kept: flags, an inside day, last week's levels, Renko bricks, the European morning, a wide candle, an open drive.
+# Q1219 (+279R) and Q1236 (+274R) were dropped before the official run: at 20,000 shuffles 5.1% and 5.5% of whole-day orders
+# fall past 15% on the model.
+_R20 = "Round 20: other entries, held patiently"
+_LINE, _NOISE_B, _ROUND, _EDGE, _STACK = (_new("x", n, f) for n, f in (
+    ("straight hour", straight_hour), ("noise-area break", noise_break), ("round strikes", round_strikes),
+    ("range edge", range_edge), ("four timeframes", stacked)))
+_DONCH, _ELDER = _new("x", "Donchian, held", patient, dict(of=donchian)), _new("x", "Elder impulse, held", patient, dict(of=elder_impulse))
+_FADE = lambda key: _new(key, "three-day fade", streak, dict(at="10:00"), window_start="10:00", window_end="10:01", rearm="once")
+_HOLD = ", out back through the open"
+_RULE.update(
+    line="a straight hour: the net move of the last 60 one-minute closes is over 0.3 of the path they took, on that side of the open" + _HOLD,
+    noise="the noise-area break: a close past the farther of the open and the prior close by the mean move since the open at that "
+          "time over 14 sessions" + _HOLD,
+    round="round strikes: a close $0.50 past the next multiple of $5 above or below the open" + _HOLD,
+    edge="the range's edge: a session wider so far than its 14-session mean at that time, with the close in its outer 15%" + _HOLD,
+    stack="four timeframes in line: EMA9, 27, 108 and 324 in order and all moving one way over three candles, the price beyond the "
+          "first and on that side of the open" + _HOLD,
+    donch="Donchian: a close beyond the last 20 candles' high or low, on that side of the open" + _HOLD,
+    elder="Elder's impulse: EMA13 and the MACD histogram both turn one way, on that side of the open" + _HOLD,
+    fade="a three-day fade: at 10:00 a call after three lower closes in a row, a put after three higher ones, sold at 15:30")
+_RULE.update({f"{k}_38": _RULE[k] + _TR for k in ("edge", "stack", "donch", "elder")})
+_RULE.update(noise_ask3=_RULE["noise"] + _LIST.format("three"), noise_pm=_RULE["noise"] + _PM, round_pm=_RULE["round"] + _PM,
+             round_ask2_pm=_RULE["round"] + _LIST.format("two") + _PM)
+_twenty = lambda *a: replace(_sixteen(*a), source=_R20)
+_NOISE3 = lambda key: _ask(_NOISE_B, 3, key)
+_ROUND2 = lambda key: _late(_ask(_ROUND, 2), key)
+STRATEGIES += [
+    _twenty("N276", "Straight hour, checklist noise break, afternoon round strikes and three-day fade", "N277 with a fade that wins "
+            "on other days.", _IN("line", "noise_ask3", "round_ask2_pm", "fade"), [], 2, _as(_LINE, "N276a"), _NOISE3("N276b"),
+            _ROUND2("N276c"), _FADE("N276d")),
+    _twenty("N277", "Straight hour, checklist noise break and afternoon round strikes", "A clean trend, a move out of the noise and "
+            "a level options care about.", _IN("line", "noise_ask3", "round_ask2_pm"), [], 2, _as(_LINE, "N277a"),
+            _NOISE3("N277b"), _ROUND2("N277c")),
+    _twenty("N278", "Donchian held, checklist noise break and afternoon round strikes", "N277 with the oldest channel rule, held.",
+            _IN("donch_38", "noise_ask3", "round_pm"), [], 2, _T38(_DONCH, "N278a"), _NOISE3("N278b"), _late(_ROUND, "N278c")),
+    _twenty("N279", "Four timeframes, checklist noise break, afternoon round strikes and noise break", "Every timeframe agrees, or "
+            "the day has left its noise area.", _IN("stack_38", "noise_ask3", "round_pm", "noise_pm"), [], 2,
+            _T38(_STACK, "N279a"), _NOISE3("N279b"), _late(_ROUND, "N279c"), _late(_NOISE_B, "N279d")),
+    _twenty("N280", "Donchian held, checklist noise break, afternoon round strikes and three-day fade", "N278 with the fade.",
+            _IN("donch_38", "noise_ask3", "round_ask2_pm", "fade"), [], 2, _T38(_DONCH, "N280a"), _NOISE3("N280b"),
+            _ROUND2("N280c"), _FADE("N280d")),
+    _twenty("N281", "Straight hour, checklist noise break and afternoon noise break", "Two ideas only.",
+            _IN("line", "noise_ask3", "noise_pm"), [], 2, _as(_LINE, "N281a"), _NOISE3("N281b"), _late(_NOISE_B, "N281c")),
+    _twenty("N282", "Range edge, checklist noise break and afternoon round strikes", "N277 with a day already wider than usual.",
+            _IN("edge_38", "noise_ask3", "round_pm"), [], 2, _T38(_EDGE, "N282a"), _NOISE3("N282b"), _late(_ROUND, "N282c")),
+    _twenty("N283", "Range edge, checklist noise break, afternoon noise break and three-day fade", "Smaller drawdowns, less R.",
+            _IN("edge_38", "noise_ask3", "noise_pm", "fade"), [], 2, _T38(_EDGE, "N283a"), _NOISE3("N283b"),
+            _late(_NOISE_B, "N283c"), _FADE("N283d")),
+    _twenty("N284", "Elder impulse held, checklist noise break, afternoon round strikes and noise break", "An indicator that made "
+            "nothing with its own exit.", _IN("elder_38", "noise_ask3", "round_ask2_pm", "noise_pm"), [], 2,
+            _T38(_ELDER, "N284a"), _NOISE3("N284b"), _ROUND2("N284c"), _late(_NOISE_B, "N284d")),
+    _twenty("N285", "Four timeframes, checklist noise break, afternoon round strikes and three-day fade", "The highest Sharpe ratio "
+            "of the ten.", _IN("stack_38", "noise_ask3", "round_ask2_pm", "fade"), [], 2, _T38(_STACK, "N285a"), _NOISE3("N285b"),
+            _ROUND2("N285c"), _FADE("N285d")),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 285
 # The user's rule since 24 December 2026: no strategy may sell a call or a put to open. Those up to N265 that do are history.
 assert all(s.only_buys for s in STRATEGIES[265:]), "a new strategy sells an option to open"
