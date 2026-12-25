@@ -3078,6 +3078,8 @@ def gap_go(d, spec, gap=0.2):
 #      all four +0.2R to +0.6R a trade. So the checklist (_gate "checks") buys only when enough of them hold.
 #   2. Requiring three of four makes a signal steadier but trades half as often, so it works best as a second signal beside a
 #      trending-tape one: the two overlap when most conditions agree, and that is when a second slot pays.
+# N267, N268 and N270 entered the top 5. N266 and N269 are not ranked: on the model 5.3% and 5.2% of whole-day shuffles fall past
+# 15%, over the 5% allowed (the scan, on a tenth of the shuffles, had passed them).
 # Not kept: buying the dip of a trend day at the session's average price, the last half hour's push, fading a failed break of
 # yesterday's or the overnight range, and a tight first hour. The checklist did not help the value area.
 _R19 = "Round 19: a checklist before buying"
