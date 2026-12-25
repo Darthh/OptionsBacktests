@@ -1744,6 +1744,10 @@ def _gate(d, name, arg, side):
             return col(~((days.weekday == 4) & (days.day >= 15) & (days.day <= 21)))
         if name == "vr":      # round 15: Lo & MacKinlay's variance ratio above arg: moves have been extending
             return _g(d, _variance_ratio()) > arg
+        if name == "checks":  # round 19: at least arg[0] of four things favour the side
+            need, chop, sma, q = arg
+            n = [choppiness(d) < chop, _gate(d, "gap", 0, side), _gate(d, "trend", sma, side), d["rv_q"][:, SLOT_MIN - 570] < q]
+            return sum(np.broadcast_to(x, d["C"].shape).astype(int) for x in n) >= need
         if name == "vote":    # round 13: the Alpha158 vote (_vote) beyond arg with the side
             v = _g(d, _vote())
             return v > arg if side > 0 else v < -arg
@@ -3055,6 +3059,75 @@ STRATEGIES += [
               _late(_STRETCH, "N265d")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 265
+# ---------------------------------------------------------------- round 19: a checklist, buying only (2026-12-25)
+
+def gap_go(d, spec, gap=0.2):
+    """Gap and go: the session opened more than gap x the previous range away from the prior close, half of that gap is still
+    open, and a close is beyond the first 15 minutes the gap's way. Out once half the gap is filled."""
+    (H, L, P), (hi, lo), C, O = _prior_day(d), _so_far(d), d["C"], d["O"][:, None]
+    half = (O + P) / 2
+    with np.errstate(invalid="ignore"):
+        up, down = O - P > gap * (H - L), P - O > gap * (H - L)
+        return _held(d, spec, up & (C > hi[:, [2]]) & (C > half), down & (C < lo[:, [2]]) & (C < half), C < half, C > half)
+
+
+# The user: at least ten more, until one is in the top 5, none selling an option to open, none with a z-score or Camarilla.
+# 63 variants were logged (Q1062-Q1124). What the search found:
+#   1. Four things at entry decide what a breakout earns: a trending tape, the overnight gap, the 20-session trend, and a
+#      session no more volatile so far than VXN priced. With none or one of them the ten signals averaged about nothing, with
+#      all four +0.2R to +0.6R a trade. So the checklist (_gate "checks") buys only when enough of them hold.
+#   2. Requiring three of four makes a signal steadier but trades half as often, so it works best as a second signal beside a
+#      trending-tape one: the two overlap when most conditions agree, and that is when a second slot pays.
+# N267, N268 and N270 entered the top 5. N266 and N269 are not ranked: on the model 5.3% and 5.2% of whole-day shuffles fall past
+# 15%, over the 5% allowed (the scan, on a tenth of the shuffles, had passed them).
+# Not kept: buying the dip of a trend day at the session's average price, the last half hour's push, fading a failed break of
+# yesterday's or the overnight range, and a tight first hour. The checklist did not help the value area.
+_R19 = "Round 19: a checklist before buying"
+_CHECKS = lambda need: ("checks", (need, 38.2, 20, 1.0))
+_GAP = _new("x", "gap and go", gap_go)
+_ask = lambda s, need, key="x": _storm(s, key, -0.5, _CHECKS(need))
+_LIST = (", only while at least {} of four things favour the trade: the Choppiness Index of the last 14 candles is under 38.2, the "
+         "session opened with a gap its way, the prior close is on its side of the 20-session mean, and the session has been no more "
+         "volatile so far than VXN priced")
+_RULE["gap"] = ("gap and go: the session opened over a fifth of yesterday's range away from the prior close, and a close is beyond "
+                "the first 15 minutes the gap's way, out once half the gap is filled")
+_RULE.update({f"{k}_ask{n}": _RULE[k] + _LIST.format(w) for k in ("vary", "stretch", "stay", "rev", "gap") for n, w in ((2, "two"), (3, "three"))})
+_nineteen = lambda *a: replace(_sixteen(*a), source=_R19)
+_REV3 = lambda key: _ask(_N03_, 3, key)
+STRATEGIES += [
+    _nineteen("N266", "Signed variation, checklist stretch and afternoon stretch", "One signal for a trending tape, one for a day "
+              "with most things in its favour, one for the afternoon.", _IN("vary_38", "stretch_ask3", "stretch_pm"), [], 2,
+              _T38(_VARY, "N266a"), _ask(_STRETCH, 3, "N266b"), _late(_STRETCH, "N266c")),
+    _nineteen("N267", "Hawkes jumps, checklist stretch and afternoon signed variation", "N266 with the other two of the best three "
+              "signals.", _IN("hawk_38", "stretch_ask3", "vary_pm"), [], 2, _T38(_HAWK, "N267a"), _ask(_STRETCH, 3, "N267b"),
+              _late(_VARY, "N267c")),
+    _nineteen("N268", "Signed variation, checklist stop-and-reverse and afternoon stretch", "N266 with the first half hour's "
+              "direction, the signal least like the others.", _IN("vary_38", "rev_ask3", "stretch_pm"), [], 2,
+              _T38(_VARY, "N268a"), _REV3("N268b"), _late(_STRETCH, "N268c")),
+    _nineteen("N269", "Signed variation, checklist acceptance and afternoon stretch", "N266 with acceptance, which trades least.",
+              _IN("vary_38", "stay_ask3", "stretch_pm"), [], 2, _T38(_VARY, "N269a"), _ask(_STAY, 3, "N269b"),
+              _late(_STRETCH, "N269c")),
+    _nineteen("N270", "Signed variation twice, checklist stop-and-reverse, afternoon stretch and value area", "Signed variation takes "
+              "a second slot when three of the four things agree.", _IN("vary_38", "vary_ask3", "rev_ask3", "stretch_pm", "value_38_pm"),
+              [], 3, _T38(_VARY, "N270a"), _ask(_VARY, 3, "N270b"), _REV3("N270c"), _late(_STRETCH, "N270d"),
+              _late(_T38(_VALUE), "N270e")),
+    _nineteen("N271", "Signed variation, checklist stop-and-reverse and afternoon Dual Thrust", "N268 with a rarer afternoon signal: "
+              "smaller drawdowns.", _IN("vary_38", "rev_ask3", "dual_pm"), [], 2, _T38(_VARY, "N271a"), _REV3("N271b"),
+              _late(_DUAL, "N271c")),
+    _nineteen("N272", "Checklist signed variation and stop-and-reverse, afternoon stretch and signed variation", "The checklist "
+              "alone, without the trending-tape rule.", _IN("vary_ask2", "rev_ask3", "stretch_pm", "vary_pm"), [], 3,
+              _ask(_VARY, 2, "N272a"), _REV3("N272b"), _late(_STRETCH, "N272c"), _late(_VARY, "N272d")),
+    _nineteen("N273", "Stretch, checklist stop-and-reverse and afternoon signed variation", "N268 with its two breakouts changing "
+              "places.", _IN("stretch_38", "rev_ask3", "vary_pm"), [], 2, _T38(_STRETCH, "N273a"), _REV3("N273b"),
+              _late(_VARY, "N273c")),
+    _nineteen("N274", "Checklist signed variation, stretch and stop-and-reverse, afternoon signed variation", "Every morning signal "
+              "goes through the checklist.", _IN("vary_ask2", "stretch_ask3", "rev_ask3", "vary_pm"), [], 3,
+              _ask(_VARY, 2, "N274a"), _ask(_STRETCH, 3, "N274b"), _REV3("N274c"), _late(_VARY, "N274d")),
+    _nineteen("N275", "Signed variation, checklist gap and go and stop-and-reverse, afternoon stretch", "The steadiest of the ten.",
+              _IN("vary_38", "gap_ask2", "rev_ask3", "stretch_pm"), [], 3, _T38(_VARY, "N275a"), _ask(_GAP, 2, "N275b"),
+              _REV3("N275c"), _late(_STRETCH, "N275d")),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 275
 # The user's rule since 24 December 2026: no strategy may sell a call or a put to open. Those up to N265 that do are history.
 assert all(s.only_buys for s in STRATEGIES[265:]), "a new strategy sells an option to open"

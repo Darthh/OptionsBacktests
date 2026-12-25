@@ -47,7 +47,7 @@ NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Kel
          ST.signed_jump: "signed jumps", ST.consensus: "consensus", ST.overnight_range: "overnight range",
          ST.trend_scan: "trend scanning", ST.fresh_variation: "fresh variation", ST.acceptance: "acceptance",
          ST.meta_label: "meta-labelling", ST.noise_variation: "signed variation", ST.hawkes_jumps: "Hawkes jumps",
-         ST.crabel_stretch: "Crabel stretch", ST.value_area: "value area", ST.noise_acceptance: "acceptance"}
+         ST.crabel_stretch: "Crabel stretch", ST.value_area: "value area", ST.noise_acceptance: "acceptance", ST.gap_go: "gap and go"}
 # the numbers inside each breakout's rule: (+-20%, or a step in minutes)
 NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=5), ST.keltner: dict(ema=0.2, mult=0.2),
            ST.rolling_model: dict(z_in=0.2, train=0.2, lam=0.2, every=5), ST.initial_balance: dict(ib=5),
@@ -58,7 +58,7 @@ NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=
            ST.meta_label: dict(level=0.2, train=0.2, lam=0.2, p_in=0.9),  # p_in from about 0 to twice as high
            ST.noise_variation: dict(half=0.2, edge=0.2, k=0.2), ST.hawkes_jumps: dict(half=0.2, edge=0.2, k=0.2, look=0.2),
            ST.crabel_stretch: dict(n=0.2, k=0.2), ST.value_area: dict(share=0.2, bins=0.2),
-           ST.noise_acceptance: dict(share=0.1, k=0.2)}
+           ST.noise_acceptance: dict(share=0.1, k=0.2), ST.gap_go: dict(gap=0.2)}
 DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_general: dict(lookback=14),
             ST.rolling_model: dict(z_in=1.0, train=252, lam=0.1, every=30), ST.dual_thrust: dict(n=4),
             ST.r_breaker: dict(setup=0.35, brk=0.25), ST.cusum_events: dict(h=0.5), ST.internal_bar_strength: dict(edge=0.2),
@@ -66,7 +66,7 @@ DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_g
             ST.fresh_variation: dict(half=6, edge=0.4, z_in=0.5), ST.acceptance: dict(share=0.85, z_in=0.5),
             ST.meta_label: dict(train=504, lam=0.3, p_in=0.05), ST.noise_variation: dict(half=6, edge=0.4, k=0.5),
             ST.hawkes_jumps: dict(half=6, edge=0.5, k=0.5, look=20), ST.crabel_stretch: dict(n=10, k=2.0),
-            ST.value_area: dict(share=0.7, bins=40), ST.noise_acceptance: dict(share=0.85, k=0.5)}
+            ST.value_area: dict(share=0.7, bins=40), ST.noise_acceptance: dict(share=0.85, k=0.5), ST.gap_go: dict(gap=0.2)}
 PRICES = ("model", "real_calls", "real_calls_and_puts")
 CHECKS = ("nudged", "walk_forward", "shuffle_trades", "shuffle_days", "dsr_luck", "dsr_scorecard")
 SHORT = 9  # of the 12 one-run checks (the last four, at three price levels)
@@ -132,7 +132,7 @@ def nudges(s) -> list[tuple[str, object]]:
     for b in (m for m in plays if not m.spec.sell):
         this, name = (lambda m, b=b: m is b), NAMES.get(base_of(b), base_of(b).__name__)
         if sum(base_of(m) is base_of(b) for m in plays if not m.spec.sell) > 1:  # the same rule twice: say which one moved
-            name += f" from {b.spec.window_start}"
+            name += f" from {b.spec.window_start}" + (" on the checklist" if any(c == "checks" for c, _ in b.params.get("calls", ())) else "")
         add(f"{name}: strike 0.25 moves", this, lambda m, x: variant(m, dict(off=0.25 * x)))
         add(f"{name}: exit 25 minutes", this, lambda m, x: variant(m, dict(xshift=25 * x)))
         add(f"{name}: first entry", this, lambda m, x: _clock(m, "start", 15 * x))
@@ -144,6 +144,12 @@ def nudges(s) -> list[tuple[str, object]]:
                 add(f"{name}: {label}", this, lambda m, x, g=g: replace(m, params=dict(m.params, **{side: tuple(
                     (c, round(a * (1 + 0.2 * x), 3)) if c == g else (c, a) for c, a in m.params.get(side, ()))
                     for side in ("calls", "puts")})))
+        if any(c == "checks" for c, _ in b.params.get("calls", ())):  # its four numbers, one at a time
+            for j, label in enumerate(("how many", "Choppiness Index", "trend sessions", "realised variance")):
+                step = lambda a, x, j=j: tuple((v + x if j == 0 else round(v * (1 + 0.2 * x), 3) if j != 2 else round(v * (1 + 0.2 * x)))
+                                               if i == j else v for i, v in enumerate(a))
+                add(f"{name}: checklist, {label}", this, lambda m, x, step=step: replace(m, params=dict(m.params, **{side: tuple(
+                    (c, step(a, x)) if c == "checks" else (c, a) for c, a in m.params[side]) for side in ("calls", "puts")})))
     return out
 
 
