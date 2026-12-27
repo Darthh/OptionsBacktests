@@ -502,6 +502,23 @@ def test_round20():
         assert s.only_buys and E.max_open(E.run(s, start="2024-01-01", end="2024-12-31", keep_paths=False)["trades"]) <= slots(s)
 
 
+def test_round21():
+    """Each finalist trades single bought options, with four rules sharing two slots."""
+    from run import round_of
+    from verify import BY, slots
+    assert round_of("N285") == 20
+    seen = set()
+    for i in range(286, 296):
+        s = BY[f"N{i}"]
+        assert round_of(s.key) == 21 and s.only_buys and slots(s) == 2
+        assert [m.spec.window_start for m in s.members] == ["10:00", "10:00", "13:00", "13:00"]
+        trades = E.run(s, start="2024-01-01", end="2024-12-31", keep_paths=False)["trades"]
+        assert E.max_open(trades) == 2 and {t["side"] for t in trades} == {-1, 1}
+        assert all(not t["sell"] and len(t["legs"]) == 1 and t["legs"][0][0] == t["side"] for t in trades)
+        seen.add(tuple((t["entry_t"], t["exit_t"], t["side"]) for t in trades))
+    assert len(seen) == 10
+
+
 def test_only_buying():
     """Nothing new may sell a call or a put to open: a searched variant that does is refused before it runs."""
     import search
@@ -527,14 +544,17 @@ def test_recheck():
     z = np.array([NormalDist().inv_cdf((i + 0.5) / 2016) for i in range(2016)])  # 8 years of sessions
     x = z / z.std() + 1.4 / np.sqrt(252)  # the video's two strategies: Sharpe 1.4 a year
     assert BY["N251"].only_buys and BY["N14"].only_buys and not any(BY[k].only_buys for k in ("N18", "N171", "N256"))
-    ranking = json.loads(R.OUT.read_text())["ranking"]
+    results = json.loads(R.OUT.read_text())
+    ranking, rows = results["ranking"], results["strategies"]
     assert len(ranking) >= 10 and all(BY[k].only_buys for k in ranking)
+    assert ranking == sorted(rows, key=lambda k: (-rows[k]["passes"], -rows[k]["prices"]["real_calls_and_puts"]["net_r_slot"]))
     assert round(R.luck_bar_dsr(x, 300), 2) in (0.85, 0.86) and round(R.luck_bar_dsr(x, 10), 2) == 0.99
     assert R.past_limit(np.array([-0.1, -0.1]), n=50)[0] == 1.0 and R.past_limit(np.array([-0.1, 0.5]), n=50)[0] == 0.0
     r, day = np.array([-0.1, -0.1, 0.3, 0.3]), np.array([0, 0, 1, 1])
     assert R.past_limit(r, day, 200)[0] == 1.0 > R.past_limit(r, None, 200)[0] > 0, "days keep their losses together"
     for k in ("N171", "N217", "N218", "N220", "N224", "N227", "N230", "N233", "N236", "N238", "N242", "N244",
-              "N246", "N249", "N250", "N251", "N255", "N256", "N260", "N264", "N265", "N266", "N270", "N275", "N276", "N279", "N282", "N284"):
+              "N246", "N249", "N250", "N251", "N255", "N256", "N260", "N264", "N265", "N266", "N270", "N275", "N276", "N279", "N282", "N284",
+              *(f"N{i}" for i in range(286, 296))):
         moved = R.nudges(BY[k])
         assert len(moved) == len({label for label, _ in moved}) >= 18
         for label, s in moved:
@@ -580,6 +600,8 @@ if __name__ == "__main__":
         print("round 19 checklist ok")
         test_round20()
         print("round 20 entries ok")
+        test_round21()
+        print("round 21 buy-only portfolios ok")
         test_only_buying()
         print("only buying ok")
         test_recheck()

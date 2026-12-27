@@ -13,7 +13,7 @@
     <div>
       <div class="bt-eyebrow"><span class="bt-pro">Research</span> QQQ · 0DTE naked options · <span id="eyebrow-span">Jan 2020 to Nov 2026</span></div>
       <h1>Do the best same-day QQQ option strategies hold from 2020?</h1>
-      <p><span class="n-tried">195</span> strategies trade same-day QQQ calls and puts. The first 160 went through the Round 9 selection process. The remaining strategies use the four-test scorecard. The All <span class="n-tried">195</span> tab includes both groups.</p>
+      <p>See the All <span class="n-tried"></span> tab for the current buy-only top five. The Verdict and trade details cover the original Round 9 leaders.</p>
     </div>
     <div class="bt-heading-actions">
       <div class="verdict-pill" id="verdict-pill" aria-live="polite">Loading…</div>
@@ -25,7 +25,7 @@
   <div class="bt-layout">
     <aside class="bt-controls" aria-label="Strategy and data">
       <section class="bt-panel" aria-label="Strategies">
-        <div class="bt-panel-title"><h2>Top 3</h2><span id="pick-sub"></span></div>
+        <div class="bt-panel-title"><h2>Round 9 top 3</h2><span id="pick-sub"></span></div>
         <div class="pick-list" id="pick-list" role="listbox" aria-label="Choose a strategy"></div>
       </section>
       <section class="bt-panel" aria-label="Scoreboard">
@@ -78,15 +78,25 @@
 
       <!-- ALL STRATEGIES -->
       <div role="tabpanel" id="tab-all" hidden>
+        <section class="bt-panel" id="buy-leaders" hidden>
+          <div class="bt-panel-title"><h2>Buy-only top five</h2><span>Checks passed, then R per slot</span></div>
+          <div class="bt-table-wrap">
+            <table aria-label="Top five strategies that only buy calls and puts">
+              <thead><tr><th>Rank</th><th>Strategy</th><th class="r">Checks</th><th class="r">Slots</th><th class="r">R per slot</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="bt-help">Returns use a model fitted to same-day call and one-day put quotes. The 18 checks cover three pricing assumptions.</p>
+        </section>
         <section class="bt-panel bt-callout" id="all-callout"></section>
         <section class="bt-panel">
           <div class="bt-panel-title"><h2>Every strategy, in the order written</h2><span>Rounds 1–9 and scorecard results</span></div>
           <div class="bt-chart tall"><canvas id="all-chart" aria-label="2024 net R and full-period net R for every strategy"></canvas></div>
           <div class="bt-table-wrap" style="margin-top:12px"><table id="all-table"></table></div>
-          <p class="bt-help">Bought options: 1R is the premium paid, costs included, the most a trade can lose. Sold options: 1R is the loss at the option stop, (stop − 1) × credit plus both sides’ costs; a jump through the stop can lose more. Rounds 10–15 use the scorecard regardless of the 2024 result.</p>
+          <p class="bt-help">For a bought option, 1R is the premium paid including costs. For a sold option, 1R is the planned loss at the stop and a gap can lose more. From Round 10 onward all strategies use the scorecard regardless of their 2024 result.</p>
         </section>
         <section class="bt-panel" style="margin-top:16px">
-          <div class="bt-panel-title"><h2>Round 2: every searched variant</h2><span id="search-sub"></span></div>
+          <div class="bt-panel-title"><h2>Search history</h2><span id="search-sub"></span></div>
           <div class="bt-table-wrap" style="max-height:520px;overflow:auto"><table id="search-table"></table></div>
           <p class="bt-help" id="search-help"></p>
         </section>

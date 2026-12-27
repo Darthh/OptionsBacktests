@@ -2769,8 +2769,8 @@ STRATEGIES += [
 
 def fresh_variation(d, spec, half=6, edge=0.4, z_in=0.5):
     """signed_jump on recent candles: the squared 5-minute rises and falls since the open, each weighted with a half-life
-    of `half` candles. (rises - falls) / (rises + falls) beyond edge, with the price more than z_in daily standard
-    deviations (VXN) from the open the same way, is followed; out when the price is back through the open."""
+    of `half` candles. Follow a balance beyond edge when the move from the open exceeds z_in standard deviations
+    for the elapsed session (VXN) in the same direction. Exit back through the open."""
     r = np.nan_to_num(np.log(d["C"] / np.column_stack([d["O"], d["C"][:, :-1]])))
     ew = lambda a: pd.DataFrame(a).T.ewm(halflife=half, adjust=False).mean().T.values
     up, down = ew(np.where(r > 0, r * r, 0)), ew(np.where(r < 0, r * r, 0))
@@ -2850,8 +2850,8 @@ _FRESH, _ACCEPT = _new("x", "fresh variation", fresh_variation), _new("x", "acce
 _META = lambda key, on="z-score", level=0.7: _new(key, f"meta-labelled {on}", meta_label, dict(on=on, level=level))
 _RULE.update(
     fresh="fresh variation: the squared 5-minute rises minus the squared falls since the open, weighted with a 30-minute "
-          "half-life, over their sum, pass 0.4 with the price half a daily standard deviation (VXN) the same way, out back "
-          "through the open",
+          "half-life, over their sum, pass 0.4 with the move from the open over half a standard deviation for the elapsed "
+          "session (VXN) in the same direction, out back through the open",
     accept="acceptance: at least 85% of today's 5-minute closes beyond both the 09:30 open and the prior close, with the price "
            "half a daily standard deviation (VXN) the same way, out on a close back past the farther of the two",
     metaz="the z-score past 0.7, taken only when a ridge regression on that rule's own signals of the last 504 sessions, "
@@ -3263,6 +3263,44 @@ STRATEGIES += [
             _ROUND2("N285c"), _FADE("N285d")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 285
+# ---------------------------------------------------------------- round 21: two morning and two afternoon signals
+# Q1240-Q1339 reuse earlier entries without changing their thresholds. As in N251, the first two signals to fire
+# take the slots. The order below breaks ties when several signals arrive on the same candle.
+_R21_BOOKS = dict(vary_38=_T38(_VARY), zvr=_N23VR("x"), hawk_38=_T38(_HAWK), line=_LINE,
+                  noise_ask3=_NOISE3("x"), stretch_ask3=_ask(_STRETCH, 3), cam_pm=_late(_CAM_IN("x"), "x"),
+                  fresh_pm=_late(_FRESH, "x"), vary_pm=_late(_VARY, "x"), round_ask2_pm=_ROUND2("x"))
+
+
+def _round21(key, trial, name, first, second, last):
+    books = (first, second, "cam_pm", last)
+    members = [_as(_R21_BOOKS[b], key + suffix) for b, suffix in zip(books, "abcd")]
+    idea = "Add a breakout requiring three of four checks before the afternoon signals compete for the two slots."
+    return replace(_sixteen(key, name, idea, _IN(*books), [], 2, *members), source=f"Round 21, {trial}")
+
+
+STRATEGIES += [
+    _round21("N286", "Q1310", "Signed variation, checklist noise break, afternoon Camarilla and fresh variation",
+             "vary_38", "noise_ask3", "fresh_pm"),
+    _round21("N287", "Q1306", "Z-score, checklist noise break, afternoon Camarilla and fresh variation",
+             "zvr", "noise_ask3", "fresh_pm"),
+    _round21("N288", "Q1334", "Z-score, checklist noise break, afternoon Camarilla and signed variation",
+             "zvr", "noise_ask3", "vary_pm"),
+    _round21("N289", "Q1311", "Signed variation, checklist noise break, afternoon Camarilla and round strikes",
+             "vary_38", "noise_ask3", "round_ask2_pm"),
+    _round21("N290", "Q1316", "Hawkes jumps, checklist noise break, afternoon Camarilla and fresh variation",
+             "hawk_38", "noise_ask3", "fresh_pm"),
+    _round21("N291", "Q1307", "Z-score, checklist stretch, afternoon Camarilla and fresh variation",
+             "zvr", "stretch_ask3", "fresh_pm"),
+    _round21("N292", "Q1318", "Hawkes jumps, checklist noise break, afternoon Camarilla and round strikes",
+             "hawk_38", "noise_ask3", "round_ask2_pm"),
+    _round21("N293", "Q1313", "Signed variation, checklist stretch, afternoon Camarilla and round strikes",
+             "vary_38", "stretch_ask3", "round_ask2_pm"),
+    _round21("N294", "Q1327", "Straight hour, checklist noise break, afternoon Camarilla and round strikes",
+             "line", "noise_ask3", "round_ask2_pm"),
+    _round21("N295", "Q1319", "Hawkes jumps, checklist stretch, afternoon Camarilla and fresh variation",
+             "hawk_38", "stretch_ask3", "fresh_pm"),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 295
 # The user's rule since 24 December 2026: no strategy may sell a call or a put to open. Those up to N265 that do are history.
 assert all(s.only_buys for s in STRATEGIES[265:]), "a new strategy sells an option to open"
