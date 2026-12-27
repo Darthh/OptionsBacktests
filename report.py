@@ -108,6 +108,14 @@ def main() -> None:
                   year1_slot=r.get("year1_slot"), full_slot=r.get("full_slot"),
                   round=round_of(r["key"]), score=scores.get(r["key"]))
              for r in rows]
+    rc = ROOT / "results" / "recheck.json"
+    ranking = json.loads(rc.read_text()) if rc.exists() else {}
+    top5 = []
+    if ranking.get("trials") == meta["trials"]:
+        for k in ranking["ranking"][:5]:
+            row = ranking["strategies"][k]
+            top5.append(dict(key=k, name=short(row["name"]), checks=row["passes"], slots=row["slots"],
+                             r=row["prices"]["real_calls_and_puts"]["net_r_slot"]))
     skipped = [x for x in sources["sessions_not_traded"] if FULL[0] <= x <= FULL[1]]
     out = dict(meta=dict(generated=datetime.now().strftime("%Y-%m-%d %H:%M"), goal_r=GOAL_R, kill_r=KILL_R,
                          target_r=TARGET_R, goal_years=meta["goal_years"], tried=meta["tried"], top=meta["top"],
@@ -119,7 +127,7 @@ def main() -> None:
                          model=dict(atm_m=E.ATM_M, smile_call=E.SMILE_CALL, smile_put=E.SMILE_PUT,
                                     cap_call=E.SMILE_ZMAX_CALL, cap_put=E.SMILE_ZMAX_PUT, call_z0=E.CALL_Z0,
                                     sticky=E.STICKY, rv_k=E.RV_K, rv_beta=E.RV_BETA)),
-               board=board, strategies=blocks, realcheck=real, search=search,
+               board=board, top5=top5, strategies=blocks, realcheck=real, search=search,
                cross_walk_forward=vj.get("cross_walk_forward"),
                survivors=[{k: o[k] for k in ("key", "slots", "base", "periods", "neighbourhood", "random",
                                               "fragility", "deflated_sharpe")} | dict(
@@ -231,8 +239,8 @@ def showcase(by: dict) -> None:
     from verify import model, slots
     keys, f, p = json.loads(rc.read_text())["ranking"][:3], realcheck.opra_fit(), realcheck.put_fit()
     prices = (("option model", {}, ACCENT),
-              ("real call quotes", dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"])), BLUE),
-              ("real call and put quotes", dict(PRICE_FIT=(p["taus"], p["zs"], p["ratios"])), ORANGE))
+              ("call fit", dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"])), BLUE),
+              ("call and put fit", dict(PRICE_FIT=(p["taus"], p["zs"], p["ratios"])), ORANGE))
     plt, fig, axes = _fig(15, 4.6, 1, len(keys))
     top = 0.0
     for ax, k in zip(np.atleast_1d(axes), keys):
@@ -242,7 +250,7 @@ def showcase(by: dict) -> None:
                 df = E.to_frame(E.run(by[k], start=FULL[0], end=FULL[1], keep_paths=False)).sort_values("exit_t")
             c = df["r"].cumsum() / slots(by[k])
             top = max(top, c.max())
-            ax.step(df["exit_t"], c, where="post", color=col, lw=1.8, label=f"{label}: {c.iloc[-1]:+.0f}R")
+            ax.step(df["exit_t"], c, where="post", color=col, lw=1.8, label=f"{label}  {c.iloc[-1]:+.2f}R")
         ax.axhline(0, color=SOFT, lw=0.6)
         _legend(ax)
     for ax in np.atleast_1d(axes):  # one scale, so the panels compare
@@ -252,23 +260,22 @@ def showcase(by: dict) -> None:
 
 def scorecard_chart(card: dict) -> None:
     """The README's top 10 (recheck.json's ranking): Sharpe ratio at real call quotes, coloured by scorecard tests passed."""
-    n, by = len(card["strategies"]), {r["key"]: r for r in card["strategies"]}
+    by = {r["key"]: r for r in card["strategies"]}
     rows = [by[k] for k in json.loads((ROOT / "results" / "recheck.json").read_text())["ranking"][:10]]
     plt, fig, ax = _fig(13, 1.6 + 0.3 * len(rows))
-    _style(ax, f"The top {len(rows)} of {n} by checks passed: Sharpe ratio at real call quotes")
+    _style(ax, f"Buy-only top {len(rows)} by checks passed and R per slot · Sharpe ratio under the call fit")
     y = np.arange(len(rows))[::-1]
     col = {4: UP, 3: BLUE, 2: ORANGE}
     real = [r["real_quotes"]["passed"] for r in rows]
     sr = [r["real_quotes"]["deflated_sharpe"]["sharpe_annual"] for r in rows]
     ax.barh(y, sr, 0.62, color=[col.get(p, DOWN) for p in real])
     for yy, s, r, p in zip(y, sr, rows, real):
-        ax.text(max(s, 0) + 0.05, yy, f"{p}/4 real quotes · {r['passed']}/4 model", va="center", color=SOFT, fontsize=7)
+        ax.text(max(s, 0) + 0.05, yy, f"{p}/4 call fit · {r['passed']}/4 model", va="center", color=SOFT, fontsize=7)
     ax.set_yticks(y, [f"{r['key']} [round {r.get('round') or 9}] {textwrap.shorten(short(r['name']), 88, placeholder='...')}"
                       for r in rows], fontsize=7.5)
     ax.axvline(0, color=SOFT, lw=0.8)
     ax.set_xlim(min(0, min(sr)) - 0.2, max(sr) + 1.6)
-    ax.set_xlabel("annualised Sharpe ratio of daily R at real-quote prices (green: 4 of 4 tests passed; blue: 3; "
-                  "orange: 2; red: fewer)")
+    ax.set_xlabel("Annualised Sharpe ratio of daily R under the call fit · labels show the four-test scorecard")
     _save(plt, fig, "scorecard.png")
 
 

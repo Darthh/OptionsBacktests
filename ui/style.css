@@ -97,6 +97,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .bt-table-wrap th { color: var(--text-soft); padding: 9px 12px; font-weight: 500; border-bottom: 1px solid var(--border); font-size: 10px; white-space: nowrap; text-transform: uppercase; letter-spacing: .06em; }
 .bt-table-wrap td { padding: 11px 12px; border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent); white-space: nowrap; }
 .bt-table-wrap td.wrap { white-space: normal; min-width: 220px; line-height: 1.5; }
+@media (max-width: 600px) {
+  #buy-leaders :is(th, td) { padding: 9px 4px; }
+  #buy-leaders td.wrap { min-width: 0; overflow-wrap: anywhere; }
+}
 .bt-table-wrap tbody tr:hover { background: var(--hover-bg); }
 .bt-table-wrap tr.base td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .bt-table-wrap tr.clickable { cursor: pointer; }
