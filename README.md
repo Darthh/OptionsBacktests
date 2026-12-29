@@ -1402,7 +1402,7 @@ OptionsBacktests/
 ├── report.py            dashboard data and README charts -> results/dashboard.json, docs/assets/
 ├── app.py               the local dashboard server and its API
 ├── test_engine.py       self-checks: parity, intrinsic value, no strike arbitrage, R bounds, stops, new signals
-├── ui/                  index.html, app.js, style.css (FearGreedFlow dark), Chart.js, Inter
+├── ui/                  index.html, app.ts, dashboard.d.ts, app.js, style.css (FearGreedFlow dark), Chart.js, Inter
 ├── data/                vol_profile.json and sources.json; the bars are read from OptionsBacktests' data folder
 ├── results/             results.json, search.jsonl, verify.json, scorecard.json, recheck.json, realcheck.json, dashboard.json, snapshot.json
 └── docs/assets/         charts and dashboard screenshots used here
@@ -1415,7 +1415,7 @@ OptionsBacktests/
 - Python **3.10 or newer**.
 - `numpy`, `pandas`, `numba`, `pandas_market_calendars`, `matplotlib` and `pyarrow` (see [`requirements.txt`](requirements.txt)).
 - Optional: `arcticdb` for [`snapshot.py`](snapshot.py) only.
-- A modern browser. No Node.js, build step or API keys.
+- A modern browser. Running the dashboard requires no Node.js, build step or API keys.
 
 ### Look at the results
 
@@ -1427,6 +1427,18 @@ python app.py
 ```
 
 The dashboard opens with the committed results. Run `python app.py --no-browser` to start it without a browser, or `python app.py --port 9000` for a fixed port. Session charts need the data from the next step.
+
+### Edit the dashboard
+
+Edit [ui/app.ts](ui/app.ts). The types in [ui/dashboard.d.ts](ui/dashboard.d.ts) describe the results from `report.py` and the responses from `app.py`. With Node.js and npm installed, run these commands from the repository root.
+
+```sh
+npm ci           # install the compiler and matching Chart.js types
+npm test         # type-check without writing files
+npm run build    # generate ui/app.js
+```
+
+Commit the generated `ui/app.js` with source changes so the dashboard still runs with Python alone. Keep the Chart.js version in `package.json` aligned with the bundled `ui/chart.umd.min.js`.
 
 ### Reproduce everything
 
