@@ -4182,7 +4182,8 @@ STRATEGIES += [
 
 # ---------------------------------------------------------------- round 26: signals from public trading repositories
 # The user: twenty more, from well-researched repositories, modified as needed, until one is in the top 5 at 16 of 19. 475 variants
-# were logged (Q2668-Q3142), all on January 2020 - November 2026, and N336-N355 were committed before their December 2026 was looked at.
+# were logged (Q2668-Q3142), all on January 2020 - November 2026, and N336-N355 were committed before their December 2026 was looked at;
+# five controls came after (Q3143-Q3147).
 # Every rule was written again for five-minute decisions on QQQ, without volume. The twenty are the highest R of a list drawn up by rule:
 # under 4.4% of whole-day shuffles past 15% at every price level, a lead signal at most three times, no lead and checklist pair twice.
 # What the search found:
@@ -4380,7 +4381,7 @@ def _phase(c, n):
 
 def market_state(d, spec, n=20, thr=9.0, run=3, k=0.5, hold=True):
     """Ehlers' market state (lavs9/quantwave): for `run` candles the phase angle turned by under thr degrees, so there is a
-    trend and no cycle; up while the angle is negative."""
+    trend and no cycle; down while the angle is negative."""
     a = _phase(d["c5"].astype(np.float64), n)
     state = np.where(np.abs(np.r_[99, np.diff(a)]) < thr, np.where(a < 0, -1.0, 1.0), 0.0)
     return _past(d, spec, _g(d, pd.Series(state).rolling(run).mean().values), 0.99, k, hold)
@@ -4506,7 +4507,7 @@ def _sight(y, at, n):
 
 def visibility(d, spec, n=120, need=6, k=0.5, hold=True):
     """Visibility graph (Lacasa et al. 2008; neurotrader888/TimeSeriesVisibilityGraphs): the last close is linked to at least `need` more of the n minutes
-    before it in the graph seen from below than in the one seen from above, as at the end of an accelerating rise."""
+    before it in the graph seen from below than in the one seen from above: after a dip or a slowing rise on an up day."""
     at = _minute_of_slot(d)
     x = _sight(np.log(d["c1"]).astype(np.float64), at.ravel(), n).reshape(at.shape)
     return _past(d, spec, np.where(d["J"] >= 0, x, np.nan), need - 0.5, k, hold)
@@ -4543,7 +4544,8 @@ _RULE.update(
          "way beyond the 20-minute average" + _NEAR_OPEN,
     lz="the Lempel-Ziv complexity of the last 60 minutes' ups and downs is under 1.12 and they lean one way by over 10%" + _NEAR_OPEN,
     kama="Kaufman's adaptive average rose over a quarter of an average candle range a candle for half an hour" + _NEAR_OPEN,
-    vis="the visibility graph links the last close to at least 6 more of the 120 minutes before it from below than from above" + _NEAR_OPEN,
+    vis="the visibility graph links the last close to at least 6 more of the 120 minutes before it from below than from above, as "
+        "after a dip or a slowing rise" + _NEAR_OPEN,
 )
 _RULE.update({f"{k}_{how}": _RULE[k] + text for k in _R26_SIGNALS for how, text in (("38", _TR), ("ask3", _LIST.format("three")), ("pm", _PM))})
 _R25_SIGNALS.update(_R26_SIGNALS)  # so that _r25_book finds them
