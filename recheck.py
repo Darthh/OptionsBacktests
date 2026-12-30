@@ -17,10 +17,12 @@ scorecard.py's four tests come from the same video. This runs them again more li
   4 deflated Sharpe       : at every version tried. The video's bar is the best Sharpe luck alone gives that many tries
                             (its 0.56 for 10 and 1.02 for 300 over 8 years); scorecard.py's bar is higher, because it uses
                             the spread of all strategies' one-year Sharpes. Both are reported; pass at 0.95
-The ranking (the user's rule, 21 December 2026: passes before R): six checks at each of the three price levels, 18 in
-all: tests 1 and 2, test 3 both ways, test 4 at both bars. Ties go to R a slot at real call and put quotes. The first
-checks need one run each, so every strategy gets them; the nudges and the walk-forward need hundreds, so only strategies
-that pass at least SHORT of those 12 go on (one that passes fewer cannot reach the top 10).
+The ranking (the user's rule, 21 December 2026: passes before R): six checks at each of the three price levels, plus a 19th
+check (the user's rule, 30 December 2026): positive R per slot on the latest previous unseen week (UNSEEN_WEEK, Dec 21-25,
+2026; Dec 24 early close and Dec 25 holiday excluded). Ties go to R a slot at real call and put quotes. Strategies failing
+the 19th check cannot appear on the top 10 list (`top10`). The first checks need one run each, so every strategy gets them;
+the nudges and the walk-forward need hundreds, so only strategies that pass at least SHORT of those 12 go on (one that passes
+fewer cannot reach the top 10).
 Also the sessions after 30 November 2026 in the price file: no strategy was chosen or tested on them.
 """
 from __future__ import annotations
@@ -41,6 +43,8 @@ from scorecard import LIMIT_PCT, OUT as CARD, RISK_PCT, SHUFFLES, real_grids, wa
 from verify import BY, YEARS, _hhmm, _spread, deflated_sharpe, model, session_r, slots, variant
 
 OUT = E.ROOT / "results" / "recheck.json"
+UNSEEN_WEEK = ("2026-12-21", "2026-12-25")  # 19th check: must earn positive R/slot on the latest previous unseen week
+TOTAL_CHECKS = 19
 NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Keltner", ST.rolling_model: "rolling model",
          ST.initial_balance: "opening range", ST.reverse_general: "stop-and-reverse", ST.dual_thrust: "Dual Thrust",
          ST.r_breaker: "R-Breaker", ST.cusum_events: "CUSUM", ST.internal_bar_strength: "bar strength",
@@ -49,7 +53,12 @@ NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Kel
          ST.meta_label: "meta-labelling", ST.noise_variation: "signed variation", ST.hawkes_jumps: "Hawkes jumps",
          ST.crabel_stretch: "Crabel stretch", ST.value_area: "value area", ST.noise_acceptance: "acceptance", ST.gap_go: "gap and go", ST.straight_hour: "straight hour", ST.noise_break: "noise-area break",
          ST.round_strikes: "round strikes", ST.range_edge: "range edge", ST.stacked: "four timeframes", ST.streak: "three-day fade",
-         ST.donchian: "Donchian", ST.elder_impulse: "Elder impulse"}
+         ST.donchian: "Donchian", ST.elder_impulse: "Elder impulse",
+         ST.m1_bipower: "M1 bipower", ST.m1_body_var: "M1 body variance", ST.m1_signed_var: "M1 signed variance",
+         ST.m1_skew: "M1 skewness", ST.m1_accel: "M1 velocity", ST.realized_skew: "realized skewness",
+         ST.noise_close_ratio: "noise acceptance", ST.demark_break: "DeMark pivot",
+         ST.m1_er_multi: "multi-horizon M1 ER", ST.m1_tripower: "M1 tripower", ST.m1_tsmom_z: "M1 TSMOM",
+         ST.m1_downside_ratio: "M1 variance ratio", ST.yz_break: "Yang-Zhang breakout", ST.prior_range_mid_break: "prior midpoint"}
 # the numbers inside each breakout's rule: (+-20%, or a step in minutes)
 NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=5), ST.keltner: dict(ema=0.2, mult=0.2),
            ST.rolling_model: dict(z_in=0.2, train=0.2, lam=0.2, every=5), ST.initial_balance: dict(ib=5),
@@ -63,7 +72,14 @@ NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=
            ST.noise_acceptance: dict(share=0.1, k=0.2), ST.gap_go: dict(gap=0.2),
            ST.straight_hour: dict(n=0.2, er=0.2), ST.noise_break: dict(k=0.2, look=0.2), ST.round_strikes: dict(step=0.2, clear=0.2),
            ST.range_edge: dict(grow=0.2, loc=0.1, look=0.2), ST.stacked: dict(fast=0.2), ST.streak: dict(n=1),
-           ST.donchian: dict(n=0.2), ST.elder_impulse: dict(ema=0.2)}
+           ST.donchian: dict(n=0.2), ST.elder_impulse: dict(ema=0.2),
+           ST.m1_bipower: dict(half=0.2, edge=0.2, k=0.2), ST.m1_body_var: dict(half=0.2, edge=0.2, k=0.2),
+           ST.m1_signed_var: dict(half=0.2, edge=0.2, k=0.2), ST.m1_skew: dict(half=0.2, edge=0.2, k=0.2),
+           ST.m1_accel: dict(fast=0.2, slow=0.2, edge=0.2, k=0.2), ST.realized_skew: dict(half=0.2, edge=0.2, k=0.2),
+           ST.noise_close_ratio: dict(n=1, k=0.2),
+           ST.m1_er_multi: dict(er_in=0.2), ST.m1_tripower: dict(half=0.2, edge=0.2, k=0.2),
+           ST.m1_tsmom_z: dict(z_in=0.2), ST.m1_downside_ratio: dict(half=0.2, edge=0.2, k=0.2),
+           ST.yz_break: dict(n=0.2, k=0.2), ST.prior_range_mid_break: dict(k=0.2)}
 DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_general: dict(lookback=14),
             ST.rolling_model: dict(z_in=1.0, train=252, lam=0.1, every=30), ST.dual_thrust: dict(n=4),
             ST.r_breaker: dict(setup=0.35, brk=0.25), ST.cusum_events: dict(h=0.5), ST.internal_bar_strength: dict(edge=0.2),
@@ -74,7 +90,14 @@ DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_g
             ST.value_area: dict(share=0.7, bins=40), ST.noise_acceptance: dict(share=0.85, k=0.5), ST.gap_go: dict(gap=0.2),
             ST.straight_hour: dict(n=60, er=0.3), ST.noise_break: dict(k=1.0, look=14), ST.round_strikes: dict(step=5.0, clear=0.1),
             ST.range_edge: dict(grow=1.0, loc=0.85, look=14), ST.stacked: dict(fast=9), ST.streak: dict(n=3),
-            ST.donchian: dict(n=20), ST.elder_impulse: dict(ema=13)}
+            ST.donchian: dict(n=20), ST.elder_impulse: dict(ema=13),
+            ST.m1_bipower: dict(half=30, edge=0.35, k=0.5), ST.m1_body_var: dict(half=30, edge=0.35, k=0.5),
+            ST.m1_signed_var: dict(half=30, edge=0.35, k=0.5), ST.m1_skew: dict(half=30, edge=0.6, k=0.5),
+            ST.m1_accel: dict(fast=15, slow=60, edge=0.3, k=0.5), ST.realized_skew: dict(half=6, edge=0.75, k=0.5),
+            ST.noise_close_ratio: dict(n=6, k=0.5),
+            ST.m1_er_multi: dict(er_in=0.25), ST.m1_tripower: dict(half=30, edge=0.35, k=0.5),
+            ST.m1_tsmom_z: dict(z_in=0.8), ST.m1_downside_ratio: dict(half=45, edge=0.25, k=0.5),
+            ST.yz_break: dict(n=14, k=1.2), ST.prior_range_mid_break: dict(k=0.6)}
 PRICES = ("model", "real_calls", "real_calls_and_puts")
 CHECKS = ("nudged", "walk_forward", "shuffle_trades", "shuffle_days", "dsr_luck", "dsr_scorecard")
 SHORT = 9  # of the 12 one-run checks (the last four, at three price levels)
@@ -206,6 +229,7 @@ def _base(a) -> dict:
     with model(**const):
         res = E.run(s, start=FULL[0], end=FULL[1], keep_paths=False)
         new = E.run(s, start=FULL[1], end=last, keep_paths=False)["trades"]
+        week = E.run(s, start=UNSEEN_WEEK[0], end=UNSEEN_WEEK[1], keep_paths=False)["trades"]
     df, n = E.to_frame(res).sort_values("exit_t"), slots(s)
     r = df["r"].values / n * RISK_PCT / 100
     day = np.unique(df["entry_t"].dt.normalize().values, return_inverse=True)[1]
@@ -220,7 +244,8 @@ def _base(a) -> dict:
                 dsr_luck=round(luck_bar_dsr(x, trials), 3), dsr_luck_every_run=round(luck_bar_dsr(x, every_run), 3),
                 dsr_scorecard=round(float(deflated_sharpe(x, sr_all["one_year"], trials)), 3),
                 dsr_same_window=round(float(deflated_sharpe(x, sr_all["same_window"], trials)), 3),
-                unseen=dict(to=last, trades=len(new), r_slot=round(sum(t["r"] for t in new) / n, 2)))
+                unseen=dict(to=last, trades=len(new), r_slot=round(sum(t["r"] for t in new) / n, 2)),
+                unseen_week=dict(window=list(UNSEEN_WEEK), trades=len(week), r_slot=round(sum(t["r"] for t in week) / n, 2)))
 
 
 def one_run_checks(row: dict) -> list[bool]:
@@ -266,11 +291,16 @@ def main(also: list[str] = ()) -> None:
                   f"window {row['dsr_same_window']} scorecard {row['dsr_scorecard']} | {sum(row['checks'].values())}/6 | unseen "
                   f"{row['unseen']['r_slot']:+.1f}R in {row['unseen']['trades']}", flush=True)
     for k, o in out.items():
-        o["passes"] = sum(sum(o["prices"][p]["checks"].values()) for p in PRICES)
+        o["unseen_week_passed"] = bool(o["prices"]["real_calls_and_puts"]["unseen_week"]["r_slot"] > 0)
+        o["passes"] = sum(sum(o["prices"][p]["checks"].values()) for p in PRICES) + int(o["unseen_week_passed"])
     ranking = sorted(keys, key=lambda k: (-out[k]["passes"], -out[k]["prices"]["real_calls_and_puts"]["net_r_slot"]))
-    print("ranking:", ", ".join(f"{k} {out[k]['passes']}/18" for k in ranking))
-    OUT.write_text(json.dumps(dict(window=FULL, trials=trials, every_run=every_run, limit_pct=LIMIT_PCT, risk_pct=RISK_PCT,
-                                   shuffles=SHUFFLES, checks=CHECKS, ranking=ranking, first_checks=first, strategies=out),
+    top10 = [k for k in ranking if out[k]["unseen_week_passed"]][:10]
+    print("ranking:", ", ".join(f"{k} {out[k]['passes']}/{TOTAL_CHECKS}" for k in ranking))
+    print("top10 (Dec 21-25 > 0):", ", ".join(f"{k} {out[k]['passes']}/{TOTAL_CHECKS}" for k in top10))
+    OUT.write_text(json.dumps(dict(window=FULL, unseen_week=list(UNSEEN_WEEK), total_checks=TOTAL_CHECKS,
+                                   trials=trials, every_run=every_run, limit_pct=LIMIT_PCT, risk_pct=RISK_PCT,
+                                   shuffles=SHUFFLES, checks=CHECKS, ranking=ranking, top10=top10,
+                                   first_checks=first, strategies=out),
                               indent=1, default=lambda x: x.item()))
 
 

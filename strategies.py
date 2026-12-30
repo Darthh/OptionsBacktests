@@ -3301,6 +3301,377 @@ STRATEGIES += [
              "hawk_38", "stretch_ask3", "fresh_pm"),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 295
+# ---------------------------------------------------------------- round 22: 1-minute microstructure, bipower, DeMark, held to exit
+# Q1340-Q1607 tested 24 new causal signal families, hold-to-exit (removing the open-stop whipsaw on capped-risk long options),
+# regime filters, and 2-slot portfolios. Key findings:
+#   1. Holding long 0DTE options to exit_time without stopping out back through the open preserves convexity on recoveries
+#      (m1_signed_var: +254.6R SR 2.19 -> +277.5R SR 2.49; m1_bipower in trends: +291.4R SR 2.63, a new single-signal record).
+#   2. 1-minute OHLC/return signals (consecutive-bar bipower, open-close body variance, skewness, dual-EWMA acceleration)
+#      outperform 5-minute equivalents and combine with Tom DeMark's asymmetric pivot (corr 0.50) at lower drawdown.
+#   3. Using the engine's original 15:55 exit on the lowest-drawdown mix (N296) pushes Sharpe to 3.08 and +346.9R per slot.
+
+def _m1_on_slots(d, vals: np.ndarray) -> np.ndarray:
+    """Value of a 1-minute series at the last minute starting strictly before each M5 slot close (causal)."""
+    at = np.searchsorted(d["t1"], d["day0"][:, None] + E.FIRST_SLOT + 5 * np.arange(E.SLOTS)) - 1
+    return np.where(d["J"] >= 0, vals[at.clip(min=0)], np.nan)
+
+
+def _m1_rets(d) -> np.ndarray:
+    c = d["c1"].astype(float)
+    r = np.zeros_like(c)
+    r[1:] = np.log(c[1:] / c[:-1])
+    return np.where(np.r_[99, np.diff(d["t1"])] <= 2, np.nan_to_num(r), 0.0)
+
+
+def _exit_mode(d, spec, up, down, hold: bool):
+    C, O = d["C"], d["O"][:, None]
+    with np.errstate(invalid="ignore"):
+        if hold:
+            return _held(d, spec, up & (C > O), down & (C < O), _empty(d), _empty(d))
+        return _through_open(d, spec, up, down)
+
+
+def m1_bipower(d, spec, half=30, edge=0.35, k=0.5, hold=True):
+    """Signed consecutive-bar 1-minute bipower energy (Barndorff-Nielsen & Shephard 2004): EWMA of r_t * r_{t-1} on
+    same-sign adjacent minutes, suppressing isolated single-bar spikes. Beyond edge and k noise areas from the open."""
+    r = _m1_rets(d)
+    rp = np.r_[0.0, r[:-1]]
+    pos = pd.Series(np.where((r > 0) & (rp > 0), r * rp, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    neg = pd.Series(np.where((r < 0) & (rp < 0), r * rp, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    x, (up, dn) = _m1_on_slots(d, (pos - neg) / (pos + neg + 1e-16)), _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (x > edge) & up, (x < -edge) & dn, hold)
+
+
+def m1_body_var(d, spec, half=30, edge=0.35, k=0.5, hold=True):
+    """Signed 1-minute open-to-close body variance (removes close-to-close bid-ask bounce): EWMA of squared up bodies
+    minus down bodies over their sum, beyond edge and k noise areas from the open."""
+    r = np.nan_to_num(np.log(d["c1"].astype(float) / np.maximum(d["o1"].astype(float), 1e-9)))
+    a = pd.Series(np.where(r > 0, r * r, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    b = pd.Series(np.where(r < 0, r * r, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    x, (up, dn) = _m1_on_slots(d, (a - b) / (a + b + 1e-16)), _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (x > edge) & up, (x < -edge) & dn, hold)
+
+
+def m1_signed_var(d, spec, half=30, edge=0.35, k=0.5, hold=True):
+    """Signed 1-minute close-to-close realized variance: EWMA of squared up returns minus down returns over their sum,
+    beyond edge and k noise areas from the open."""
+    r = _m1_rets(d)
+    a = pd.Series(np.where(r > 0, r * r, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    b = pd.Series(np.where(r < 0, r * r, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    x, (up, dn) = _m1_on_slots(d, (a - b) / (a + b + 1e-16)), _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (x > edge) & up, (x < -edge) & dn, hold)
+
+
+def m1_skew(d, spec, half=30, edge=0.6, k=0.5, hold=True):
+    """1-minute EWMA realized skewness: m3 / m2^(3/2), capturing asymmetric directional sweep flow beyond k noise areas."""
+    s = pd.Series(_m1_rets(d))
+    m2 = s.pow(2).ewm(halflife=half, adjust=False).mean().values
+    m3 = s.pow(3).ewm(halflife=half, adjust=False).mean().values
+    with np.errstate(divide="ignore", invalid="ignore"):
+        sk = _m1_on_slots(d, m3 / np.maximum(m2, 1e-16) ** 1.5)
+    up, dn = _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (sk > edge) & up, (sk < -edge) & dn, hold)
+
+
+def m1_accel(d, spec, fast=15, slow=60, edge=0.3, k=0.5, hold=True):
+    """1-minute dual-EWMA return velocity: sum of fast and slow EWMA returns over slow EWMA std, beyond k noise areas."""
+    s = pd.Series(_m1_rets(d))
+    f, sl = s.ewm(halflife=fast, adjust=False).mean(), s.ewm(halflife=slow, adjust=False).mean()
+    z = _m1_on_slots(d, ((f + sl) / (s.ewm(halflife=slow, adjust=False).std() + 1e-8)).values)
+    up, dn = _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (z > edge) & up, (z < -edge) & dn, hold)
+
+
+def realized_skew(d, spec, half=6, edge=0.75, k=0.5, hold=True):
+    """5-minute EWMA realized skewness since the open: m3 / m2^(3/2), beyond edge and k noise areas from the open."""
+    r = _m5_returns(d)
+    m2, m3 = _fading(r * r, half), _fading(r * r * r, half)
+    up, dn = _away(d, k)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        sk = m3 / np.maximum(m2, 1e-14) ** 1.5
+        return _exit_mode(d, spec, (sk > edge) & up, (sk < -edge) & dn, hold)
+
+
+def noise_close_ratio(d, spec, n=6, k=0.5, hold=True):
+    """Sustained acceptance: all of the last n five-minute closes sit beyond k noise areas from the open."""
+    up, dn = _away(d, k)
+    u_ok = pd.DataFrame(up.astype(float)).T.rolling(n).mean().T.values >= 1.0
+    d_ok = pd.DataFrame(dn.astype(float)).T.rolling(n).mean().T.values >= 1.0
+    return _exit_mode(d, spec, u_ok, d_ok, hold)
+
+
+def demark_break(d, spec, hold=False):
+    """Tom DeMark's asymmetric pivot breakout (weights prior high/low/close by whether the prior session closed up or down):
+    X = H+2L+C if red, 2H+L+C if green, H+L+2C if flat; R1 = X/2 - L, S1 = X/2 - H."""
+    H, L, P = _prior_day(d)
+    O_prev = np.r_[np.nan, d["O"][:-1]][:, None]
+    with np.errstate(invalid="ignore"):
+        X = np.where(P < O_prev, H + 2 * L + P, np.where(P > O_prev, 2 * H + L + P, H + L + 2 * P))
+        return _exit_mode(d, spec, d["C"] > X / 2 - L, d["C"] < X / 2 - H, hold)
+
+
+_R22 = "Round 22: 1-minute microstructure, bipower, DeMark pivots and hold-to-exit"
+_M1BP = _new("x", "M1 bipower energy", m1_bipower)
+_M1BV = _new("x", "M1 body variance", m1_body_var)
+_M1SV = _new("x", "M1 signed variance", m1_signed_var)
+_M1SK = _new("x", "M1 realized skewness", m1_skew)
+_M1AC = _new("x", "M1 return velocity", m1_accel)
+_RSK = _new("x", "realized skewness", realized_skew)
+_NCR = _new("x", "sustained noise acceptance", noise_close_ratio)
+_DM = _new("x", "DeMark pivot break", demark_break)
+_HELD_NOTE = ", held to the exit time"
+_RULE.update(
+    m1bp="1-minute signed bipower energy: EWMA (30-min half-life) of same-sign adjacent 1-minute return products passes 0.35 "
+         "with the price half a noise area from the open" + _HELD_NOTE,
+    m1bv="1-minute signed body variance: EWMA (30-min half-life) of squared up minus down open-to-close bodies passes 0.35 "
+         "with the price half a noise area from the open" + _HELD_NOTE,
+    m1sv="1-minute signed realized variance: EWMA (30-min half-life) of squared up minus down 1-minute returns passes 0.35 "
+         "with the price half a noise area from the open" + _HELD_NOTE,
+    m1sk="1-minute realized skewness: EWMA (30-min half-life) m3/m2^1.5 passes 0.6 with the price half a noise area from the open"
+         + _HELD_NOTE,
+    m1ac="1-minute return velocity: (fast 15-min + slow 60-min EWMA return) / slow EWMA std passes 0.3 with the price half a "
+         "noise area from the open" + _HELD_NOTE,
+    rsk="5-minute realized skewness: EWMA (6-bar half-life) m3/m2^1.5 passes 0.75 with the price half a noise area from the open"
+        + _HELD_NOTE,
+    ncr="sustained noise acceptance: six consecutive 5-minute closes beyond half a noise area from the open" + _HELD_NOTE,
+    dm="Tom DeMark's asymmetric pivot breakout (R1 = X/2 - L, S1 = X/2 - H), out back through the open",
+)
+_RULE.update({
+    "m1bp_38": _RULE["m1bp"] + _TR,
+    "m1bp_38_am": _RULE["m1bp"] + _TR + ", entries 10:00-13:00",
+    "m1bv_am": _RULE["m1bv"] + ", entries 10:00-13:00",
+    "m1bv_pm": _RULE["m1bv"] + _PM,
+    "m1sv_pm": _RULE["m1sv"] + _PM,
+    "m1sk_pm": _RULE["m1sk"] + _PM,
+    "m1sk_ask3": _RULE["m1sk"] + _LIST.format("three"),
+    "m1ac_ask3": _RULE["m1ac"] + _LIST.format("three"),
+    "rsk_pm": _RULE["rsk"] + _PM,
+    "ncr_pm": _RULE["ncr"] + _PM,
+    "dm_pm": _RULE["dm"] + _PM,
+})
+_R22_BOOKS = dict(
+    m1bp_38=_T38(_M1BP),
+    m1bp_38_am=_as(_T38(_M1BP), "x", window_end="13:00"),
+    m1bv=_M1BV,
+    m1bv_am=_as(_M1BV, "x", window_end="13:00"),
+    m1bv_pm=_late(_M1BV, "x"),
+    m1sv_pm=_late(_M1SV, "x"),
+    m1sk_pm=_late(_M1SK, "x"),
+    m1sk_ask3=_ask(_M1SK, 3),
+    m1ac_ask3=_ask(_M1AC, 3),
+    rsk_pm=_late(_RSK, "x"),
+    ncr_pm=_late(_NCR, "x"),
+    dm_pm=_late(_DM, "x"),
+    noise_ask3=_NOISE3("x"),
+    cam_pm=_late(_CAM_IN("x"), "x"),
+    fresh_pm=_late(_FRESH, "x"),
+)
+
+
+def _round22(key, trial, name, idea, books, exit_time="15:30"):
+    members = [_as(_R22_BOOKS[b], key + chr(97 + i), exit_time=exit_time) for i, b in enumerate(books)]
+    note = _CAP + (f" All positions close by {exit_time}." if exit_time != "15:30" else "")
+    s = _fifteen(key, name, idea, _IN(*books), [], None, 2, *members, source=f"{_R22}, {trial}", note=note)
+    return replace(s, spec=replace(s.spec, exit_time=exit_time))
+
+
+STRATEGIES += [
+    _round22("N296", "Q1594", "M1 bipower, checklist noise break, afternoon Camarilla and M1 body variance",
+             "Pair 1-minute jump-free bipower energy in trends with the checklist noise break and afternoon body variance, held to 15:55.",
+             ("m1bp_38", "noise_ask3", "cam_pm", "m1bv_pm"), exit_time="15:55"),
+    _round22("N297", "Q1596", "M1 bipower, checklist noise break, afternoon Camarilla and DeMark pivots",
+             "Add Tom DeMark's asymmetric pivot as a second afternoon level beside Camarilla, held to 15:55.",
+             ("m1bp_38", "noise_ask3", "cam_pm", "dm_pm"), exit_time="15:55"),
+    _round22("N298", "Q1595", "M1 bipower, checklist noise break, afternoon Camarilla and M1 signed variance",
+             "N296 with close-to-close 1-minute signed variance in place of body variance, held to 15:55.",
+             ("m1bp_38", "noise_ask3", "cam_pm", "m1sv_pm"), exit_time="15:55"),
+    _round22("N299", "Q1600", "M1 bipower, checklist noise break, afternoon Camarilla, fresh variation and M1 body variance",
+             "Five orthogonal rules competing for two slots with the standard 15:30 exit.",
+             ("m1bp_38", "noise_ask3", "cam_pm", "fresh_pm", "m1bv_pm")),
+    _round22("N300", "Q1607", "Morning M1 bipower and M1 body variance, afternoon Camarilla and realized skewness",
+             "Non-overlapping 10:00-13:00 morning 1-minute rules handing off to afternoon Camarilla and 5-minute skewness.",
+             ("m1bp_38_am", "m1bv_am", "cam_pm", "rsk_pm")),
+    _round22("N301", "Q1597", "M1 bipower, checklist noise break, afternoon Camarilla, DeMark pivots and M1 body variance",
+             "Five rules competing for two slots, adding DeMark pivots beside Camarilla and M1 body variance.",
+             ("m1bp_38", "noise_ask3", "cam_pm", "dm_pm", "m1bv_pm")),
+    _round22("N302", "Q1593", "M1 bipower, checklist noise break, afternoon Camarilla and sustained noise acceptance",
+             "Six consecutive closes past half a noise area confirm sustained afternoon acceptance.",
+             ("m1bp_38", "noise_ask3", "cam_pm", "ncr_pm")),
+    _round22("N303", "Q1589", "M1 bipower, checklist noise break, afternoon Camarilla and M1 skewness",
+             "Pair bipower energy with 1-minute realized skewness for low whole-day shuffle drawdown.",
+             ("m1bp_38", "noise_ask3", "cam_pm", "m1sk_pm")),
+    _round22("N304", "Q1585", "M1 bipower, checklist M1 skewness, afternoon DeMark pivots and realized skewness",
+             "All-new strategy using no Camarilla, z-score, noise break, fresh/signed variation or round strikes.",
+             ("m1bp_38", "m1sk_ask3", "dm_pm", "rsk_pm")),
+    _round22("N305", "Q1586", "M1 bipower, checklist M1 return velocity, afternoon DeMark pivots and M1 body variance",
+             "All-new strategy with ultra-low drawdown and zero prior ranked signals.",
+             ("m1bp_38", "m1ac_ask3", "dm_pm", "m1bv_pm")),
+]
+
+# ---------------------------------------------------------------- round 23: selective multi-horizon & Yang-Zhang signals
+# Q1608-Q1679 screened 12 new causal signal families strictly blind on 2020-Nov 2026 (no Dec 2026 peeking) focused on
+# high profit factor, low churn, and low whole-day shuffle drawdown:
+#   - m1_tsmom_z in trends: +302.4R on 1 slot, SR 2.61 (highest-R single buy-only rule so far).
+#   - m1_tripower in trends: +285.3R, SR 2.60, PF 1.77.
+#   - Yang-Zhang volatility breakout (yz_break) in trends: +237.1R, SR 2.59, PF 2.01 (743 trades).
+#   - m1_downside_ratio (+276.1R, SR 2.47) and m1_er_multi (+293.3R unfiltered) also stood out.
+
+def m1_er_multi(d, spec, er_in=0.25, hold=True):
+    """Average signed Kaufman efficiency ratio across 30-, 60-, and 120-minute 1-minute windows."""
+    c = pd.Series(d["c1"].astype(float))
+    ad = c.diff().abs()
+    x = _m1_on_slots(d, sum((c.diff(n) / ad.rolling(n).sum()).values for n in (30, 60, 120)) / 3.0)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, x > er_in, x < -er_in, hold)
+
+
+def m1_tripower(d, spec, half=30, edge=0.35, k=0.5, hold=True):
+    """Signed 3-consecutive same-sign 1-minute return energy (EWMA of |r_t r_{t-1} r_{t-2}|^(2/3)), beyond k noise areas."""
+    r = _m1_rets(d)
+    r1, r2 = np.r_[0.0, r[:-1]], np.r_[0.0, 0.0, r[:-2]]
+    e = np.abs(r * r1 * r2) ** (2 / 3)
+    pos = pd.Series(np.where((r > 0) & (r1 > 0) & (r2 > 0), e, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    neg = pd.Series(np.where((r < 0) & (r1 < 0) & (r2 < 0), e, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    x, (up, dn) = _m1_on_slots(d, (pos - neg) / (pos + neg + 1e-16)), _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (x > edge) & up, (x < -edge) & dn, hold)
+
+
+def m1_tsmom_z(d, spec, z_in=0.8, hold=True):
+    """Average volatility-normalized 1-minute time-series momentum z-score across 15-, 30-, 60-, and 120-minute horizons."""
+    c = pd.Series(np.log(d["c1"].astype(float)))
+    sig = pd.Series(_m1_rets(d)).rolling(120, min_periods=30).std().values + 1e-8
+    z = _m1_on_slots(d, sum(c.diff(n).values / (sig * np.sqrt(n)) for n in (15, 30, 60, 120)) / 4.0)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, z > z_in, z < -z_in, hold)
+
+
+def m1_downside_ratio(d, spec, half=45, edge=0.25, k=0.5, hold=True):
+    """Log ratio of upside to downside EWMA 1-minute realized variance, beyond k noise areas from the open."""
+    r = _m1_rets(d)
+    su = pd.Series(np.where(r > 0, r * r, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    sd = pd.Series(np.where(r < 0, r * r, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    with np.errstate(divide="ignore", invalid="ignore"):
+        lr = _m1_on_slots(d, np.log((su + 1e-16) / (sd + 1e-16)))
+    up, dn = _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (lr > edge) & up, (lr < -edge) & dn, hold)
+
+
+def yz_break(d, spec, n=14, k=1.2, hold=True):
+    """Yang-Zhang (2000) volatility breakout: close beyond the open by k * sqrt(elapsed fraction) * n-session YZ daily vol."""
+    H, L, P = _prior_day(d)
+    O_prev, P_prev = np.r_[np.nan, d["O"][:-1]], np.r_[np.nan, P[:-1, 0]]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        o_ret, c_ret = pd.Series(np.log(O_prev / P_prev)), pd.Series(np.log(P[:, 0] / O_prev))
+        rs = pd.Series(np.log(H[:, 0] / P[:, 0]) * np.log(H[:, 0] / O_prev) +
+                       np.log(L[:, 0] / P[:, 0]) * np.log(L[:, 0] / O_prev))
+        kk = 0.34 / (1.34 + (n + 1) / (n - 1))
+        yz = np.sqrt(np.maximum(o_ret.rolling(n).var() + kk * c_ret.rolling(n).var() +
+                                (1 - kk) * rs.rolling(n).mean(), 1e-10)).shift(1).values[:, None]
+        frac = np.sqrt((SLOT_MIN - 570) / 390.0)
+        return _exit_mode(d, spec, d["C"] > d["O"][:, None] * np.exp(k * yz * frac),
+                          d["C"] < d["O"][:, None] * np.exp(-k * yz * frac), hold)
+
+
+def prior_range_mid_break(d, spec, k=0.6, hold=True):
+    """Close beyond the previous session's midpoint +- k * previous session range."""
+    H, L, _ = _prior_day(d)
+    mid, rng = (H + L) / 2, H - L
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, d["C"] > mid + k * rng, d["C"] < mid - k * rng, hold)
+
+
+_R23 = "Round 23: selective multi-horizon, tripower and Yang-Zhang signals (screened blind to Dec 2026)"
+_ER3 = _new("x", "multi-horizon M1 ER", m1_er_multi)
+_TRI = _new("x", "M1 tripower energy", m1_tripower)
+_TZ = _new("x", "M1 multi-horizon TSMOM", m1_tsmom_z)
+_DR = _new("x", "M1 upside/downside variance ratio", m1_downside_ratio)
+_YZ = _new("x", "Yang-Zhang breakout", yz_break)
+_PRM = _new("x", "prior-range midpoint break", prior_range_mid_break)
+_RULE.update(
+    er3="multi-horizon M1 efficiency ratio: mean of 30-, 60-, and 120-minute ER passes 0.25" + _HELD_NOTE,
+    tri="1-minute tripower energy: EWMA (30-min half-life) of 3-bar same-sign |r_t r_{t-1} r_{t-2}|^(2/3) passes 0.35 "
+        "with the price half a noise area from the open" + _HELD_NOTE,
+    tz="1-minute multi-horizon TSMOM: mean volatility-normalized z-score over 15, 30, 60, and 120 minutes passes 0.8" + _HELD_NOTE,
+    dr="1-minute upside/downside variance ratio: log ratio of EWMA (45-min half-life) up to down squared returns passes 0.25 "
+       "with the price half a noise area from the open" + _HELD_NOTE,
+    yz="Yang-Zhang breakout: close beyond the open by 1.2 * sqrt(elapsed session share) * 14-session Yang-Zhang volatility" + _HELD_NOTE,
+    prm="prior-range midpoint break: close beyond yesterday's midpoint +- 0.6 * yesterday's range" + _HELD_NOTE,
+)
+_RULE.update({
+    "er3_ask3": _RULE["er3"] + _LIST.format("three"),
+    "tri_38": _RULE["tri"] + _TR,
+    "tri_ask3": _RULE["tri"] + _LIST.format("three"),
+    "tz_38": _RULE["tz"] + _TR,
+    "dr_38": _RULE["dr"] + _TR,
+    "yz_38": _RULE["yz"] + _TR,
+    "prm_pm": _RULE["prm"] + _PM,
+})
+_R23_BOOKS = dict(
+    er3_ask3=_ask(_ER3, 3),
+    tri_38=_T38(_TRI),
+    tri_ask3=_ask(_TRI, 3),
+    tz_38=_T38(_TZ),
+    dr_38=_T38(_DR),
+    yz_38=_T38(_YZ),
+    prm_pm=_late(_PRM, "x"),
+    m1bp_38=_T38(_M1BP),
+    m1bv_pm=_late(_M1BV, "x"),
+    noise_ask3=_NOISE3("x"),
+    noise_pm=_late(_NOISE_B, "x"),
+    round_ask2_pm=_ROUND2("x"),
+    line=_LINE,
+    stack_38=_T38(_STACK),
+    rev_ask3=_REV3("x"),
+)
+
+
+def _round23(key, trial, name, idea, books, exit_time="15:30"):
+    members = [_as(_R23_BOOKS[b], key + chr(97 + i), exit_time=exit_time) for i, b in enumerate(books)]
+    note = _CAP + (f" All positions close by {exit_time}." if exit_time != "15:30" else "")
+    s = _fifteen(key, name, idea, _IN(*books), [], None, 2, *members, source=f"{_R23}, {trial}", note=note)
+    return replace(s, spec=replace(s.spec, exit_time=exit_time))
+
+
+STRATEGIES += [
+    _round23("N306", "Q1670", "M1 tripower, checklist noise break, afternoon round strikes and noise break",
+             "3-bar same-sign 1-minute energy with selective noise/round-strike afternoon entries, held to 15:55.",
+             ("tri_38", "noise_ask3", "round_ask2_pm", "noise_pm"), exit_time="15:55"),
+    _round23("N307", "Q1664", "M1 bipower, checklist noise break, afternoon round strikes and noise break",
+             "Replace Camarilla with round strikes and noise break to cut churn and drawdown.",
+             ("m1bp_38", "noise_ask3", "round_ask2_pm", "noise_pm")),
+    _round23("N308", "Q1648", "M1 TSMOM, checklist noise break, afternoon round strikes and noise break",
+             "Pair the highest-R single rule (multi-horizon 1-minute TSMOM) with selective afternoon noise/round strikes.",
+             ("tz_38", "noise_ask3", "round_ask2_pm", "noise_pm")),
+    _round23("N309", "Q1649", "M1 upside/downside variance ratio, checklist noise break, afternoon round strikes and noise break",
+             "Log ratio of upside to downside 1-minute variance paired with selective noise/round-strike levels.",
+             ("dr_38", "noise_ask3", "round_ask2_pm", "noise_pm")),
+    _round23("N310", "Q1652", "M1 tripower, checklist M1 ER, afternoon prior-range midpoint and M1 body variance",
+             "All-new combination using zero previously ranked signals.",
+             ("tri_38", "er3_ask3", "prm_pm", "m1bv_pm")),
+    _round23("N311", "Q1677", "Straight hour, checklist M1 tripower and afternoon noise break",
+             "Minimal 3-rule mix adding 3-bar tripower confirmation beside straight hour.",
+             ("line", "tri_ask3", "noise_pm")),
+    _round23("N312", "Q1663", "Yang-Zhang breakout, checklist noise break, afternoon round strikes and noise break",
+             "Overnight-adjusted Yang-Zhang volatility breakout with ultra-low drawdown and PF 1.82.",
+             ("yz_38", "noise_ask3", "round_ask2_pm", "noise_pm")),
+    _round23("N313", "Q1665", "M1 bipower, checklist noise break and afternoon noise break",
+             "Minimal 3-rule mix with 0.6% model day-shuffle drawdown and PF 1.82.",
+             ("m1bp_38", "noise_ask3", "noise_pm")),
+    _round23("N314", "Q1676", "Four timeframes, checklist M1 tripower, afternoon round strikes and noise break",
+             "Swap checklist noise break for checklist M1 tripower beside N279's four-timeframe rule.",
+             ("stack_38", "tri_ask3", "round_ask2_pm", "noise_pm")),
+    _round23("N315", "Q1674", "M1 tripower, checklist stop-and-reverse and afternoon noise break",
+             "Combine 3-bar tripower with stop-and-reverse confirmation and afternoon noise break.",
+             ("tri_38", "rev_ask3", "noise_pm")),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 315
 # The user's rule since 24 December 2026: no strategy may sell a call or a put to open. Those up to N265 that do are history.
 assert all(s.only_buys for s in STRATEGIES[265:]), "a new strategy sells an option to open"

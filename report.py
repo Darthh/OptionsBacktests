@@ -112,10 +112,12 @@ def main() -> None:
     ranking = json.loads(rc.read_text()) if rc.exists() else {}
     top5 = []
     if ranking.get("trials") == meta["trials"]:
-        for k in ranking["ranking"][:5]:
+        for k in ranking.get("top10", ranking["ranking"])[:5]:
             row = ranking["strategies"][k]
-            top5.append(dict(key=k, name=short(row["name"]), checks=row["passes"], slots=row["slots"],
-                             r=row["prices"]["real_calls_and_puts"]["net_r_slot"]))
+            top5.append(dict(key=k, name=short(row["name"]), checks=row["passes"],
+                             total_checks=ranking.get("total_checks", 19), slots=row["slots"],
+                             r=row["prices"]["real_calls_and_puts"]["net_r_slot"],
+                             unseen_week_r=row["prices"]["real_calls_and_puts"]["unseen_week"]["r_slot"]))
     skipped = [x for x in sources["sessions_not_traded"] if FULL[0] <= x <= FULL[1]]
     out = dict(meta=dict(generated=datetime.now().strftime("%Y-%m-%d %H:%M"), goal_r=GOAL_R, kill_r=KILL_R,
                          target_r=TARGET_R, goal_years=meta["goal_years"], tried=meta["tried"], top=meta["top"],
@@ -237,7 +239,8 @@ def showcase(by: dict) -> None:
         return
     import realcheck
     from verify import model, slots
-    keys, f, p = json.loads(rc.read_text())["ranking"][:3], realcheck.opra_fit(), realcheck.put_fit()
+    rc_data = json.loads(rc.read_text())
+    keys, f, p = rc_data.get("top10", rc_data["ranking"])[:3], realcheck.opra_fit(), realcheck.put_fit()
     prices = (("option model", {}, ACCENT),
               ("call fit", dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"])), BLUE),
               ("call and put fit", dict(PRICE_FIT=(p["taus"], p["zs"], p["ratios"])), ORANGE))
@@ -261,7 +264,8 @@ def showcase(by: dict) -> None:
 def scorecard_chart(card: dict) -> None:
     """The README's top 10 (recheck.json's ranking): Sharpe ratio at real call quotes, coloured by scorecard tests passed."""
     by = {r["key"]: r for r in card["strategies"]}
-    rows = [by[k] for k in json.loads((ROOT / "results" / "recheck.json").read_text())["ranking"][:10]]
+    rc_data = json.loads((ROOT / "results" / "recheck.json").read_text())
+    rows = [by[k] for k in rc_data.get("top10", rc_data["ranking"])[:10]]
     plt, fig, ax = _fig(13, 1.6 + 0.3 * len(rows))
     _style(ax, f"Buy-only top {len(rows)} by checks passed and R per slot · Sharpe ratio under the call fit")
     y = np.arange(len(rows))[::-1]
