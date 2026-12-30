@@ -173,7 +173,7 @@ export interface Results {
     defaults: { half_spread: number; fee: number };
   };
   board: BoardRow[];
-  top5: Array<{ key: string; name: string; checks: number; total_checks?: number; slots: number; r: number; unseen_week_r?: number }>;
+  top5: Array<{ key: string; name: string; checks: number; total_checks?: number; slots: number; r: number; unseen_weeks_r?: number; hold_r?: number }>;
   strategies: Strategy[];
   realcheck: Realcheck | null;
   search: SearchRow[];

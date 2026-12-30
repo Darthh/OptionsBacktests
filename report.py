@@ -115,9 +115,10 @@ def main() -> None:
         for k in ranking.get("top10", ranking["ranking"])[:5]:
             row = ranking["strategies"][k]
             top5.append(dict(key=k, name=short(row["name"]), checks=row["passes"],
-                             total_checks=ranking.get("total_checks", 19), slots=row["slots"],
+                             total_checks=ranking["total_checks"], slots=row["slots"],
                              r=row["prices"]["real_calls_and_puts"]["net_r_slot"],
-                             unseen_week_r=row["prices"]["real_calls_and_puts"]["unseen_week"]["r_slot"]))
+                             unseen_weeks_r=row["prices"]["real_calls_and_puts"]["unseen_weeks"]["r_slot"],
+                             hold_r=row["prices"]["real_calls_and_puts"]["hold"]["r_slot"]))
     skipped = [x for x in sources["sessions_not_traded"] if FULL[0] <= x <= FULL[1]]
     out = dict(meta=dict(generated=datetime.now().strftime("%Y-%m-%d %H:%M"), goal_r=GOAL_R, kill_r=KILL_R,
                          target_r=TARGET_R, goal_years=meta["goal_years"], tried=meta["tried"], top=meta["top"],

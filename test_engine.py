@@ -739,15 +739,21 @@ def test_recheck():
     assert BY["N251"].only_buys and BY["N14"].only_buys and not any(BY[k].only_buys for k in ("N18", "N171", "N256"))
     results = json.loads(R.OUT.read_text())
     ranking, top10, rows = results["ranking"], results["top10"], results["strategies"]
-    assert results["total_checks"] == 19 and results["unseen_week"] == list(R.UNSEEN_WEEK)
+    assert results["total_checks"] == R.TOTAL_CHECKS == 20
+    assert results["unseen_weeks"] == list(R.UNSEEN_WEEKS) and results["hold"] == R.HOLD == 10
     assert len(ranking) >= 10 and all(BY[k].only_buys for k in ranking)
-    assert len(top10) <= 10 and all(rows[k]["unseen_week_passed"] for k in top10)
+    assert len(top10) <= 10 and all(rows[k]["unseen_weeks_passed"] for k in top10)
     for k, o in rows.items():
-        uw = o["prices"]["real_calls_and_puts"]["unseen_week"]["r_slot"] > 0
-        assert o["unseen_week_passed"] == uw
-        assert o["passes"] == sum(sum(o["prices"][p]["checks"].values()) for p in R.PRICES) + int(uw)
+        quotes = o["prices"]["real_calls_and_puts"]
+        weeks, hold = quotes["unseen_weeks"]["r_slot"] > 0, quotes["hold"]["r_slot"] > 0
+        assert (o["unseen_weeks_passed"], o["hold_passed"]) == (weeks, hold)
+        assert o["passes"] == sum(sum(o["prices"][p]["checks"].values()) for p in R.PRICES) + weeks + hold
     assert ranking == sorted(rows, key=lambda k: (-rows[k]["passes"], -rows[k]["prices"]["real_calls_and_puts"]["net_r_slot"]))
-    assert top10 == [k for k in ranking if rows[k]["unseen_week_passed"]][:10]
+    assert top10 == [k for k in ranking if rows[k]["unseen_weeks_passed"]][:10]
+    held = [t for t in E.run(BY["N342"], start="2026-01-01", end="2026-06-30", keep_paths=False)["trades"]
+            if t["reason"] in ("time", "signal") and t["exit_t"] % 1440 < E.CLOSE]
+    assert len(held) > 50 and np.allclose(R.resold(held, lambda t: t["exit_t"]), [t["r"] for t in held], atol=1e-12), \
+        "an option resold at its own exit minute must earn what the engine gave it"
     assert round(R.luck_bar_dsr(x, 300), 2) in (0.85, 0.86) and round(R.luck_bar_dsr(x, 10), 2) == 0.99
     assert R.past_limit(np.array([-0.1, -0.1]), n=50)[0] == 1.0 and R.past_limit(np.array([-0.1, 0.5]), n=50)[0] == 0.0
     r, day = np.array([-0.1, -0.1, 0.3, 0.3]), np.array([0, 0, 1, 1])
