@@ -58,7 +58,11 @@ NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Kel
          ST.m1_skew: "M1 skewness", ST.m1_accel: "M1 velocity", ST.realized_skew: "realized skewness",
          ST.noise_close_ratio: "noise acceptance", ST.demark_break: "DeMark pivot",
          ST.m1_er_multi: "multi-horizon M1 ER", ST.m1_tripower: "M1 tripower", ST.m1_tsmom_z: "M1 TSMOM",
-         ST.m1_downside_ratio: "M1 variance ratio", ST.yz_break: "Yang-Zhang breakout", ST.prior_range_mid_break: "prior midpoint"}
+         ST.m1_downside_ratio: "M1 variance ratio", ST.yz_break: "Yang-Zhang breakout", ST.prior_range_mid_break: "prior midpoint",
+         ST.kendall: "Kendall trend", ST.regime_filter: "regime filter", ST.change_point: "change point", ST.kalman_slope: "Kalman slope",
+         ST.explosive: "explosive prices", ST.records: "records", ST.pain_ratio: "pain ratio", ST.trendflex: "Trendflex",
+         ST.ordinal: "ordinal patterns", ST.twap_ride: "average-price ride", ST.implied_move: "implied move",
+         ST.overnight_agrees: "overnight break", ST.analog_days: "similar days"}
 # the numbers inside each breakout's rule: (+-20%, or a step in minutes)
 NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=5), ST.keltner: dict(ema=0.2, mult=0.2),
            ST.rolling_model: dict(z_in=0.2, train=0.2, lam=0.2, every=5), ST.initial_balance: dict(ib=5),
@@ -79,7 +83,12 @@ NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=
            ST.noise_close_ratio: dict(n=1, k=0.2),
            ST.m1_er_multi: dict(er_in=0.2), ST.m1_tripower: dict(half=0.2, edge=0.2, k=0.2),
            ST.m1_tsmom_z: dict(z_in=0.2), ST.m1_downside_ratio: dict(half=0.2, edge=0.2, k=0.2),
-           ST.yz_break: dict(n=0.2, k=0.2), ST.prior_range_mid_break: dict(k=0.2)}
+           ST.yz_break: dict(n=0.2, k=0.2), ST.prior_range_mid_break: dict(k=0.2),
+           ST.kendall: dict(n=0.2, tau=0.2, k=0.2), ST.regime_filter: dict(drift=0.2, stay=0.2, p_in=0.1, k=0.2),  # 0.75 + 20% is 0.9
+           ST.change_point: dict(n_min=0.2, n_max=0.2, t_in=0.2, k=0.2), ST.kalman_slope: dict(a=0.2, b=0.2, t_in=0.2, k=0.2),
+           ST.explosive: dict(n_min=0.2, n_max=0.2, t_in=0.2, k=0.2), ST.records: dict(n=0.2, need=0.2, k=0.2),
+           ST.pain_ratio: dict(ratio=0.2, k=0.2), ST.ordinal: dict(half=0.2, edge=0.2, k=0.2), ST.twap_ride: dict(n=0.2, k=0.2),
+           ST.implied_move: dict(k=0.2)}
 DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_general: dict(lookback=14),
             ST.rolling_model: dict(z_in=1.0, train=252, lam=0.1, every=30), ST.dual_thrust: dict(n=4),
             ST.r_breaker: dict(setup=0.35, brk=0.25), ST.cusum_events: dict(h=0.5), ST.internal_bar_strength: dict(edge=0.2),
@@ -97,7 +106,12 @@ DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_g
             ST.noise_close_ratio: dict(n=6, k=0.5),
             ST.m1_er_multi: dict(er_in=0.25), ST.m1_tripower: dict(half=30, edge=0.35, k=0.5),
             ST.m1_tsmom_z: dict(z_in=0.8), ST.m1_downside_ratio: dict(half=45, edge=0.25, k=0.5),
-            ST.yz_break: dict(n=14, k=1.2), ST.prior_range_mid_break: dict(k=0.6)}
+            ST.yz_break: dict(n=14, k=1.2), ST.prior_range_mid_break: dict(k=0.6),
+            ST.kendall: dict(n=60, tau=0.55, k=0.5), ST.regime_filter: dict(drift=0.1, stay=120.0, p_in=0.75, k=0.5),
+            ST.change_point: dict(n_min=20, n_max=240, t_in=2.2, k=0.5), ST.kalman_slope: dict(a=0.1, b=0.02, t_in=0.09, k=0.5),
+            ST.explosive: dict(n_min=12, n_max=78, t_in=0.4, k=0.5), ST.records: dict(n=60, need=8, k=0.5),
+            ST.pain_ratio: dict(ratio=1.5, k=0.5), ST.ordinal: dict(half=30, edge=0.1, k=0.5), ST.twap_ride: dict(n=12, k=0.5),
+            ST.implied_move: dict(k=0.45)}
 PRICES = ("model", "real_calls", "real_calls_and_puts")
 CHECKS = ("nudged", "walk_forward", "shuffle_trades", "shuffle_days", "dsr_luck", "dsr_scorecard")
 SHORT = 9  # of the 12 one-run checks (the last four, at three price levels)
