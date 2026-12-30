@@ -4180,6 +4180,438 @@ STRATEGIES += [
              ("ord_38", "exp_ask3", "impl_pm", "chg_pm"), offset=-0.5),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 335
+# ---------------------------------------------------------------- round 26: signals from public trading repositories
+# The user: twenty more, from well-researched repositories, modified as needed, until one is in the top 5 at 16 of 19. 475 variants
+# were logged (Q2668-Q3142), all on January 2020 - November 2026, and N336-N355 were committed before their December 2026 was looked at.
+# Every rule was written again for five-minute decisions on QQQ, without volume. The twenty are the highest R of a list drawn up by rule:
+# under 4.4% of whole-day shuffles past 15% at every price level, a lead signal at most three times, no lead and checklist pair twice.
+# What the search found:
+#   1. Most of the money is in the shared rules, not in the signals. No signal at all, only half a noise area from the open on a
+#      trending tape, made +281R (Q2765); the best of 24 signals in its place made +283R (Q2709).
+#   2. In a mix the signals lower the drawdowns, not raise the return. The three gates with no signal made +378R, but 24% of whole-day
+#      shuffles fell past 15% (Q3137); picky signals on the checklist and in the afternoon bring that to 3%. N336 with its lead
+#      signal left out made +351R (Q3139) against +348R with it.
+#   3. The repositories' own tests are weaker than their claims. Vilkov's 0DTE package no longer finds a strategy with a positive net
+#      Sharpe ratio, and two replications of the noise-area breakout found little left of it after 2024.
+#   4. The first version of the irreversibility signal (rows named irr_) mixed up its patterns; it was corrected and screened again
+#      (irrev_) before the choice was made. The correction cost R.
+# Not kept: LazyBear's WaveTrend, MAMA, Ehlers' continuation index, a market profile, a 90-minute window break and AkiyamaQuant's pullback.
+
+@njit(cache=True)
+def _fitted_lines(y, n):
+    """Slope and next value of the tightest line under (rows 0, 1) and over (2, 3) the n values before each candle: through the
+    value furthest from the regression line, as near its slope as the others allow."""
+    out, mid, sxx = np.full((4, len(y)), np.nan), (n - 1) / 2, n * (n * n - 1) / 12
+    for t in range(n, len(y)):
+        w = y[t - n:t]
+        mean, b = w.mean(), 0.0
+        for i in range(n):
+            b += (i - mid) * w[i] / sxx
+        off = np.array([w[i] - mean - b * (i - mid) for i in range(n)])
+        for row, p in ((0, off.argmin()), (2, off.argmax())):
+            num, den, low, high = 0.0, 0.0, -np.inf, np.inf
+            for i in range(n):
+                if i != p:
+                    g = (w[i] - w[p]) / (i - p)
+                    num += (i - p) * (w[i] - w[p])
+                    den += (i - p) ** 2
+                    if (row == 0) == (i > p):
+                        high = min(high, g)
+                    else:
+                        low = max(low, g)
+            slope = min(max(num / den, low), high)
+            out[row, t], out[row + 1, t] = slope, w[p] + slope * (n - p)
+    return out
+
+
+def _with_day(d, spec, up, down, k, hold):
+    """A signal taken only with the price k noise areas from the open its way."""
+    far_up, far_down = _away(d, k)
+    return _exit_mode(d, spec, up & far_up, down & far_down, hold)
+
+
+def _past(d, spec, x, edge, k, hold):
+    with np.errstate(invalid="ignore"):
+        return _with_day(d, spec, x > edge, x < -edge, k, hold)
+
+
+_ema = lambda x, n: pd.Series(x).ewm(span=n, adjust=False).mean().values
+_minute_of_slot = lambda d: (np.searchsorted(d["t1"], d["day0"][:, None] + E.FIRST_SLOT + 5 * np.arange(E.SLOTS)) - 1).clip(min=0)
+
+
+def trendline_break(d, spec, n=60, k=0.5, hold=True):
+    """neurotrader888/TrendLineAutomation: the last close to leave the channel between the support and resistance lines fitted
+    to the n candles before it left on this side."""
+    y = np.log(d["c5"]).astype(float)
+    lines = _fitted_lines(y, n)
+    with np.errstate(invalid="ignore"):
+        side = pd.Series(np.where(y > lines[3], 1.0, np.where(y < lines[1], -1.0, np.nan))).ffill().values
+    return _past(d, spec, _g(d, side), 0.5, k, hold)
+
+
+def rising_channel(d, spec, n=48, rise=1.0, k=0.5, hold=True):
+    """The same two lines as a trend: over the n candles both climb (fall) more than `rise` standard deviations."""
+    y = np.log(d["c5"]).astype(float)
+    lines, sd = _fitted_lines(y, n), pd.Series(np.r_[0, np.diff(y)]).rolling(n).std().values * np.sqrt(n)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        low, high = lines[0] * n / sd, lines[2] * n / sd
+        return _with_day(d, spec, _g(d, np.fmin(low, high)) > rise, _g(d, np.fmax(low, high)) < -rise, k, hold)
+
+
+def range_burst(d, spec, half=6, over=1.25, k=0.5, hold=True):
+    """neurotrader888/VolatilityHawkes: candle ranges over their usual size at that clock time (14 sessions), decaying with a
+    half-life of `half` candles, pass `over`; the direction is the move since they were last usual."""
+    r, C = _g(d, np.log(d["h5"] / d["l5"])), d["C"]
+    usual = pd.DataFrame(r).shift(1).rolling(14, min_periods=10).mean().values
+    x = pd.DataFrame(np.nan_to_num(r / usual, nan=1.0)).T.ewm(halflife=half, adjust=False).mean().T.values
+    calm = pd.DataFrame(np.column_stack([d["O"], np.where(x < 1, C, np.nan)])).T.ffill().T.values[:, 1:]
+    with np.errstate(invalid="ignore"):
+        return _with_day(d, spec, (x > over) & (C > calm), (x > over) & (C < calm), k, hold)
+
+
+@njit(cache=True)
+def _one_way(c, at, n):
+    """Kullback-Leibler divergence between the order patterns of three closes over n minutes and the same minutes reversed."""
+    out = np.full(len(at), np.nan)
+    for q in range(len(at)):
+        t = at[q]
+        if t >= n + 2:
+            f, g = np.full(8, 0.5), np.full(8, 0.5)
+            for i in range(t - n + 1, t + 1):
+                x, y, z = c[i - 2], c[i - 1], c[i]
+                f[(x < y) + 2 * (y < z) + 4 * (x < z)] += 1
+                g[(z < y) + 2 * (y < x) + 4 * (z < x)] += 1
+            out[q] = (f * np.log(f / g)).sum() / n
+    return out
+
+
+def irreversible(d, spec, n=60, edge=0.2, k=0.5, hold=True):
+    """neurotrader888/TimeSeriesReversibility: the last n minutes look different played backwards, so something other than noise
+    drives them; followed the way they went."""
+    at = _minute_of_slot(d)
+    x = np.where(d["J"] >= 0, _one_way(d["c1"].astype(np.float64), at.ravel(), n).reshape(at.shape), np.nan)
+    r = _m1_on_slots(d, pd.Series(_m1_rets(d)).rolling(n).sum().values)
+    with np.errstate(invalid="ignore"):
+        return _with_day(d, spec, (x > edge) & (r > 0), (x > edge) & (r < 0), k, hold)
+
+
+def rsi_pca(d, spec, train=504, q=0.8, pcs=3, k=0.5, hold=True):
+    """neurotrader888/RSI-PCA: RSI of 2 to 24 candles, their first `pcs` principal components, a regression on the move to
+    15:30, fitted every 21 sessions on the `train` before. Followed above (below) the q (1 - q) quantile of its own forecasts."""
+    X = np.stack([np.nan_to_num(_g(d, _rsi(d["c5"].astype(float), n)), nan=50.0) for n in range(2, 25)], -1)
+    C, live = d["C"], d["J"][:, 6:66] >= 0
+    with np.errstate(invalid="ignore"):
+        y = np.log(C[:, [_slot("15:30")]] / C) / (d["vol"][:, None] / np.sqrt(252))
+    out = np.zeros(C.shape)
+    for s in range(train + 30, len(C), 21):
+        A, B = X[s - train:s, 6:66][live[s - train:s]], y[s - train:s, 6:66][live[s - train:s]]
+        A, B = A[np.isfinite(B)], B[np.isfinite(B)]
+        mean, V = A.mean(axis=0), np.linalg.eigh(np.cov(A, rowvar=False))[1][:, ::-1][:, :pcs]
+        w = V @ np.linalg.lstsq((A - mean) @ V, B, rcond=None)[0]
+        fitted, now = (A - mean) @ w, (X[s:s + 21] - mean) @ w
+        out[s:s + 21] = (now > np.quantile(fitted, q)) * 1.0 - (now < np.quantile(fitted, 1 - q)) * 1.0
+    return _past(d, spec, np.where(d["J"] >= 0, out, np.nan), 0.5, k, hold)
+
+
+def carver_breakout(d, spec, f_in=12.0, k=0.5, hold=True):
+    """Robert Carver's breakout rule (pysystemtrade): where the close stands in its 20, 40, 80 and 160-candle range, smoothed,
+    scaled to forecasts of 10 on average, averaged and capped at 20."""
+    p = pd.Series(d["c5"].astype(float))
+    parts = [(40 * (p - (hi + lo) / 2) / (hi - lo)).ewm(span=n // 4).mean() * s for n, s in ((20, 0.67), (40, 0.70), (80, 0.73), (160, 0.74))
+             for hi, lo in ((p.rolling(n).max(), p.rolling(n).min()),)]
+    return _past(d, spec, _g(d, np.clip(sum(parts).values / 4 * 1.1, -20, 20)), f_in, k, hold)
+
+
+def carver_trend(d, spec, f_in=10.0, k=0.5, hold=True):
+    """Carver's normalised momentum: four pairs of averages (8 / 32 to 64 / 256 minutes) of the price with every minute's move
+    divided by its volatility, scaled, averaged and capped at 20."""
+    p = np.cumsum(_m1_z(d))
+    parts = [np.clip((_ema(p, f) - _ema(p, 4 * f)) * s, -20, 20) for f, s in ((8, 5.3), (16, 3.75), (32, 2.65), (64, 1.87))]
+    return _past(d, spec, _m1_on_slots(d, np.clip(sum(parts) / 4 * 1.2, -20, 20)), f_in, k, hold)
+
+
+def carver_accel(d, spec, fast=16, a_in=1.5, k=0.5, hold=True):
+    """Carver's acceleration rule: the 16 / 64-minute normalised trend less itself 16 minutes ago."""
+    p = np.cumsum(_m1_z(d))
+    trend = _ema(p, fast) - _ema(p, 4 * fast)
+    return _past(d, spec, _m1_on_slots(d, trend - np.r_[np.zeros(fast), trend[:-fast]]), a_in, k, hold)
+
+
+def waddah(d, spec, sens=150.0, fast=20, slow=40, n=20, k=0.5, hold=True):
+    """Waddah Attar Explosion (jesse-ai/jesse): the MACD line's last step, times `sens`, is wider than the Bollinger Bands."""
+    c = d["c5"].astype(float)
+    step = np.r_[0, np.diff(_ema(c, fast) - _ema(c, slow))] * sens
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return _past(d, spec, _g(d, step / (4 * pd.Series(c).rolling(n).std().values)), 1.0, k, hold)
+
+
+@njit(cache=True)
+def _lagged(u):
+    v = np.zeros(len(u))
+    for i in range(3, len(u)):
+        v[i] = u[i] + 0.5 * (v[i - 1] - v[i - 3])
+    return v
+
+
+def damiani(d, spec, thr=1.4, k=0.5, hold=True):
+    """Damiani Volatmeter (jesse-ai/jesse): 13 against 40-candle true range is over thr less the ratio of the 20 to the
+    100-candle deviation, so the market is awake; the day's direction."""
+    c = pd.Series(d["c5"].astype(float))
+    before = c.shift(1).fillna(c.iloc[0])
+    tr = pd.Series(np.fmax(d["h5"], before) - np.fmin(d["l5"], before))
+    atr = lambda n: tr.ewm(alpha=1 / n, adjust=False).mean()
+    x = _g(d, _lagged((atr(13) / atr(40)).values) - (thr - c.rolling(20).std() / c.rolling(100).std()).values)
+    with np.errstate(invalid="ignore"):
+        return _with_day(d, spec, x > 0, x > 0, k, hold)
+
+
+@njit(cache=True)
+def _phase(c, n):
+    """Ehlers' correlation angle: the phase of the last n closes against one full cosine and sine wave, never turning back."""
+    out, wave = np.zeros(len(c)), 2 * np.pi * np.arange(n) / n
+    cos, sin = np.cos(wave), -np.sin(wave)
+    for t in range(n, len(c)):
+        w = c[t - n + 1:t + 1][::-1] - c[t - n + 1:t + 1].mean()
+        a, b = (w * cos).sum(), (w * sin).sum()
+        x = 90.0 if b == 0 else 90 + np.degrees(np.arctan(a / b)) - 180 * (b > 0)
+        out[t] = out[t - 1] if x < out[t - 1] and out[t - 1] - x < 270 else x
+    return out
+
+
+def market_state(d, spec, n=20, thr=9.0, run=3, k=0.5, hold=True):
+    """Ehlers' market state (lavs9/quantwave): for `run` candles the phase angle turned by under thr degrees, so there is a
+    trend and no cycle; up while the angle is negative."""
+    a = _phase(d["c5"].astype(np.float64), n)
+    state = np.where(np.abs(np.r_[99, np.diff(a)]) < thr, np.where(a < 0, -1.0, 1.0), 0.0)
+    return _past(d, spec, _g(d, pd.Series(state).rolling(run).mean().values), 0.99, k, hold)
+
+
+@njit(cache=True)
+def _high_pass(p, n):
+    a = np.exp(-1.414 * np.pi / n)
+    c2, c3 = 2 * a * np.cos(1.414 * np.pi / n), -a * a
+    out = np.zeros(len(p))
+    for i in range(3, len(p)):
+        out[i] = (1 + c2 - c3) / 4 * (p[i] - 2 * p[i - 1] + p[i - 2]) + c2 * out[i - 1] + c3 * out[i - 2]
+    return out
+
+
+def precision_trend(d, spec, slow=250, fast=40, t_in=2.0, k=0.5, hold=True):
+    """Ehlers' precision trend (lavs9/quantwave): the gap between a slow and a fast high-pass filter is over t_in average candle
+    ranges and still widening."""
+    p = d["c5"].astype(np.float64)
+    trend = _high_pass(p, slow) - _high_pass(p, fast)
+    x, wider = _g(d, trend / d["atr5"]), _g(d, np.r_[0, np.diff(trend)])
+    with np.errstate(invalid="ignore"):
+        return _with_day(d, spec, (x > t_in) & (wider > 0), (x < -t_in) & (wider < 0), k, hold)
+
+
+def gap_momentum(d, spec, n=40, sig=20, k=0.8, hold=True):
+    """Kaufman's gap momentum (lavs9/quantwave): the sum of the last n sessions' gaps up over that of the gaps down, averaged
+    over sig sessions, rose (fell) today."""
+    gap = pd.Series(np.nan_to_num(d["O"] / d["P"] - 1))
+    ratio = gap.clip(lower=0).rolling(n).sum() / ((-gap).clip(lower=0).rolling(n).sum() + 1e-9)
+    turn = np.broadcast_to(ratio.rolling(sig).mean().diff().values[:, None], d["C"].shape)
+    return _past(d, spec, turn, 0.0, k, hold)
+
+
+def patient_noise(d, spec, k=1.0, span=100, bars=4):
+    """blackswan-quants/intraday-momentum, Strategy 4: the noise-area breakout on the right side of a `span`-minute average, sold
+    only once `bars` closes in a row are back inside the area or the session's average price."""
+    C, m = d["C"], _noise(14) * k
+    hi, lo = np.fmax(d["O"], d["P"])[:, None] * (1 + m), np.fmin(d["O"], d["P"])[:, None] * (1 - m)
+    avg = (np.nancumsum(_session_m1(d), axis=1) / np.arange(1, 391))[:, _AT_SLOT]
+    slow, run = _m1_on_slots(d, _ema(d["c1"].astype(float), span)), lambda a: pd.DataFrame(a * 1.0).T.rolling(bars).sum().T.values == bars
+    with np.errstate(invalid="ignore"):
+        return _held(d, spec, (C > hi) & (C > slow), (C < lo) & (C < slow), run(C < np.fmax(hi, avg)), run(C > np.fmin(lo, avg)))
+
+
+def minute_break(d, spec, look=5, sma=20, body=0.0003, k=0.5, hold=True):
+    """1797346220/qqq-trading-system: in the last five minutes, a one-minute close beyond the `look` minutes before it with a body
+    over 0.03%, then another candle its way beyond the sma-minute average."""
+    o, h, l, c = (pd.Series(d[x].astype(float)) for x in ("o1", "h1", "l1", "c1"))
+    b, mean, before = (c - o) / o, c.rolling(sma).mean(), c.shift(1)
+    up = (before > h.shift(2).rolling(look).max()) & (c > mean) & (b > 0) & (b.shift(1) > body)
+    down = (before < l.shift(2).rolling(look).min()) & (c < mean) & (b < 0) & (b.shift(1) < -body)
+    lately = lambda a: _m1_on_slots(d, a.astype(float).rolling(5).max().values) > 0
+    return _with_day(d, spec, lately(up), lately(down), k, hold)
+
+
+@njit(cache=True)
+def _lempel_ziv(s, at, n):
+    """Lempel-Ziv (1976) complexity of the last n symbols, over its value for coin flips: phrases never seen before."""
+    out = np.full(len(at), np.nan)
+    for q in range(len(at)):
+        if at[q] < n:
+            continue
+        b, i, words = s[at[q] - n + 1:at[q] + 1], 0, 0
+        while i < n:
+            size, seen = 1, True
+            while seen and i + size <= n:
+                seen = False
+                for j in range(i):
+                    if (b[j:j + size] == b[i:i + size]).all():
+                        seen = True
+                        break
+                size += seen
+            words, i = words + 1, i + size
+        out[q] = words * np.log2(n) / n
+    return out
+
+
+def low_entropy(d, spec, n=60, low=1.12, lean=0.1, k=0.5, hold=True):
+    """Entropy features (hudson-and-thames/mlfinlab, after Lopez de Prado 2018): the last n minutes' ups and downs repeat
+    themselves (Lempel-Ziv complexity under `low`) and lean one way by more than `lean`."""
+    r, at = np.sign(_m1_rets(d)), _minute_of_slot(d)
+    x = _lempel_ziv((r > 0).astype(np.int8), at.ravel(), n).reshape(at.shape)
+    m = _m1_on_slots(d, pd.Series(r).rolling(n).mean().values)
+    with np.errstate(invalid="ignore"):
+        return _with_day(d, spec, (x < low) & (m > lean), (x < low) & (m < -lean), k, hold)
+
+
+@njit(cache=True)
+def _kama(p, n):
+    out = p.copy()
+    for i in range(n, len(p)):
+        path = np.abs(np.diff(p[i - n:i + 1])).sum()
+        speed = (abs(p[i] - p[i - n]) / path if path > 0 else 0.0) * (2 / 3 - 2 / 31) + 2 / 31
+        out[i] = out[i - 1] + speed * speed * (p[i] - out[i - 1])
+    return out
+
+
+def kama_slope(d, spec, n=10, look=6, s_in=0.25, k=0.5, hold=True):
+    """Kaufman's adaptive average (jesse-ai/jesse), which moves only when the price goes somewhere, rose by s_in average candle
+    ranges a candle over `look` candles."""
+    x = _kama(d["c5"].astype(np.float64), n)
+    return _past(d, spec, _g(d, (x - np.r_[np.full(look, np.nan), x[:-look]]) / look / d["atr5"]), s_in, k, hold)
+
+
+@njit(cache=True)
+def _sight(y, at, n):
+    """Of the last n values, those the newest can see over a falling path less those it can see over a rising one."""
+    out = np.full(len(at), np.nan)
+    for q in range(len(at)):
+        t = at[q]
+        if t >= n:
+            top, bottom, below, above = -np.inf, np.inf, 0, 0
+            for j in range(1, n):
+                g = (y[t - j] - y[t]) / j
+                if g > top:
+                    top, above = g, above + 1
+                if g < bottom:
+                    bottom, below = g, below + 1
+            out[q] = below - above
+    return out
+
+
+def visibility(d, spec, n=120, need=6, k=0.5, hold=True):
+    """Visibility graph (Lacasa et al. 2008; neurotrader888/TimeSeriesVisibilityGraphs): the last close is linked to at least `need` more of the n minutes
+    before it in the graph seen from below than in the one seen from above, as at the end of an accelerating rise."""
+    at = _minute_of_slot(d)
+    x = _sight(np.log(d["c1"]).astype(np.float64), at.ravel(), n).reshape(at.shape)
+    return _past(d, spec, np.where(d["J"] >= 0, x, np.nan), need - 0.5, k, hold)
+
+
+_R26_SIGNALS = dict(
+    tline=trendline_break, chan=rising_channel, burst=range_burst, irr=irreversible, rpca=rsi_pca, cbrk=carver_breakout, ctrd=carver_trend,
+    cacc=carver_accel, wad=waddah, dam=damiani, mst=market_state, prec=precision_trend, gapm=gap_momentum, pnoise=patient_noise,
+    mbrk=minute_break, lz=low_entropy, kama=kama_slope, vis=visibility)
+
+
+_R26 = "Round 26: signals from public trading repositories (screened blind to Dec 2026)"
+_RULE.update(
+    tline="the last close to leave the channel between the support and resistance lines of the 60 candles before it left upward" + _NEAR_OPEN,
+    chan="the support and the resistance line of the last 48 candles both climb over one standard deviation" + _NEAR_OPEN,
+    burst="candle ranges over their usual size at that clock time, with a 30-minute half-life, pass 1.25, in the direction moved since "
+          "they were last usual" + _NEAR_OPEN,
+    irr="the order patterns of the last 60 one-minute closes differ from the same hour reversed by over 0.2 (Kullback-Leibler), the "
+        "hour's way" + _NEAR_OPEN,
+    rpca="a regression on three principal components of the RSI of 2 to 24 candles, refitted every 21 sessions on the 504 before, "
+         "forecasts in its own top fifth" + _NEAR_OPEN,
+    cbrk="Carver's breakout forecast over 20, 40, 80 and 160 candles passes 12 of 20" + _NEAR_OPEN,
+    ctrd="Carver's normalised momentum forecast (8 / 32 to 64 / 256 minutes) passes 10 of 20" + _NEAR_OPEN,
+    cacc="Carver's acceleration, the 16 / 64-minute normalised trend less itself 16 minutes ago, passes 1.5" + _NEAR_OPEN,
+    wad="Waddah Attar Explosion: 150 times the MACD line's last step is wider than the Bollinger Bands" + _NEAR_OPEN,
+    dam="Damiani's volatmeter says the market is awake (threshold 1.4)" + _NEAR_OPEN,
+    mst="Ehlers' market state: the correlation angle turned under 9 degrees a candle for three candles" + _NEAR_OPEN,
+    prec="Ehlers' precision trend: a 250 less a 40-candle high-pass filter is over 2 average candle ranges and widening" + _NEAR_OPEN,
+    gapm="Kaufman's gap momentum: 40 sessions of gaps up over gaps down, averaged over 20 sessions, rose today, with the price 0.8 "
+         "noise areas from the open the same way" + _HELD_NOTE,
+    pnoise="a close beyond the noise area and the 100-minute average, out after four closes in a row back inside the area or the "
+           "session's average price",
+    mbrk="within five minutes, a one-minute close with a body over 0.03% beyond the five minutes before it, then another candle its "
+         "way beyond the 20-minute average" + _NEAR_OPEN,
+    lz="the Lempel-Ziv complexity of the last 60 minutes' ups and downs is under 1.12 and they lean one way by over 10%" + _NEAR_OPEN,
+    kama="Kaufman's adaptive average rose over a quarter of an average candle range a candle for half an hour" + _NEAR_OPEN,
+    vis="the visibility graph links the last close to at least 6 more of the 120 minutes before it from below than from above" + _NEAR_OPEN,
+)
+_RULE.update({f"{k}_{how}": _RULE[k] + text for k in _R26_SIGNALS for how, text in (("38", _TR), ("ask3", _LIST.format("three")), ("pm", _PM))})
+_R25_SIGNALS.update(_R26_SIGNALS)  # so that _r25_book finds them
+_round26 = lambda key, trial, *a, **kw: replace(_round25(key, trial, *a, **kw), source=f"{_R26}, {trial}")
+
+STRATEGIES += [
+    _round26("N336", "Q2989", "Carver trend, checklist rising channel and afternoon Kaufman average",
+             "Carver's futures trend rule, a channel for days with more in their favour, a slow average for the afternoon.",
+             ("ctrd_38", "chan_ask3", "kama_pm")),
+    _round26("N337", "Q3075", "Trendline break, checklist rising channel and afternoon time irreversibility",
+             "Two readings of the same fitted lines, and an afternoon test of whether the hour looks different backwards.",
+             ("tline_38", "chan_ask3", "irr_pm")),
+    _round26("N338", "Q2984", "Damiani volatmeter, checklist rising channel and afternoon Kaufman average",
+             "A volatility gate that only says the market is awake, with two trend filters beside it.",
+             ("dam_38", "chan_ask3", "kama_pm")),
+    _round26("N339", "Q3083", "Visibility graph, checklist rising channel and afternoon time irreversibility and low entropy",
+             "Three signals that read the shape of the path instead of its size, and one channel.",
+             ("vis_38", "chan_ask3", "irr_pm", "lz_pm")),
+    _round26("N340", "Q3043", "Trendline break, checklist Carver breakout and afternoon Kaufman average",
+             "A line on the chart, a position in the range and an adaptive average.",
+             ("tline_38", "cbrk_ask3", "kama_pm")),
+    _round26("N341", "Q3078", "Trendline break, checklist range burst and afternoon time irreversibility",
+             "A trendline, or a burst of range on a good day.",
+             ("tline_38", "burst_ask3", "irr_pm")),
+    _round26("N342", "Q3091", "Ehlers precision trend, checklist time irreversibility and afternoon Kaufman average",
+             "Ehlers' newest trend filter with the irreversibility test on the checklist.",
+             ("prec_38", "irr_ask3", "kama_pm")),
+    _round26("N343", "Q3084", "One-minute break, checklist rising channel and afternoon time irreversibility",
+             "The QQQ 0DTE system's own entry, kept to trending tapes and given two partners.",
+             ("mbrk_38", "chan_ask3", "irr_pm")),
+    _round26("N344", "Q3039", "RSI-PCA model, checklist patient noise break and afternoon Kaufman average",
+             "A model fitted walk-forward, with a patient exit on the checklist signal.",
+             ("rpca_38", "pnoise_ask3", "kama_pm")),
+    _round26("N345", "Q3094", "Ehlers precision trend, checklist Carver breakout and afternoon time irreversibility",
+             "Ehlers in the morning, Carver on the checklist.",
+             ("prec_38", "cbrk_ask3", "irr_pm")),
+    _round26("N346", "Q3097", "Kaufman gap momentum, Waddah Attar, checklist Kaufman average and afternoon time irreversibility",
+             "Overnight gaps as momentum beside a volatility explosion, on three slots.",
+             ("gapm_38", "wad_38", "kama_ask3", "irr_pm"), slots=3),
+    _round26("N347", "Q2961", "Kaufman gap momentum, Ehlers precision trend, checklist Ehlers market state and afternoon Carver acceleration",
+             "Gap momentum, a filter, a phase angle and an acceleration: four different clocks.",
+             ("gapm_38", "prec_38", "mst_ask3", "cacc_pm"), slots=3),
+    _round26("N348", "Q2963", "Visibility graph, one-minute break, checklist low entropy and afternoon Kaufman average",
+             "One-minute signals only, but for the afternoon average.",
+             ("vis_38", "mbrk_38", "lz_ask3", "kama_pm"), slots=3),
+    _round26("N349", "Q3096", "Ehlers precision trend, checklist range burst and afternoon time irreversibility",
+             "N342 with a burst of range on the checklist.",
+             ("prec_38", "burst_ask3", "irr_pm")),
+    _round26("N350", "Q3116", "Time irreversibility, checklist low entropy and afternoon Kaufman average",
+             "Irreversibility first, repetition second, an adaptive average last.",
+             ("irr_38", "lz_ask3", "kama_pm")),
+    _round26("N351", "Q2887", "Ehlers market state, checklist low entropy and afternoon Kaufman average",
+             "Ehlers' phase angle with repetition on the checklist.",
+             ("mst_38", "lz_ask3", "kama_pm")),
+    _round26("N352", "Q3117", "One-minute break, time irreversibility, checklist visibility graph and afternoon low entropy",
+             "One-minute signals only, on three slots.",
+             ("mbrk_38", "irr_38", "vis_ask3", "lz_pm"), slots=3),
+    _round26("N353", "Q2969", "One-minute break, visibility graph, checklist Ehlers market state and afternoon Kaufman gap momentum",
+             "The one-minute entry and the visibility graph share the trending tapes; gaps take the afternoon.",
+             ("mbrk_38", "vis_38", "mst_ask3", "gapm_pm"), slots=3),
+    _round26("N354", "Q3112", "Kaufman gap momentum, checklist time irreversibility and afternoon Carver trend",
+             "Gap momentum with a trend measured in minutes for the afternoon.",
+             ("gapm_38", "irr_ask3", "ctrd_pm")),
+    _round26("N355", "Q2968", "Visibility graph, Kaufman gap momentum, checklist Kaufman average and afternoon Carver acceleration",
+             "The lowest R of the twenty before December was looked at.",
+             ("vis_38", "gapm_38", "kama_ask3", "cacc_pm"), slots=3),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 355
 # The user's rule since 24 December 2026: no strategy may sell a call or a put to open. Those up to N265 that do are history.
 assert all(s.only_buys for s in STRATEGIES[265:]), "a new strategy sells an option to open"
