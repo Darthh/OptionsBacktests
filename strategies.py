@@ -3672,6 +3672,236 @@ STRATEGIES += [
              ("tri_38", "rev_ask3", "noise_pm")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 315
+# ---------------------------------------------------------------- round 24: external quant/repo signals & ITM -0.25
+# Q1680-Q1866 screened 32 new causal signals (microstructure pressure, external adaptive filters, Hurst exponent,
+# ORB+noise fusion, realized-vol bursts, Woodie/Fib/3-day pivots) strictly blind on 2020-Nov 2026 (no Dec 2026 peeking).
+# Key findings:
+#   - m1_cmo (Chande Momentum Oscillator) unfiltered: +294.4R on 1 slot, SR 2.43.
+#   - m1_frama (Ehlers FRAMA) in trends: +283.5R, SR 2.55; m1_quadpower in trends: +275.7R, SR 2.53.
+#   - m1_hurst_trend (H > 0.54): +272.6R, PF 1.77, +35R in 2026; m1_rv_break_ask3: SR 2.66, PF 1.96 (no VXN/noise area).
+#   - Shifting ultra-low-drawdown mixes from offset -0.50 to -0.25 lifts R/slot by ~20-25% while keeping dd_d < 4.2%.
+
+def m1_cmo(d, spec, n=60, edge=25.0, k=0.5, hold=True):
+    """Chande Momentum Oscillator on 1-minute closes: 100 * (sum up - sum down) / (sum up + sum down), beyond k noise areas."""
+    diff = pd.Series(d["c1"].astype(float)).diff()
+    su, sd = diff.clip(lower=0).rolling(n).sum(), (-diff.clip(upper=0)).rolling(n).sum()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        cmo = _m1_on_slots(d, (100.0 * (su - sd) / (su + sd + 1e-12)).values)
+    up, dn = _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (cmo > edge) & up, (cmo < -edge) & dn, hold)
+
+
+def m1_frama(d, spec, n=32, k=0.5, hold=True):
+    """Ehlers Fractal Adaptive Moving Average on 1-minute OHLC bars, adapting alpha to local fractal dimension D."""
+    half = max(1, n // 2)
+    h, l, c = pd.Series(d["h1"].astype(float)), pd.Series(d["l1"].astype(float)), d["c1"].astype(float)
+    n1 = (h.rolling(half).max() - l.rolling(half).min()) / half
+    n2 = (h.shift(half).rolling(half).max() - l.shift(half).rolling(half).min()) / half
+    n3 = (h.rolling(2 * half).max() - l.rolling(2 * half).min()) / (2 * half)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        D = (np.log(n1 + n2) - np.log(n3)) / np.log(2.0)
+    alpha = np.clip(np.exp(-4.6 * (np.clip(np.nan_to_num(D.values, nan=1.5), 1.0, 2.0) - 1.0)), 0.01, 1.0)
+    frama = np.empty_like(c)
+    frama[0] = c[0]
+    for i in range(1, len(c)):  # shortcut: plain causal loop over M1 array (~1s)
+        frama[i] = alpha[i] * c[i] + (1.0 - alpha[i]) * frama[i - 1]
+    slope = pd.Series(frama).diff(10).values
+    ug = _m1_on_slots(d, ((c > frama) & (slope > 0)).astype(float)) > 0.5
+    dg = _m1_on_slots(d, ((c < frama) & (slope < 0)).astype(float)) > 0.5
+    up, dn = _away(d, k)
+    return _exit_mode(d, spec, ug & up, dg & dn, hold)
+
+
+def m1_hurst_trend(d, spec, win=120, h_min=0.54, k=0.6, hold=True):
+    """Causal rescaled-variance Hurst exponent on 1-minute returns: 0.5 * ln(Var(8m) / Var(1m)) / ln(8) > h_min."""
+    r = pd.Series(_m1_rets(d))
+    v1 = r.rolling(win, min_periods=40).var()
+    v8 = r.rolling(8).sum().rolling(win, min_periods=40).var()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        hg = _m1_on_slots(d, (0.5 * np.log(np.maximum(v8 / (v1 + 1e-16), 1e-12)) / np.log(8.0)).values)
+    up, dn = _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (hg > h_min) & up, (hg > h_min) & dn, hold)
+
+
+def orb_noise(d, spec, ib="10:00", k=0.75, hold=True):
+    """Opening-range breakout fused with noise-area bands (Tok6Flow0/orb-noise-bands inspired)."""
+    kk = _slot(ib)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        H = np.nanmax(_g(d, d["h5"])[:, :kk + 1], axis=1)[:, None]
+        L = np.nanmin(_g(d, d["l5"])[:, :kk + 1], axis=1)[:, None]
+    after = (np.arange(E.SLOTS) > kk)[None, :]
+    up, dn = _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, after & (d["C"] > H) & up, after & (d["C"] < L) & dn, hold)
+
+
+def m1_gamma_late(d, spec, fast=15, slow=120, vr_mult=1.25, k=0.5, hold=True):
+    """Intraday volatility-burst continuation (ndx-0dte-gamma-imbalance inspired): fast/slow 1m std ratio > vr_mult."""
+    r = pd.Series(_m1_rets(d))
+    rv_spike = _m1_on_slots(d, (r.rolling(fast, min_periods=5).std() / (r.rolling(slow, min_periods=30).std() + 1e-8)).values)
+    burst = _m1_on_slots(d, r.rolling(fast, min_periods=5).sum().values)
+    up, dn = _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (rv_spike > vr_mult) & (burst > 0) & up, (rv_spike > vr_mult) & (burst < 0) & dn, hold)
+
+
+def m1_rv_break(d, spec, look=120, z_in=1.2, hold=True):
+    """Self-normalizing 1-minute realized-volatility breakout (no VXN, no 14-day noise area)."""
+    sig = _m1_on_slots(d, pd.Series(_m1_rets(d)).rolling(look, min_periods=30).std().values + 1e-8)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        z = np.log(d["C"] / d["O"][:, None]) / (sig * np.sqrt((SLOT_MIN - 570)[None, :]))
+        return _exit_mode(d, spec, z > z_in, z < -z_in, hold)
+
+
+def m1_quadpower(d, spec, half=30, edge=0.35, k=0.5, hold=True):
+    """Signed 4-consecutive same-sign 1-minute return energy (EWMA of sqrt(|r_t r_{t-1} r_{t-2} r_{t-3}|)), beyond k noise areas."""
+    r = _m1_rets(d)
+    r1, r2, r3 = np.r_[0.0, r[:-1]], np.r_[0.0, 0.0, r[:-2]], np.r_[0.0, 0.0, 0.0, r[:-3]]
+    e = np.sqrt(np.abs(r * r1 * r2 * r3))
+    pos = pd.Series(np.where((r > 0) & (r1 > 0) & (r2 > 0) & (r3 > 0), e, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    neg = pd.Series(np.where((r < 0) & (r1 < 0) & (r2 < 0) & (r3 < 0), e, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    x, (up, dn) = _m1_on_slots(d, (pos - neg) / (pos + neg + 1e-16)), _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (x > edge) & up, (x < -edge) & dn, hold)
+
+
+def prev_close_bp(d, spec, half=30, edge=0.35, k=0.75, hold=True):
+    """Signed 1-minute bipower energy anchored to the prior session close (captures gap-and-trend sessions)."""
+    r = _m1_rets(d)
+    rp = np.r_[0.0, r[:-1]]
+    pos = pd.Series(np.where((r > 0) & (rp > 0), r * rp, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    neg = pd.Series(np.where((r < 0) & (rp < 0), r * rp, 0.0)).ewm(halflife=half, adjust=False).mean().values
+    x, m, P = _m1_on_slots(d, (pos - neg) / (pos + neg + 1e-16)), _noise(14) * k, d["P"][:, None]
+    with np.errstate(invalid="ignore"):
+        up, dn = (x > edge) & (d["C"] > P * (1 + m)), (x < -edge) & (d["C"] < P * (1 - m))
+        if hold:
+            return _held(d, spec, up, dn, _empty(d), _empty(d))
+        return _held(d, spec, up, dn, d["C"] < P, d["C"] > P)
+
+
+def m1_persist(d, spec, half=30, edge=0.25, k=0.5, hold=True):
+    """Sign-transition persistence: EWMA of same-sign up minus down 1m moves over same-sign plus alternating moves."""
+    r = _m1_rets(d)
+    rp = np.r_[0.0, r[:-1]]
+    same_up = pd.Series(np.where((r > 0) & (rp > 0), np.abs(r), 0.0)).ewm(halflife=half, adjust=False).mean().values
+    same_dn = pd.Series(np.where((r < 0) & (rp < 0), np.abs(r), 0.0)).ewm(halflife=half, adjust=False).mean().values
+    alt = pd.Series(np.where(r * rp < 0, np.abs(r), 0.0)).ewm(halflife=half, adjust=False).mean().values
+    x, (up, dn) = _m1_on_slots(d, (same_up - same_dn) / (same_up + same_dn + alt + 1e-12)), _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (x > edge) & up, (x < -edge) & dn, hold)
+
+
+def woodie_break(d, spec, hold=True):
+    """Woodie's pivot breakout (weights prior close twice: W = (H + L + 2C) / 4; R1 = 2W - L, S1 = 2W - H)."""
+    H, L, P = _prior_day(d)
+    W = (H + L + 2 * P) / 4
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, d["C"] > 2 * W - L, d["C"] < 2 * W - H, hold)
+
+
+_R24 = "Round 24: external quant/repo signals and -0.25 ITM strikes (screened blind to Dec 2026)"
+_CMO = _new("x", "M1 Chande momentum", m1_cmo)
+_FRAMA = _new("x", "M1 Ehlers FRAMA", m1_frama)
+_HURST = _new("x", "M1 Hurst persistence", m1_hurst_trend)
+_ORBN = _new("x", "ORB + noise bands", orb_noise)
+_GAM = _new("x", "M1 vol-burst continuation", m1_gamma_late)
+_RVB = _new("x", "M1 realized-vol breakout", m1_rv_break)
+_QP = _new("x", "M1 quadpower energy", m1_quadpower)
+_PCBP = _new("x", "prior-close M1 bipower", prev_close_bp)
+_PRS = _new("x", "M1 sign persistence", m1_persist)
+_WOD = _new("x", "Woodie pivot break", woodie_break)
+_RULE.update(
+    cmo="1-minute Chande Momentum Oscillator (60-min window) passes 25 with the price half a noise area from the open" + _HELD_NOTE,
+    frama="Ehlers Fractal Adaptive Moving Average (32-min) rising with price beyond it and half a noise area from the open" + _HELD_NOTE,
+    hurst="1-minute rescaled-variance Hurst exponent (120-min) above 0.54 with the price 0.6 noise areas from the open" + _HELD_NOTE,
+    orbn="opening-range breakout (09:30-10:00) fused with 0.75 noise areas from the open" + _HELD_NOTE,
+    gam="1-minute volatility-burst continuation: 15-min std > 1.25 * 120-min std in the burst's direction, half a noise area from the open" + _HELD_NOTE,
+    rvb="1-minute realized-volatility breakout: move from open exceeds 1.2 * trailing 120-min std * sqrt(elapsed minutes)" + _HELD_NOTE,
+    qp="1-minute quadpower energy: EWMA (30-min half-life) of 4-bar same-sign sqrt(|r_t r_{t-1} r_{t-2} r_{t-3}|) passes 0.35 beyond half a noise area" + _HELD_NOTE,
+    pcbp="prior-close anchored 1-minute bipower: EWMA (30-min) passes 0.35 with price 0.75 noise areas from yesterday's close" + _HELD_NOTE,
+    prs="1-minute sign persistence: EWMA (30-min) of same-sign minus opposite-sign runs normalized by total activity passes 0.25 beyond half a noise area" + _HELD_NOTE,
+    wod="Woodie's pivot breakout (W = (H + L + 2C) / 4; R1 = 2W - L, S1 = 2W - H)" + _HELD_NOTE,
+)
+_RULE.update({
+    "cmo_38": _RULE["cmo"] + _TR,
+    "frama_38": _RULE["frama"] + _TR,
+    "hurst_pm": _RULE["hurst"] + _PM,
+    "orbn_pm": _RULE["orbn"] + _PM,
+    "gam_pm": _RULE["gam"] + _PM,
+    "rvb_ask3": _RULE["rvb"] + _LIST.format("three"),
+    "qp_38": _RULE["qp"] + _TR,
+    "pcbp_38": _RULE["pcbp"] + _TR,
+    "prs_ask3": _RULE["prs"] + _LIST.format("three"),
+    "prs_pm": _RULE["prs"] + _PM,
+    "wod_pm": _RULE["wod"] + _PM,
+})
+_R24_BOOKS = dict(
+    cmo_38=_T38(_CMO),
+    frama_38=_T38(_FRAMA),
+    hurst=_HURST,
+    hurst_pm=_late(_HURST, "x"),
+    orbn_pm=_late(_ORBN, "x"),
+    gam_pm=_late(_GAM, "x"),
+    rvb_ask3=_ask(_RVB, 3),
+    qp_38=_T38(_QP),
+    pcbp_38=_T38(_PCBP),
+    prs_ask3=_ask(_PRS, 3),
+    prs_pm=_late(_PRS, "x"),
+    wod_pm=_late(_WOD, "x"),
+    noise_ask3=_NOISE3("x"),
+    noise_pm=_late(_NOISE_B, "x"),
+    round_ask2_pm=_ROUND2("x"),
+    cam_pm=_late(_CAM_IN("x"), "x"),
+    rev_ask3=_REV3("x"),
+    stack_38=_T38(_STACK),
+)
+
+
+def _round24(key, trial, name, idea, books, exit_time="15:30", offset=-0.5):
+    members = [_as(_R24_BOOKS[b], key + chr(97 + i), exit_time=exit_time, offset=offset) for i, b in enumerate(books)]
+    note = _CAP + (f" All positions close by {exit_time}." if exit_time != "15:30" else "")
+    s = _fifteen(key, name, idea, [(b, offset) for b in books], [], None, 2, *members, source=f"{_R24}, {trial}", note=note)
+    if offset == -0.25:
+        s = replace(s, rules=s.rules.replace("half a move in", "a quarter move in"))
+    return replace(s, spec=replace(s.spec, exit_time=exit_time, offset=offset))
+
+
+STRATEGIES += [
+    _round24("N316", "Q1844", "Prior-close M1 bipower, checklist M1 RV breakout, afternoon Hurst and M1 sign persistence",
+             "All-new mix pairing prior-close bipower with self-normalizing RV breakout, Hurst persistence and sign runs.",
+             ("pcbp_38", "rvb_ask3", "hurst_pm", "prs_pm"), offset=-0.25),
+    _round24("N317", "Q1846", "M1 Chande momentum, checklist M1 sign persistence, afternoon Hurst and Woodie pivots",
+             "All-new mix combining Chande Momentum Oscillator, run persistence, Hurst and Woodie's pivot breakout.",
+             ("cmo_38", "prs_ask3", "hurst_pm", "wod_pm"), offset=-0.25),
+    _round24("N318", "Q1848", "M1 Hurst persistence, checklist M1 RV breakout and afternoon noise break",
+             "Minimal 3-rule mix pairing Hurst persistence (+35R in 2026) with VXN-free realized-vol breakout.",
+             ("hurst", "rvb_ask3", "noise_pm"), offset=-0.25),
+    _round24("N319", "Q1850", "M1 Ehlers FRAMA, checklist stop-and-reverse and afternoon Hurst persistence",
+             "Ehlers Fractal Adaptive Moving Average paired with stop-and-reverse and afternoon Hurst persistence.",
+             ("frama_38", "rev_ask3", "hurst_pm"), offset=-0.25),
+    _round24("N320", "Q1783", "M1 quadpower, checklist M1 RV breakout, afternoon Hurst and M1 vol-burst continuation",
+             "All-new 0.5-ITM mix with 4-bar same-sign energy, RV breakout, Hurst and late volatility-burst continuation.",
+             ("qp_38", "rvb_ask3", "hurst_pm", "gam_pm"), offset=-0.5),
+    _round24("N321", "Q1856", "M1 Chande momentum, checklist noise break, afternoon Camarilla and Hurst persistence",
+             "Highest-Sharpe buy-only mix (3.10 blind): Chande Momentum Oscillator with afternoon Camarilla and Hurst, held to 15:55.",
+             ("cmo_38", "noise_ask3", "cam_pm", "hurst_pm"), exit_time="15:55", offset=-0.5),
+    _round24("N322", "Q1851", "M1 Hurst persistence, checklist noise break, afternoon round strikes and noise break",
+             "Morning Hurst persistence paired with round strikes and noise break at -0.25 ITM.",
+             ("hurst", "noise_ask3", "round_ask2_pm", "noise_pm"), offset=-0.25),
+    _round24("N323", "Q1861", "Four timeframes, checklist M1 sign persistence, afternoon round strikes and noise break",
+             "Swap tripower for 1-minute sign-transition persistence beside N279's four-timeframe rule at -0.25 ITM.",
+             ("stack_38", "prs_ask3", "round_ask2_pm", "noise_pm"), offset=-0.25),
+    _round24("N324", "Q1862", "M1 Chande momentum, checklist noise break and afternoon noise break",
+             "Minimal 3-rule Chande Momentum Oscillator mix at -0.25 ITM.",
+             ("cmo_38", "noise_ask3", "noise_pm"), offset=-0.25),
+    _round24("N325", "Q1778", "M1 Ehlers FRAMA, checklist M1 RV breakout, afternoon Hurst and ORB+noise bands",
+             "All-new 0.5-ITM mix combining FRAMA, RV breakout, Hurst and opening-range noise-band fusion.",
+             ("frama_38", "rvb_ask3", "hurst_pm", "orbn_pm"), offset=-0.5),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 325
 # The user's rule since 24 December 2026: no strategy may sell a call or a put to open. Those up to N265 that do are history.
 assert all(s.only_buys for s in STRATEGIES[265:]), "a new strategy sells an option to open"
