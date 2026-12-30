@@ -143,7 +143,7 @@ function renderHeader() {
     if (D.top5?.length) {
         $('#buy-leaders tbody').innerHTML = D.top5.map((r, i) => `<tr>
       <td>${i + 1}</td><td class="wrap"><b>${esc(r.key)}</b> ${esc(r.name)}</td>
-      <td class="r">${r.checks}/${r.total_checks ?? 19}</td><td class="r">${r.slots}</td><td class="r ${cls(r.r)}"><b>${fmtR(r.r, 2)}</b></td></tr>`).join('');
+      <td class="r">${r.checks}/${r.total_checks ?? 20}</td><td class="r">${r.slots}</td><td class="r ${cls(r.r)}"><b>${fmtR(r.r, 2)}</b></td></tr>`).join('');
         $('#buy-leaders').hidden = false;
     }
     const n = (f) => b.filter(f).length;

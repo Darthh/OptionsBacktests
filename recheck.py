@@ -17,10 +17,15 @@ scorecard.py's four tests come from the same video. This runs them again more li
   4 deflated Sharpe       : at every version tried. The video's bar is the best Sharpe luck alone gives that many tries
                             (its 0.56 for 10 and 1.02 for 300 over 8 years); scorecard.py's bar is higher, because it uses
                             the spread of all strategies' one-year Sharpes. Both are reported; pass at 0.95
-The ranking (the user's rule, 21 December 2026: passes before R): six checks at each of the three price levels, plus a 19th
-check (the user's rule, 30 December 2026): positive R per slot on the latest previous unseen week (UNSEEN_WEEK, Dec 21-25,
-2026; Dec 24 early close and Dec 25 holiday excluded). Ties go to R a slot at real call and put quotes. Strategies failing
-the 19th check cannot appear on the top 10 list (`top10`). The first checks need one run each, so every strategy gets them;
+The ranking (the user's rule, 21 December 2026: passes before R): six checks at each of the three price levels, plus two more
+at real call and put quotes (the user's rules, 30 December 2026):
+
+  19 latest two weeks     : positive R per slot over UNSEEN_WEEKS (Dec 14-25, 2026; the Dec 24 early close and the Dec 25
+                            holiday are not traded). Strategies failing it cannot appear on the top 10 list (`top10`)
+  20 ten-minute hold      : the same calls and puts, each sold HOLD minutes after it was bought instead of at the strategy's
+                            own exit, still make money after costs over the whole period
+
+Ties go to R a slot at real call and put quotes. The first checks need one run each, so every strategy gets them;
 the nudges and the walk-forward need hundreds, so only strategies that pass at least SHORT of those 12 go on (one that passes
 fewer cannot reach the top 10).
 Also the sessions after 30 November 2026 in the price file: no strategy was chosen or tested on them.
@@ -43,8 +48,9 @@ from scorecard import LIMIT_PCT, OUT as CARD, RISK_PCT, SHUFFLES, real_grids, wa
 from verify import BY, YEARS, _hhmm, _spread, deflated_sharpe, model, session_r, slots, variant
 
 OUT = E.ROOT / "results" / "recheck.json"
-UNSEEN_WEEK = ("2026-12-21", "2026-12-25")  # 19th check: must earn positive R/slot on the latest previous unseen week
-TOTAL_CHECKS = 19
+UNSEEN_WEEKS = ("2026-12-14", "2026-12-25")  # 19th check: must earn positive R/slot over the latest two full weeks
+HOLD = 10  # 20th check: minutes each option is held before it is sold
+TOTAL_CHECKS = 20
 NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Keltner", ST.rolling_model: "rolling model",
          ST.initial_balance: "opening range", ST.reverse_general: "stop-and-reverse", ST.dual_thrust: "Dual Thrust",
          ST.r_breaker: "R-Breaker", ST.cusum_events: "CUSUM", ST.internal_bar_strength: "bar strength",
@@ -275,6 +281,20 @@ def _sharpe(a) -> float:
     return float(x.mean() / x.std())
 
 
+def resold(trades: list[dict], at) -> np.ndarray:
+    """R of the same bought options, each sold at the open of the first minute from at(trade) on, costs paid as in engine._pnl.
+    shortcut: prices at Spec's default smile and iv_mult, as every ranked strategy trades; pass the spec in if one differs."""
+    d, model, out = E.load(), E._constants(), []
+    level = E.atm_m(570 + np.arange(391))
+    for t in trades:
+        i, (cps, Ks) = t["day"], zip(*t["legs"])
+        q, vols = np.searchsorted(d["t1"], at(t)), d["vol"][i] * level * E.rv_factor(d["rv_q"][i], np.arange(391))
+        V = E._value(float(d["o1"][q]), int(d["t1"][q]), int(d["day0"][i]), np.array(cps), np.array(Ks), d["tau"], vols, 1.0,
+                     float(d["O"][i]), model)
+        out.append(E._pnl(V, t["value"], t["risk"] - t["value"], t["risk"], False))  # a bought option risks its price and one cost
+    return np.array(out)
+
+
 def _base(a) -> dict:
     """Tests 3 and 4 and the unseen sessions, for one strategy at one set of prices."""
     key, const, sr_all, trials, every_run = a
@@ -282,7 +302,8 @@ def _base(a) -> dict:
     with model(**const):
         res = E.run(s, start=FULL[0], end=FULL[1], keep_paths=False)
         new = E.run(s, start=FULL[1], end=last, keep_paths=False)["trades"]
-        week = E.run(s, start=UNSEEN_WEEK[0], end=UNSEEN_WEEK[1], keep_paths=False)["trades"]
+        weeks = E.run(s, start=UNSEEN_WEEKS[0], end=UNSEEN_WEEKS[1], keep_paths=False)["trades"]
+        held = resold(res["trades"], lambda t: t["entry_t"] + HOLD)
     df, n = E.to_frame(res).sort_values("exit_t"), slots(s)
     r = df["r"].values / n * RISK_PCT / 100
     day = np.unique(df["entry_t"].dt.normalize().values, return_inverse=True)[1]
@@ -298,7 +319,8 @@ def _base(a) -> dict:
                 dsr_scorecard=round(float(deflated_sharpe(x, sr_all["one_year"], trials)), 3),
                 dsr_same_window=round(float(deflated_sharpe(x, sr_all["same_window"], trials)), 3),
                 unseen=dict(to=last, trades=len(new), r_slot=round(sum(t["r"] for t in new) / n, 2)),
-                unseen_week=dict(window=list(UNSEEN_WEEK), trades=len(week), r_slot=round(sum(t["r"] for t in week) / n, 2)))
+                unseen_weeks=dict(window=list(UNSEEN_WEEKS), trades=len(weeks), r_slot=round(sum(t["r"] for t in weeks) / n, 2)),
+                hold=dict(minutes=HOLD, r_slot=round(float(held.sum()) / n, 2), win_rate=round(float((held > 0).mean()), 3)))
 
 
 def one_run_checks(row: dict) -> list[bool]:
@@ -344,13 +366,14 @@ def main(also: list[str] = ()) -> None:
                   f"window {row['dsr_same_window']} scorecard {row['dsr_scorecard']} | {sum(row['checks'].values())}/6 | unseen "
                   f"{row['unseen']['r_slot']:+.1f}R in {row['unseen']['trades']}", flush=True)
     for k, o in out.items():
-        o["unseen_week_passed"] = bool(o["prices"]["real_calls_and_puts"]["unseen_week"]["r_slot"] > 0)
-        o["passes"] = sum(sum(o["prices"][p]["checks"].values()) for p in PRICES) + int(o["unseen_week_passed"])
+        quotes = o["prices"]["real_calls_and_puts"]
+        o["unseen_weeks_passed"], o["hold_passed"] = quotes["unseen_weeks"]["r_slot"] > 0, quotes["hold"]["r_slot"] > 0
+        o["passes"] = sum(sum(o["prices"][p]["checks"].values()) for p in PRICES) + o["unseen_weeks_passed"] + o["hold_passed"]
     ranking = sorted(keys, key=lambda k: (-out[k]["passes"], -out[k]["prices"]["real_calls_and_puts"]["net_r_slot"]))
-    top10 = [k for k in ranking if out[k]["unseen_week_passed"]][:10]
+    top10 = [k for k in ranking if out[k]["unseen_weeks_passed"]][:10]
     print("ranking:", ", ".join(f"{k} {out[k]['passes']}/{TOTAL_CHECKS}" for k in ranking))
-    print("top10 (Dec 21-25 > 0):", ", ".join(f"{k} {out[k]['passes']}/{TOTAL_CHECKS}" for k in top10))
-    OUT.write_text(json.dumps(dict(window=FULL, unseen_week=list(UNSEEN_WEEK), total_checks=TOTAL_CHECKS,
+    print(f"top10 ({' to '.join(UNSEEN_WEEKS)} > 0):", ", ".join(f"{k} {out[k]['passes']}/{TOTAL_CHECKS}" for k in top10))
+    OUT.write_text(json.dumps(dict(window=FULL, unseen_weeks=list(UNSEEN_WEEKS), hold=HOLD, total_checks=TOTAL_CHECKS,
                                    trials=trials, every_run=every_run, limit_pct=LIMIT_PCT, risk_pct=RISK_PCT,
                                    shuffles=SHUFFLES, checks=CHECKS, ranking=ranking, top10=top10,
                                    first_checks=first, strategies=out),
