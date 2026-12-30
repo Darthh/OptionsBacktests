@@ -66,7 +66,14 @@ NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Kel
          ST.kendall: "Kendall trend", ST.regime_filter: "regime filter", ST.change_point: "change point", ST.kalman_slope: "Kalman slope",
          ST.explosive: "explosive prices", ST.records: "records", ST.pain_ratio: "pain ratio",
          ST.ordinal: "ordinal patterns", ST.twap_ride: "average-price ride", ST.implied_move: "implied move",
-         ST.overnight_agrees: "overnight break"}
+         ST.overnight_agrees: "overnight break",
+         ST.trendline_break: "trendline break", ST.rising_channel: "rising channel", ST.range_burst: "range burst",
+         ST.irreversible: "time irreversibility", ST.rsi_pca: "RSI-PCA model", ST.carver_breakout: "Carver breakout",
+         ST.carver_trend: "Carver trend", ST.carver_accel: "Carver acceleration", ST.waddah: "Waddah Attar",
+         ST.damiani: "Damiani volatmeter", ST.market_state: "Ehlers market state", ST.precision_trend: "Ehlers precision trend",
+         ST.gap_momentum: "Kaufman gap momentum", ST.patient_noise: "patient noise break", ST.minute_break: "one-minute break",
+         ST.low_entropy: "low entropy", ST.kama_slope: "Kaufman average",
+         ST.visibility: "visibility graph"}
 # the numbers inside each breakout's rule: (+-20%, or a step in minutes)
 NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=5), ST.keltner: dict(ema=0.2, mult=0.2),
            ST.rolling_model: dict(z_in=0.2, train=0.2, lam=0.2, every=5), ST.initial_balance: dict(ib=5),
@@ -97,7 +104,16 @@ NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=
            ST.change_point: dict(n_min=0.2, n_max=0.2, t_in=0.2, k=0.2), ST.kalman_slope: dict(a=0.2, b=0.2, t_in=0.2, k=0.2),
            ST.explosive: dict(n_min=0.2, n_max=0.2, t_in=0.2, k=0.2), ST.records: dict(n=0.2, need=0.2, k=0.2),
            ST.pain_ratio: dict(ratio=0.2, k=0.2), ST.ordinal: dict(half=0.2, edge=0.2, k=0.2), ST.twap_ride: dict(n=0.2, k=0.2),
-           ST.implied_move: dict(k=0.2)}
+           ST.implied_move: dict(k=0.2),
+           ST.trendline_break: dict(n=0.2, k=0.2), ST.rising_channel: dict(n=0.2, rise=0.2, k=0.2),
+           ST.range_burst: dict(half=0.2, over=0.1, k=0.2), ST.irreversible: dict(n=0.2, edge=0.2, k=0.2),  # 1 is a usual range
+           ST.rsi_pca: dict(train=0.2, q=0.1, pcs=1, k=0.2), ST.carver_breakout: dict(f_in=0.2, k=0.2),
+           ST.carver_trend: dict(f_in=0.2, k=0.2), ST.carver_accel: dict(fast=0.2, a_in=0.2, k=0.2), ST.waddah: dict(sens=0.2, k=0.2),
+           ST.damiani: dict(thr=0.2, k=0.2), ST.market_state: dict(n=0.2, thr=0.2, run=1, k=0.2),
+           ST.precision_trend: dict(slow=0.2, fast=0.2, t_in=0.2, k=0.2), ST.gap_momentum: dict(n=0.2, sig=0.2, k=0.2),
+           ST.patient_noise: dict(k=0.2, span=0.2, bars=1), ST.minute_break: dict(look=1, sma=0.2, body=0.2, k=0.2),
+           ST.low_entropy: dict(n=0.2, low=0.05, lean=0.2, k=0.2),  # 1 is a coin's
+           ST.kama_slope: dict(n=0.2, look=0.2, s_in=0.2, k=0.2), ST.visibility: dict(n=0.2, need=0.2, k=0.2)}
 DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_general: dict(lookback=14),
             ST.rolling_model: dict(z_in=1.0, train=252, lam=0.1, every=30), ST.dual_thrust: dict(n=4),
             ST.r_breaker: dict(setup=0.35, brk=0.25), ST.cusum_events: dict(h=0.5), ST.internal_bar_strength: dict(edge=0.2),
@@ -125,7 +141,16 @@ DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_g
             ST.change_point: dict(n_min=20, n_max=240, t_in=2.2, k=0.5), ST.kalman_slope: dict(a=0.1, b=0.02, t_in=0.09, k=0.5),
             ST.explosive: dict(n_min=12, n_max=78, t_in=0.4, k=0.5), ST.records: dict(n=60, need=8, k=0.5),
             ST.pain_ratio: dict(ratio=1.5, k=0.5), ST.ordinal: dict(half=30, edge=0.1, k=0.5), ST.twap_ride: dict(n=12, k=0.5),
-            ST.implied_move: dict(k=0.45)}
+            ST.implied_move: dict(k=0.45),
+            ST.trendline_break: dict(n=60, k=0.5), ST.rising_channel: dict(n=48, rise=1.0, k=0.5),
+            ST.range_burst: dict(half=6, over=1.25, k=0.5), ST.irreversible: dict(n=60, edge=0.2, k=0.5),
+            ST.rsi_pca: dict(train=504, q=0.8, pcs=3, k=0.5), ST.carver_breakout: dict(f_in=12.0, k=0.5),
+            ST.carver_trend: dict(f_in=10.0, k=0.5), ST.carver_accel: dict(fast=16, a_in=1.5, k=0.5), ST.waddah: dict(sens=150.0, k=0.5),
+            ST.damiani: dict(thr=1.4, k=0.5), ST.market_state: dict(n=20, thr=9.0, run=3, k=0.5),
+            ST.precision_trend: dict(slow=250, fast=40, t_in=2.0, k=0.5), ST.gap_momentum: dict(n=40, sig=20, k=0.8),
+            ST.patient_noise: dict(k=1.0, span=100, bars=4), ST.minute_break: dict(look=5, sma=20, body=0.0003, k=0.5),
+            ST.low_entropy: dict(n=60, low=1.12, lean=0.1, k=0.5),
+            ST.kama_slope: dict(n=10, look=6, s_in=0.25, k=0.5), ST.visibility: dict(n=120, need=6, k=0.5)}
 PRICES = ("model", "real_calls", "real_calls_and_puts")
 CHECKS = ("nudged", "walk_forward", "shuffle_trades", "shuffle_days", "dsr_luck", "dsr_scorecard")
 SHORT = 9  # of the 12 one-run checks (the last four, at three price levels)

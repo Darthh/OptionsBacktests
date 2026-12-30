@@ -672,6 +672,46 @@ def test_round25():
     assert len(seen) == 10
 
 
+def test_round26():
+    """Round 26's arithmetic does what it says and N336-N355 only buy, never holding more options than their slots. Its signals are
+    in _R25_SIGNALS as well, so test_round25 checks them for reading ahead; the one exit of their own is checked here."""
+    import strategies as ST
+    import recheck as R
+    from run import round_of
+    from verify import BY, slots
+    y, n = np.random.default_rng(2).normal(size=300).cumsum(), 40
+    lines = ST._fitted_lines(y, n)
+    for t in range(n, 300, 7):  # no value is under the support line or over the resistance line, and each touches one
+        gap = y[t - n:t] - (lines[1, t] - lines[0, t] * np.arange(n, 0, -1)), (lines[3, t] - lines[2, t] * np.arange(n, 0, -1)) - y[t - n:t]
+        assert all(-1e-9 < g.min() < 1e-9 for g in gap)
+    at = np.array([250])
+    saw, coin = np.tile([0.0, 1.0, 2.0, 3.0], 100), np.random.default_rng(3).integers(0, 2, 5000).astype(np.int8)
+    assert ST._one_way(saw, at, 60)[0] > 0.3 > 0.05 > ST._one_way(y, at, 200)[0] >= 0, "a slow rise and sudden fall has a direction in time"
+    assert ST._lempel_ziv(np.zeros(5000, np.int8), np.array([4999]), 2000)[0] < 0.02 < 0.9 < ST._lempel_ziv(coin, np.array([4999]), 2000)[0] < 1.2
+    steep = np.exp(np.arange(260) / 40)
+    assert ST._sight(steep, at, 50)[0] == -ST._sight(-steep, at, 50)[0] == -48, "an accelerating rise is seen whole from above"
+    wave = np.sin(np.arange(200) / 20)  # rises from candle 95 to 157, then falls
+    assert ST._phase(wave, 20)[125] > 0 > ST._phase(wave, 20)[185], "Ehlers' angle is negative on the way down"
+    assert (np.diff(ST._kama(wave, 10))[[125, 185]] * [1, -1] > 0).all()
+    d, sp = E.load(), E.Spec(**ST.R3)
+    cut = int(np.searchsorted(d["days"], np.datetime64("2024-06-12")))
+    C = d["C"].copy()
+    C[cut, 31:] = 1.0
+    a, b = ST.patient_noise(d, sp), ST.patient_noise(dict(d, C=C), sp)
+    for side in ("exit_long", "exit_short"):
+        assert (a[side][cut, :31] == b[side][cut, :31]).all() and a[side].sum() > 200
+    seen = set()
+    for i in range(336, 356):
+        s = BY[f"N{i}"]
+        trades = E.run(s, start="2024-01-01", end="2024-12-31", keep_paths=False)["trades"]
+        assert round_of(s.key) == 26 and s.only_buys and E.max_open(trades) == slots(s) and {t["side"] for t in trades} == {-1, 1}
+        assert all(not t["sell"] and len(t["legs"]) == 1 and t["legs"][0][0] == t["side"] for t in trades)
+        seen.add(tuple((t["entry_t"], t["exit_t"], t["side"]) for t in trades))
+        moved = R.nudges(s)
+        assert len(moved) == len({label for label, _ in moved}) >= 18
+    assert len(seen) == 20
+
+
 def test_only_buying():
     """Nothing new may sell a call or a put to open: a searched variant that does is refused before it runs."""
     import search
@@ -770,6 +810,8 @@ if __name__ == "__main__":
         print("round 24 buy-only portfolios ok")
         test_round25()
         print("round 25 signals and slots ok")
+        test_round26()
+        print("round 26 signals and slots ok")
         test_only_buying()
         print("only buying ok")
         test_recheck()
