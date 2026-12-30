@@ -3674,7 +3674,16 @@ STRATEGIES += [
 ]
 
 # ---------------------------------------------------------------- round 25: trend tests from statistics and signal processing
-# Thresholds were set by how often a signal fires, not by what it earned.
+# The user: ten more, with signals from anywhere, at least one of them in the top 5 at 16 of 19. 168 variants were logged
+# (Q2500-Q2667), all on January 2020 - November 2026, and N326-N335 were committed before their December 2026 was looked at.
+# Thresholds were set by how often a signal fires, not by what it earned. What the search found:
+#   1. Every one of these trend tests earns +150R to +280R alone, because each buys the same thing: a day already going one way.
+#   2. The Dickey-Fuller test for explosive prices and the overnight range broken the night's way make the calmest mixes.
+#   3. A strike a quarter move in the money instead of half adds about a quarter to R and takes some off the Sharpe ratio: it is
+#      leverage, not a better signal.
+#   4. With a coin choosing call or put these entries still make 30% to 40% of their R on this model: it prices options a
+#      little under what QQQ then did.
+# Not kept: Ehlers' Trendflex and the nearest-neighbour model of similar past days, the weakest two in a mix.
 
 @njit(cache=True)
 def _tau(c, n):
@@ -3842,30 +3851,6 @@ def pain_ratio(d, spec, ratio=1.5, k=0.5, hold=True):
         return _exit_mode(d, spec, a & up, b & dn, hold)
 
 
-@njit(cache=True)
-def _trendflex(c, n):
-    out, a1 = np.zeros(len(c)), np.exp(-1.414 * np.pi / (n / 2))
-    c2, c3 = 2 * a1 * np.cos(1.414 * np.pi / (n / 2)), -a1 * a1
-    c1, ms, f = 1 - c2 - c3, 0.0, c.copy()
-    for t in range(2, len(c)):
-        f[t] = c1 * (c[t] + c[t - 1]) / 2 + c2 * f[t - 1] + c3 * f[t - 2]
-        if t >= n:
-            s = 0.0
-            for j in range(1, n + 1):
-                s += f[t] - f[t - j]
-            s /= n
-            ms = 0.04 * s * s + 0.96 * ms
-            out[t] = s / np.sqrt(ms) if ms > 0 else 0.0
-    return out
-
-
-def trendflex(d, spec, n=20, x_in=1.0, k=0.5, hold=True):
-    """Ehlers' Trendflex (2020): how far a super-smoothed close stands above its own last n values, over its usual size."""
-    x, (up, dn) = _g(d, _trendflex(np.log(d["c5"]).astype(np.float64), n)), _away(d, k)
-    with np.errstate(invalid="ignore"):
-        return _exit_mode(d, spec, (x > x_in) & up, (x < -x_in) & dn, hold)
-
-
 def ordinal(d, spec, half=30, edge=0.1, k=0.5, hold=True):
     """Bandt & Pompe's (2002) ordinal patterns: the faded share of three one-minute closes in rising order less that in
     falling order."""
@@ -3902,50 +3887,6 @@ def overnight_agrees(d, spec, clear=0.0, hold=True):
     w = clear * (H - L)
     with np.errstate(invalid="ignore"):
         return _exit_mode(d, spec, (C > H + w) & (O > P), (C < L - w) & (O < P), hold)
-
-
-@lru_cache(maxsize=16)
-def _analog_features() -> tuple[np.ndarray, np.ndarray]:
-    """(session, slot, feature) known at each candle's close, and the move from there to 15:30 over what VXN's clock expects."""
-    d = E.load()
-    C, O, P, v = d["C"], d["O"][:, None], d["P"][:, None], d["vol"][:, None] / np.sqrt(252)
-    H, L = _so_far(d)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        hour = np.full(C.shape, np.nan)
-        hour[:, 12:] = np.log(C[:, 12:] / C[:, :-12])
-        X = np.stack([z_move(d), np.broadcast_to(np.log(O / P) / v, C.shape), (C - L) / (H - L) * 2 - 1, hour / v * 3,
-                      np.log(np.clip(d["rv_q"][:, SLOT_MIN - 570], 0.1, 10)),
-                      np.broadcast_to(np.log(P / np.roll(P, 1, axis=0)) / v, C.shape)], axis=2)
-        left = np.maximum(d["tau"][SLOT_MIN - 570] - d["tau"][360], 1e-9)
-        y = np.log(C[:, [_slot("15:30")]] / C) / (d["vol"][:, None] * np.sqrt(left)[None, :])
-    return X, y
-
-
-@lru_cache(maxsize=16)
-def _analogs(near: int, train: int, every: int) -> np.ndarray:
-    """At every `every` minutes from 10:00: the t-statistic of the move to 15:30 on the `near` most similar mornings among the
-    `train` sessions before, by Lorentzian distance."""
-    X, y = _analog_features()
-    out = np.full(y.shape, np.nan)
-    for k in range(_slot("10:00"), _slot("15:00"), every // 5):
-        for i in range(train, len(y)):
-            A, b, x = X[i - train:i, k], y[i - train:i, k], X[i, k]
-            ok = np.isfinite(A[:, [0, 1, 2, 4, 5]]).all(axis=1) & np.isfinite(b)
-            use = np.isfinite(x)
-            if not use[[0, 1, 2, 4, 5]].all() or ok.sum() < 3 * near:
-                continue
-            far = np.log1p(np.abs(np.nan_to_num(A[ok][:, use]) - x[use])).sum(axis=1)
-            b = b[ok][np.argsort(far, kind="stable")[:near]]
-            out[i, k] = b.mean() / (b.std() + 1e-9) * np.sqrt(near)
-    return out
-
-
-def analog_days(d, spec, near=40, train=250, t_in=0.8, every=15, hold=True):
-    """Lorentzian classification (jdehorty's TradingView nearest-neighbour model, after Hudson & Thames' analogs): follow
-    what QQQ did by 15:30 on the `near` past sessions that looked most like this one at the same clock time."""
-    x = _analogs(near, train, every)[:len(d["C"])]
-    with np.errstate(invalid="ignore"):
-        return _exit_mode(d, spec, x > t_in, x < -t_in, hold)
 
 
 _R25 = "Round 25: trend tests from statistics and signal processing (screened blind to Dec 2026)"

@@ -60,9 +60,9 @@ NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Kel
          ST.m1_er_multi: "multi-horizon M1 ER", ST.m1_tripower: "M1 tripower", ST.m1_tsmom_z: "M1 TSMOM",
          ST.m1_downside_ratio: "M1 variance ratio", ST.yz_break: "Yang-Zhang breakout", ST.prior_range_mid_break: "prior midpoint",
          ST.kendall: "Kendall trend", ST.regime_filter: "regime filter", ST.change_point: "change point", ST.kalman_slope: "Kalman slope",
-         ST.explosive: "explosive prices", ST.records: "records", ST.pain_ratio: "pain ratio", ST.trendflex: "Trendflex",
+         ST.explosive: "explosive prices", ST.records: "records", ST.pain_ratio: "pain ratio",
          ST.ordinal: "ordinal patterns", ST.twap_ride: "average-price ride", ST.implied_move: "implied move",
-         ST.overnight_agrees: "overnight break", ST.analog_days: "similar days"}
+         ST.overnight_agrees: "overnight break"}
 # the numbers inside each breakout's rule: (+-20%, or a step in minutes)
 NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=5), ST.keltner: dict(ema=0.2, mult=0.2),
            ST.rolling_model: dict(z_in=0.2, train=0.2, lam=0.2, every=5), ST.initial_balance: dict(ib=5),
