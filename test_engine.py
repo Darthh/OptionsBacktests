@@ -594,10 +594,49 @@ def test_round23():
     assert len(seen) == 10
 
 
+def test_round24():
+    """Round 24's signals read only what was known and N316-N325 only buy on two slots."""
+    import strategies as ST
+    import recheck as R
+    from run import round_of
+    from verify import BY, slots
+    d, sp = E.load(), E.Spec(**ST.R3)
+    cut, k = int(np.searchsorted(d["days"], np.datetime64("2024-06-12"))), ST._slot("12:00")
+    noon = d["day0"][cut] + 12 * 60
+    later = dict(d, **{f: np.array(d[f]) for f in ("C", "O", "P", "vol", "h5", "l5", "c5", "o5", "atr5", "o1", "h1", "l1", "c1")})
+    later["C"][cut, k + 1:] = 1.0
+    for f in ("C", "O", "P", "vol"):
+        later[f][cut + 1:] = later[f][cut + 1:][::-1]
+    seen5 = np.searchsorted(d["e5"], noon, "right")
+    for f, x in (("o5", 9e3), ("h5", 9e3), ("l5", 1.0), ("c5", 1.0), ("atr5", 9.0)):
+        later[f][seen5:] = x
+    seen1 = np.searchsorted(d["t1"], noon)
+    for f, x in (("o1", 1.0), ("h1", 9e3), ("l1", 1.0), ("c1", 1.0)):
+        later[f][seen1:] = x
+    for fn in (ST.m1_cmo, ST.m1_frama, ST.m1_hurst_trend, ST.orb_noise, ST.m1_gamma_late, ST.m1_rv_break,
+               ST.m1_quadpower, ST.prev_close_bp, ST.m1_persist, ST.woodie_break):
+        a, b = fn(d, sp), fn(later, sp)
+        for side in ("long", "short"):
+            assert (a[side][:cut] == b[side][:cut]).all() and (a[side][cut, :k + 1] == b[side][cut, :k + 1]).all(), (fn.__name__, side)
+        assert a["long"].sum() > 200 and a["short"].sum() > 200 and not (a["long"] & a["short"]).any(), fn.__name__
+    seen = set()
+    for i in range(316, 326):
+        s = BY[f"N{i}"]
+        assert round_of(s.key) == 24 and s.only_buys and slots(s) == 2
+        trades = E.run(s, start="2024-01-01", end="2024-12-31", keep_paths=False)["trades"]
+        assert E.max_open(trades) == 2 and {t["side"] for t in trades} == {-1, 1}
+        assert all(not t["sell"] and len(t["legs"]) == 1 and t["legs"][0][0] == t["side"] for t in trades)
+        seen.add(tuple((t["entry_t"], t["exit_t"], t["side"]) for t in trades))
+        moved = R.nudges(s)
+        assert len(moved) == len({label for label, _ in moved}) >= 18
+    assert len(seen) == 10
+
+
 def test_round25():
     """Round 25's signals read only what was known and N326-N335 only buy, never holding more options than their slots."""
     import strategies as ST
     import recheck as R
+    from run import round_of
     from verify import BY, slots
     d, sp = E.load(), E.Spec(**ST.R3)
     cut, k = int(np.searchsorted(d["days"], np.datetime64("2024-06-12"))), ST._slot("12:00")
@@ -625,7 +664,7 @@ def test_round25():
     for i in range(326, 336):
         s = BY[f"N{i}"]
         trades = E.run(s, start="2024-01-01", end="2024-12-31", keep_paths=False)["trades"]
-        assert s.only_buys and E.max_open(trades) == slots(s) == (3 if i == 327 else 2) and {t["side"] for t in trades} == {-1, 1}
+        assert round_of(s.key) == 25 and s.only_buys and E.max_open(trades) == slots(s) == (3 if i == 327 else 2) and {t["side"] for t in trades} == {-1, 1}
         assert all(not t["sell"] and len(t["legs"]) == 1 and t["legs"][0][0] == t["side"] for t in trades)
         seen.add(tuple((t["entry_t"], t["exit_t"], t["side"]) for t in trades))
         moved = R.nudges(s)
@@ -727,6 +766,8 @@ if __name__ == "__main__":
         print("round 22 buy-only portfolios ok")
         test_round23()
         print("round 23 buy-only portfolios ok")
+        test_round24()
+        print("round 24 buy-only portfolios ok")
         test_round25()
         print("round 25 signals and slots ok")
         test_only_buying()
