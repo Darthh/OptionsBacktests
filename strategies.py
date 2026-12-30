@@ -23,6 +23,7 @@ from typing import Callable
 
 import numpy as np
 import pandas as pd
+from numba import njit
 
 import engine as E
 from engine import Spec
@@ -3902,6 +3903,283 @@ STRATEGIES += [
              ("frama_38", "rvb_ask3", "hurst_pm", "orbn_pm"), offset=-0.5),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 325
+# ---------------------------------------------------------------- round 25: trend tests from statistics and signal processing
+# The user: ten more, with signals from anywhere, at least one of them in the top 5 at 16 of 19. 168 variants were logged
+# (Q2500-Q2667), all on January 2020 - November 2026, and N326-N335 were committed before their December 2026 was looked at.
+# Thresholds were set by how often a signal fires, not by what it earned. What the search found:
+#   1. Every one of these trend tests earns +150R to +280R alone, because each buys the same thing: a day already going one way.
+#   2. The Dickey-Fuller test for explosive prices and the overnight range broken the night's way make the calmest mixes.
+#   3. A strike a quarter move in the money instead of half adds about a quarter to R and takes some off the Sharpe ratio: it is
+#      leverage, not a better signal.
+#   4. With a coin choosing call or put these entries still make 30% to 40% of their R on this model: it prices options a
+#      little under what QQQ then did.
+# Not kept: Ehlers' Trendflex and the nearest-neighbour model of similar past days, the weakest two in a mix.
+
+@njit(cache=True)
+def _tau(c, n):
+    """Kendall's tau of the last n values against time: rising pairs minus falling pairs, over all pairs."""
+    out, s, pairs = np.full(len(c), np.nan), 0.0, n * (n - 1) / 2
+    for t in range(len(c)):
+        for j in range(max(0, t - n + 1), t):
+            s += np.sign(c[t] - c[j])
+        if t >= n:
+            for j in range(t - n + 1, t):
+                s -= np.sign(c[j] - c[t - n])
+        if t >= n - 1:
+            out[t] = s / pairs
+    return out
+
+
+def kendall(d, spec, n=60, tau=0.55, k=0.5, hold=True):
+    """Mann (1945) and Kendall's trend test on the last n one-minute closes: rising pairs less falling pairs over all pairs."""
+    x, (up, dn) = _m1_on_slots(d, _tau(d["c1"].astype(np.float64), n)), _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (x > tau) & up, (x < -tau) & dn, hold)
+
+
+def _m1_z(d, look=120) -> np.ndarray:
+    """One-minute returns over their own exponentially weighted deviation up to the minute before."""
+    r = _m1_rets(d)
+    sd = np.sqrt(pd.Series(r * r).ewm(halflife=look, adjust=False).mean().shift(1).values)
+    return np.clip(np.nan_to_num(r / (sd + 1e-7)), -4, 4)
+
+
+@njit(cache=True)
+def _wonham(z, drift, stay):
+    """Log-odds that the hidden drift is +drift rather than -drift a minute, when it lasts `stay` minutes on average."""
+    out, x, p = np.empty(len(z)), 0.0, 1 - 1 / stay
+    for t in range(len(z)):
+        e = np.exp(x)
+        x = np.log((p * e + 1 - p) / ((1 - p) * e + p)) + 2 * drift * z[t]
+        out[t] = x
+    return out
+
+
+def regime_filter(d, spec, drift=0.1, stay=120.0, p_in=0.75, k=0.5, hold=True):
+    """Dai, Zhang & Zhu (2010), trend following under regime switching: a Wonham filter's probability that the hidden
+    trend is up (down) passes p_in."""
+    x, (up, dn) = _m1_on_slots(d, _wonham(_m1_z(d), drift, stay)), _away(d, k)
+    edge = np.log(p_in / (1 - p_in))
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (x > edge) & up, (x < -edge) & dn, hold)
+
+
+@njit(cache=True)
+def _glr(z, n_min, n_max):
+    """The largest and the smallest drift t-statistic over every window of n_min to n_max minutes that ends now."""
+    hi, lo = np.zeros(len(z)), np.zeros(len(z))
+    for t in range(n_max, len(z)):
+        s = 0.0
+        for j in range(n_max):
+            s += z[t - j]
+            if j + 1 >= n_min:
+                x = s / np.sqrt(j + 1)
+                hi[t], lo[t] = max(hi[t], x), min(lo[t], x)
+    return hi, lo
+
+
+def change_point(d, spec, n_min=20, n_max=240, t_in=2.2, k=0.5, hold=True):
+    """Siegmund & Venkatraman's (1995) generalised likelihood ratio: the drift since the most likely change point, among all
+    n_min to n_max minutes back, is t_in deviations from none, and larger than the best drift the other way."""
+    hi, lo = (_m1_on_slots(d, x) for x in _glr(_m1_z(d), n_min, n_max))
+    up, dn = _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (hi > t_in) & (hi > -lo) & up, (lo < -t_in) & (-lo > hi) & dn, hold)
+
+
+@njit(cache=True)
+def _holt(y, a, b):
+    out, lev, slope = np.zeros(len(y)), y[0], 0.0
+    for t in range(1, len(y)):
+        new = lev + slope + a * (y[t] - lev - slope)
+        slope += b * (new - lev - slope)
+        lev = new
+        out[t] = slope
+    return out
+
+
+def kalman_slope(d, spec, a=0.1, b=0.02, t_in=0.09, k=0.5, hold=True):
+    """A local linear trend's steady-state Kalman filter (Harvey 1989; Holt's level and slope) on the summed, scaled
+    one-minute returns: the slope, in deviations a minute, passes t_in."""
+    x, (up, dn) = _m1_on_slots(d, _holt(np.cumsum(_m1_z(d)), a, b)), _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (x > t_in) & up, (x < -t_in) & dn, hold)
+
+
+@njit(cache=True)
+def _sadf(y, at, n_min, n_max):
+    """Per index in `at`: the largest Dickey-Fuller t-statistic over windows of n_min to n_max candles that end there."""
+    out = np.full(len(at), np.nan)
+    for i in range(len(at)):
+        t = at[i]
+        if t < n_max + 1:
+            continue
+        best, sx, sd, sxx, sxd, sdd = -np.inf, 0.0, 0.0, 0.0, 0.0, 0.0
+        for m in range(1, n_max + 1):
+            x, dy = y[t - m] - y[t], y[t - m + 1] - y[t - m]
+            sx, sd, sxx, sxd, sdd = sx + x, sd + dy, sxx + x * x, sxd + x * dy, sdd + dy * dy
+            if m >= n_min:
+                vx, cxd, vd = sxx - sx * sx / m, sxd - sx * sd / m, sdd - sd * sd / m
+                if vx > 0:
+                    b = cxd / vx
+                    s2 = (vd - b * cxd) / (m - 2)
+                    if s2 > 0:
+                        best = max(best, b / np.sqrt(s2 / vx))
+        out[i] = best
+    return out
+
+
+def explosive(d, spec, n_min=12, n_max=78, t_in=0.4, k=0.5, hold=True):
+    """Phillips, Wu & Yu's (2011) test for explosive prices: the supremum of Dickey-Fuller t-statistics over windows of
+    n_min to n_max candles passes t_in, taken the way of the move since the open."""
+    J = d["J"]
+    x = np.full(J.shape, np.nan)
+    x[J >= 0] = _sadf(np.log(d["c5"]).astype(np.float64), J[J >= 0].astype(np.int64), n_min, n_max)
+    up, dn = _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (x > t_in) & up, (x > t_in) & dn, hold)
+
+
+def _session_m1(d) -> np.ndarray:
+    """(session, minute after 09:30) closes: column j closes at 09:31 + j. Gaps keep the last price."""
+    i = np.searchsorted(d["day0"], d["t1"], "right") - 1
+    pos = d["t1"] - d["day0"][i.clip(min=0)] - 570
+    ok = (i >= 0) & (pos >= 0) & (pos < 390)
+    m = np.full((len(d["day0"]), 390), np.nan)
+    m[i[ok], pos[ok]] = d["c1"][ok]
+    return pd.DataFrame(m).T.ffill().T.values
+
+
+_AT_SLOT = 5 * np.arange(E.SLOTS) + 4  # the column of _session_m1 whose minute ends the slot
+
+
+def records(d, spec, n=60, need=8, k=0.5, hold=True):
+    """Record statistics (Wergen 2013): one-minute closes at a new session high in the last n minutes, less those at a new low."""
+    m = _session_m1(d)
+    x = np.nan_to_num(m, nan=-np.inf), np.nan_to_num(m, nan=np.inf)
+    hi, lo = np.maximum.accumulate(x[0], axis=1), np.minimum.accumulate(x[1], axis=1)
+    net = np.zeros(m.shape)
+    net[:, 1:] = (hi[:, 1:] > hi[:, :-1]) * 1.0 - (lo[:, 1:] < lo[:, :-1]) * 1.0
+    c = np.cumsum(net, axis=1)
+    c[:, n:] = c[:, n:] - c[:, :-n].copy()
+    x, (up, dn) = np.where(d["J"] >= 0, c[:, _AT_SLOT], np.nan), _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (x >= need) & up, (x <= -need) & dn, hold)
+
+
+def pain_ratio(d, spec, ratio=1.5, k=0.5, hold=True):
+    """The day's gain over its pain (Magdon-Ismail & Atiya's 2004 Calmar scaling, inside one session): the move since the
+    open over the worst one-minute pullback against it so far."""
+    m = np.log(_session_m1(d) / d["O"][:, None])
+    m0 = np.nan_to_num(m)
+    fall = np.maximum.accumulate(np.maximum.accumulate(np.maximum(m0, 0), axis=1) - m0, axis=1)
+    rise = np.maximum.accumulate(m0 - np.minimum.accumulate(np.minimum(m0, 0), axis=1), axis=1)
+    on, (up, dn) = d["J"] >= 0, _away(d, k)
+    with np.errstate(invalid="ignore"):
+        a = on & (m > ratio * fall)[:, _AT_SLOT]
+        b = on & (-m > ratio * rise)[:, _AT_SLOT]
+        return _exit_mode(d, spec, a & up, b & dn, hold)
+
+
+def ordinal(d, spec, half=30, edge=0.1, k=0.5, hold=True):
+    """Bandt & Pompe's (2002) ordinal patterns: the faded share of three one-minute closes in rising order less that in
+    falling order."""
+    r = np.sign(_m1_rets(d))
+    p = np.r_[0.0, r[:-1]]
+    x = _m1_on_slots(d, pd.Series(1.0 * ((r > 0) & (p > 0)) - 1.0 * ((r < 0) & (p < 0))).ewm(halflife=half, adjust=False).mean().values)
+    up, dn = _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (x > edge) & up, (x < -edge) & dn, hold)
+
+
+def twap_ride(d, spec, n=12, k=0.5, hold=True):
+    """Zarattini & Aziz's (2023) VWAP trend rule without volume: the last n candles all closed on one side of the session's
+    average price so far."""
+    m, C = _session_m1(d), d["C"]
+    avg = (np.nancumsum(m, axis=1) / np.arange(1, 391))[:, _AT_SLOT]
+    run = lambda a: pd.DataFrame(a.astype(float)).T.rolling(n).sum().T.values == n
+    up, dn = _away(d, k)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, run(C > avg) & up, run(C < avg) & dn, hold)
+
+
+def implied_move(d, spec, k=0.45, hold=True):
+    """The straddle's break-even: a close further from the open than k of the day's move that VXN priced the evening before.
+    The line does not widen with the clock."""
+    C, O, m = d["C"], d["O"][:, None], (k * d["vol"] / np.sqrt(252))[:, None]
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, C > O * (1 + m), C < O * (1 - m), hold)
+
+
+def overnight_agrees(d, spec, clear=0.0, hold=True):
+    """The overnight range, broken the way the night itself went (09:30 open against the prior close)."""
+    (H, L), O, P, C = _overnight(d), d["O"][:, None], d["P"][:, None], d["C"]
+    w = clear * (H - L)
+    with np.errstate(invalid="ignore"):
+        return _exit_mode(d, spec, (C > H + w) & (O > P), (C < L - w) & (O < P), hold)
+
+
+_R25 = "Round 25: trend tests from statistics and signal processing (screened blind to Dec 2026)"
+_NEAR_OPEN = ", with the price half a noise area from the open the same way" + _HELD_NOTE
+_RULE.update(
+    ken="Kendall's tau of the last 60 one-minute closes against time passes 0.55" + _NEAR_OPEN,
+    reg="a two-state Wonham filter on one-minute returns gives the up (down) trend over 75%" + _NEAR_OPEN,
+    chg="the drift since the likeliest change point of the last 20 to 240 minutes is over 2.2 deviations from none" + _NEAR_OPEN,
+    kal="a Kalman filter's slope of the last one-minute returns passes 0.09 deviations a minute" + _NEAR_OPEN,
+    exp="the largest Dickey-Fuller t-statistic over the last 12 to 78 candles passes 0.4, so prices are explosive" + _NEAR_OPEN,
+    rec="at least 8 more one-minute closes at a new session high than at a new low in the last hour (the mirror for puts)" + _NEAR_OPEN,
+    pain="the move since the open is over 1.5 times its worst pullback so far" + _NEAR_OPEN,
+    ord="three one-minute closes in rising order outnumber falling ones by a faded 10% of minutes" + _NEAR_OPEN,
+    twap="the last 12 candles all closed on one side of the session's average price" + _NEAR_OPEN,
+    impl="a close beyond the open by 0.45 of the day's move VXN priced the evening before" + _HELD_NOTE,
+    ovn="a close beyond the 18:00-09:30 range on the side the session opened from the prior close" + _HELD_NOTE,
+)
+_RULE.update({f"{k}_38": _RULE[k] + _TR for k in ("exp", "ovn", "reg", "ord")})
+_RULE.update({f"{k}_ask3": _RULE[k] + _LIST.format("three") for k in ("exp", "pain", "ken", "ovn", "twap")})
+_RULE.update({f"{k}_pm": _RULE[k] + _PM for k in ("impl", "chg", "rec", "kal")})
+_R25_SIGNALS = dict(ken=kendall, reg=regime_filter, chg=change_point, kal=kalman_slope, exp=explosive, rec=records, pain=pain_ratio,
+                    ord=ordinal, twap=twap_ride, impl=implied_move, ovn=overnight_agrees)
+
+
+def _r25_book(name):
+    signal, *how = name.split("_")
+    m = _new("x", signal, _R25_SIGNALS[signal])
+    return {"38": _T38, "ask3": lambda m: _ask(m, 3), "pm": lambda m: _late(m, "x")}[how[0]](m)
+
+
+def _round25(key, trial, name, idea, books, slots=2, offset=-0.25):
+    members = [_as(_r25_book(b), key + chr(97 + i), offset=offset) for i, b in enumerate(books)]
+    s = _fifteen(key, name, idea, [(b, offset) for b in books], [], None, slots, *members, source=f"{_R25}, {trial}", note=_CAP)
+    rules = s.rules.replace("half a move in", "a quarter move in") if offset == -0.25 else s.rules
+    return replace(s, rules=rules, spec=replace(s.spec, offset=offset))
+
+
+STRATEGIES += [
+    _round25("N326", "Q2623", "Overnight break, checklist explosive prices, afternoon implied move and change point",
+             "A level, a bubble test and a drift test: three different reasons to call it a trend day.",
+             ("ovn_38", "exp_ask3", "impl_pm", "chg_pm")),
+    _round25("N327", "Q2647", "Overnight break, regime filter, checklist explosive prices, afternoon implied move and change point",
+             "N326 with a hidden-trend filter and a third slot.",
+             ("ovn_38", "reg_38", "exp_ask3", "impl_pm", "chg_pm"), slots=3),
+    _round25("N328", "Q2649", "Explosive prices, checklist Kendall trend and afternoon change point",
+             "Three trend tests from statistics, none of which draws a line on the chart.", ("exp_38", "ken_ask3", "chg_pm")),
+    _round25("N329", "Q2644", "Explosive prices, checklist pain ratio and afternoon change point",
+             "The checklist signal asks for a smooth day instead of a strong one.", ("exp_38", "pain_ask3", "chg_pm")),
+    _round25("N330", "Q2650", "Explosive prices, checklist overnight break and afternoon records",
+             "Afternoon entries only while new session highs or lows keep coming.", ("exp_38", "ovn_ask3", "rec_pm")),
+    _round25("N331", "Q2656", "Overnight break, checklist explosive prices and afternoon Kalman slope",
+             "The lowest drawdown of the ten at the nearer strike.", ("ovn_38", "exp_ask3", "kal_pm")),
+    _round25("N332", "Q2655", "Overnight break, checklist pain ratio, afternoon change point and records",
+             "No explosive-price test at all.", ("ovn_38", "pain_ask3", "chg_pm", "rec_pm")),
+    _round25("N333", "Q2659", "Explosive prices, checklist average-price ride and afternoon change point",
+             "Zarattini & Aziz's VWAP rule, without the volume this data lacks.", ("exp_38", "twap_ask3", "chg_pm")),
+    _round25("N334", "Q2561", "Regime filter, checklist explosive prices, afternoon implied move and change point",
+             "The best mix at the usual strike, half a move in the money.", ("reg_38", "exp_ask3", "impl_pm", "chg_pm"), offset=-0.5),
+    _round25("N335", "Q2593", "Ordinal patterns, checklist explosive prices, afternoon implied move and change point",
+             "N334 with a signal that reads only the order of closes, never their size.",
+             ("ord_38", "exp_ask3", "impl_pm", "chg_pm"), offset=-0.5),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 335
 # The user's rule since 24 December 2026: no strategy may sell a call or a put to open. Those up to N265 that do are history.
 assert all(s.only_buys for s in STRATEGIES[265:]), "a new strategy sells an option to open"

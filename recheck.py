@@ -62,7 +62,11 @@ NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Kel
          ST.m1_cmo: "M1 Chande momentum", ST.m1_frama: "M1 Ehlers FRAMA", ST.m1_hurst_trend: "M1 Hurst",
          ST.orb_noise: "ORB+noise", ST.m1_gamma_late: "M1 vol burst", ST.m1_rv_break: "M1 RV breakout",
          ST.m1_quadpower: "M1 quadpower", ST.prev_close_bp: "prior-close bipower", ST.m1_persist: "M1 sign persistence",
-         ST.woodie_break: "Woodie pivot"}
+         ST.woodie_break: "Woodie pivot",
+         ST.kendall: "Kendall trend", ST.regime_filter: "regime filter", ST.change_point: "change point", ST.kalman_slope: "Kalman slope",
+         ST.explosive: "explosive prices", ST.records: "records", ST.pain_ratio: "pain ratio",
+         ST.ordinal: "ordinal patterns", ST.twap_ride: "average-price ride", ST.implied_move: "implied move",
+         ST.overnight_agrees: "overnight break"}
 # the numbers inside each breakout's rule: (+-20%, or a step in minutes)
 NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=5), ST.keltner: dict(ema=0.2, mult=0.2),
            ST.rolling_model: dict(z_in=0.2, train=0.2, lam=0.2, every=5), ST.initial_balance: dict(ib=5),
@@ -88,7 +92,12 @@ NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=
            ST.m1_hurst_trend: dict(win=0.2, h_min=0.1, k=0.2), ST.orb_noise: dict(ib=5, k=0.2),
            ST.m1_gamma_late: dict(fast=0.2, slow=0.2, vr_mult=0.2, k=0.2), ST.m1_rv_break: dict(look=0.2, z_in=0.2),
            ST.m1_quadpower: dict(half=0.2, edge=0.2, k=0.2), ST.prev_close_bp: dict(half=0.2, edge=0.2, k=0.2),
-           ST.m1_persist: dict(half=0.2, edge=0.2, k=0.2)}
+           ST.m1_persist: dict(half=0.2, edge=0.2, k=0.2),
+           ST.kendall: dict(n=0.2, tau=0.2, k=0.2), ST.regime_filter: dict(drift=0.2, stay=0.2, p_in=0.1, k=0.2),  # 0.75 + 20% is 0.9
+           ST.change_point: dict(n_min=0.2, n_max=0.2, t_in=0.2, k=0.2), ST.kalman_slope: dict(a=0.2, b=0.2, t_in=0.2, k=0.2),
+           ST.explosive: dict(n_min=0.2, n_max=0.2, t_in=0.2, k=0.2), ST.records: dict(n=0.2, need=0.2, k=0.2),
+           ST.pain_ratio: dict(ratio=0.2, k=0.2), ST.ordinal: dict(half=0.2, edge=0.2, k=0.2), ST.twap_ride: dict(n=0.2, k=0.2),
+           ST.implied_move: dict(k=0.2)}
 DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_general: dict(lookback=14),
             ST.rolling_model: dict(z_in=1.0, train=252, lam=0.1, every=30), ST.dual_thrust: dict(n=4),
             ST.r_breaker: dict(setup=0.35, brk=0.25), ST.cusum_events: dict(h=0.5), ST.internal_bar_strength: dict(edge=0.2),
@@ -111,7 +120,12 @@ DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_g
             ST.m1_hurst_trend: dict(win=120, h_min=0.54, k=0.6), ST.orb_noise: dict(ib="10:00", k=0.75),
             ST.m1_gamma_late: dict(fast=15, slow=120, vr_mult=1.25, k=0.5), ST.m1_rv_break: dict(look=120, z_in=1.2),
             ST.m1_quadpower: dict(half=30, edge=0.35, k=0.5), ST.prev_close_bp: dict(half=30, edge=0.35, k=0.75),
-            ST.m1_persist: dict(half=30, edge=0.25, k=0.5)}
+            ST.m1_persist: dict(half=30, edge=0.25, k=0.5),
+            ST.kendall: dict(n=60, tau=0.55, k=0.5), ST.regime_filter: dict(drift=0.1, stay=120.0, p_in=0.75, k=0.5),
+            ST.change_point: dict(n_min=20, n_max=240, t_in=2.2, k=0.5), ST.kalman_slope: dict(a=0.1, b=0.02, t_in=0.09, k=0.5),
+            ST.explosive: dict(n_min=12, n_max=78, t_in=0.4, k=0.5), ST.records: dict(n=60, need=8, k=0.5),
+            ST.pain_ratio: dict(ratio=1.5, k=0.5), ST.ordinal: dict(half=30, edge=0.1, k=0.5), ST.twap_ride: dict(n=12, k=0.5),
+            ST.implied_move: dict(k=0.45)}
 PRICES = ("model", "real_calls", "real_calls_and_puts")
 CHECKS = ("nudged", "walk_forward", "shuffle_trades", "shuffle_days", "dsr_luck", "dsr_scorecard")
 SHORT = 9  # of the 12 one-run checks (the last four, at three price levels)
