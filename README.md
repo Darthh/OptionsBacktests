@@ -1,6 +1,6 @@
 # OptionsBacktests
 
-**Can simple rules make money trading same-day (0DTE) QQQ options?** This repository tests 380 strategies minute by minute from January 2020 to November 2026. The ranking compares buy-only strategies by checks passed (20 total, including positive R over the latest two weeks and when every option is sold after 10 minutes), then by cumulative R per slot.
+**Can simple rules make money trading same-day (0DTE) QQQ options?** This repository tests 392 strategies minute by minute from January 2020 to November 2026. The ranking compares buy-only strategies by checks passed (20 total, including positive R over the latest two weeks and when every option is sold after 10 minutes), then by cumulative R per slot.
 
 ![Cumulative R per slot for N356, N369 and N370 under the model, call fit and call and put fit.](docs/assets/top3-equity.png)
 
@@ -12,21 +12,22 @@
   <img src="https://img.shields.io/badge/status-research_only-dca94c" alt="Research only">
 </p>
 
-- **19th check (latest two weeks, Dec 14–25, 2026):** positive R per slot over eight full sessions (the Dec 24 early close and the Dec 25 holiday are not traded). A strategy that fails it cannot enter the top 10. 127 of the 131 fully checked buy-only strategies pass.
-- **20th check (10-minute hold):** the same calls and puts, each sold 10 minutes after it was bought, still make money after costs from January 2020 to November 2026. 47 of 131 pass, most of them barely.
-- **The leaders:** 44 strategies pass `17/20`, led by **N356 (`+384.12R`)** from round 27, then **N369 (`+375.08R`)** and **N370 (`+368.52R`)** from round 28. N371 is #5 and N372 #10.
+- **19th check (latest two weeks, Dec 14–25, 2026):** positive R per slot over eight full sessions (the Dec 24 early close and the Dec 25 holiday are not traded). A strategy that fails it cannot enter the top 10. 139 of the 143 fully checked buy-only strategies pass.
+- **20th check (10-minute hold):** the same calls and puts, each sold 10 minutes after it was bought, still make money after costs from January 2020 to November 2026. 59 of 143 pass, most of them barely.
+- **The leaders:** 56 strategies pass `17/20`, led by **N356 (`+384.12R`)** from round 27, **N369 (`+375.08R`)** and **N370 (`+368.52R`)** from round 28, then **N381 (`+366.71R`)** and **N382 (`+364.68R`)** from round 29. N383, N384, N385 and N386 are in the top 10 too.
+- **Round 29** (`N381`–`N392`) starts from one idea: leveraged funds such as TQQQ must trade with the day's move, measured from yesterday's close, before today's close. That move is a signal in all twelve and a gate on most of their later entries. Nine more new signals stand beside it, from the Random Walk Index to a Gaussian process. All twelve score `15/18` on data to November 2026 (828 of 828 nudges profitable at each price level, walk-forward 54% to 69%). They were committed before December 2026 was looked at, and all twelve then passed both newest checks (`17/20`).
 - **Round 28** (`N369`–`N380`) adds nine signals this repository had not used: a conformal test martingale, an L1 trend filter, the drift burst statistic, directional-change clocks, fair value gaps, a functional forecast, wavelets, a digital option's odds and an echo state network. All twelve score `15/18` on data to November 2026 (656 of 656 nudges profitable at each price level, walk-forward 60% to 81%). They were committed before December 2026 was looked at, and all twelve then passed both newest checks (`17/20`). As in rounds 26 and 27, the same rules with no signal earn as much with deeper drawdowns.
-- **Round 27** (`N356`–`N368`) adds nine signals this repository had not used. Three read the option instead of QQQ's chart (whether straddles have been paying, whether QQQ moves more than the option charges for, whether the pace covers its time value); six read the shape of the path. All thirteen score `15/18` on data to November 2026 (706 of 706 nudges profitable at each price level, walk-forward 64% to 74%). They were committed before December 2026 was looked at. Eleven pass both newest checks; **N356** is #1 and N357 #4. As in round 26, the same rules with no signal earn as much with deeper drawdowns.
-- **Round 26** (`N336`–`N355`) rebuilds 18 signals from public trading repositories. All twenty score `15/18` on data to November 2026 (1,186 of 1,186 nudges profitable at each price level, walk-forward 50.9% to 66.1%). They were committed before December 2026 was looked at; four passed Dec 21–25, and N342 and N343 led under the 19 checks of the time. On 20 checks the best are **N341** (#20) and N349 (#30). The same rules with no signal at all earn about as much, with deeper drawdowns.
-- **Round 25** (`N326`–`N335`) uses 11 new signals taken from trend statistics and signal processing. All ten score `15/18` on data to November 2026 (594 of 594 nudges profitable at each price level, walk-forward 58.1% to 75.8%). They were committed before December 2026 was looked at; one, N332, passed Dec 21–25. On 20 checks the best are **N328** (**#7 overall**) and N329 (#18).
-- **Round 24** (`N316`–`N325`) was screened blind to Dec 2026 using 10 new external quant/academic and microstructure signals (`m1_cmo`, `m1_frama`, `m1_hurst_trend`, `orb_noise`, `m1_gamma_late`, `m1_rv_break`, `m1_quadpower`, `prev_close_bp`, `m1_persist`, `woodie_break`). All 10 scored `15/18` (`586/586` nudges profitable, WFE `57.7%–77.4%`, `shuffle_days <= 4.3%`); **N324** and **N325** are #22 and #26 on 20 checks, **N321** set a new buy-only Sharpe record (`3.10`), and **N317** hit **`+371.61R`** (`16/20`, it fails the 10-minute hold).
-- **Round 23** (`N306`–`N315`) was screened blind to Dec 2026 and added `m1_tsmom_z`, `m1_tripower`, `yz_break`, `m1_downside_ratio`, `m1_er_multi`, and `prior_range_mid_break`. The best on 20 checks is `N306` (#27).
-- **Round 22** (`N296`–`N305`) reached `+346.86R` / SR `3.08` (`N296`), but all 10 missed Dec 21–25. On 20 checks the best is `N305` (#32).
-- **The catalog** holds 380 strategies across 28 rounds. The deflated Sharpe test counts 3,360 trials.
+- **Round 27** (`N356`–`N368`) adds nine signals this repository had not used. Three read the option instead of QQQ's chart (whether straddles have been paying, whether QQQ moves more than the option charges for, whether the pace covers its time value); six read the shape of the path. All thirteen score `15/18` on data to November 2026 (706 of 706 nudges profitable at each price level, walk-forward 64% to 74%). They were committed before December 2026 was looked at. Eleven pass both newest checks; **N356** is #1 and N357 #9. As in round 26, the same rules with no signal earn as much with deeper drawdowns.
+- **Round 26** (`N336`–`N355`) rebuilds 18 signals from public trading repositories. All twenty score `15/18` on data to November 2026 (1,186 of 1,186 nudges profitable at each price level, walk-forward 50.9% to 66.1%). They were committed before December 2026 was looked at; four passed Dec 21–25, and N342 and N343 led under the 19 checks of the time. On 20 checks the best are **N341** (#32) and N349 (#42). The same rules with no signal at all earn about as much, with deeper drawdowns.
+- **Round 25** (`N326`–`N335`) uses 11 new signals taken from trend statistics and signal processing. All ten score `15/18` on data to November 2026 (594 of 594 nudges profitable at each price level, walk-forward 58.1% to 75.8%). They were committed before December 2026 was looked at; one, N332, passed Dec 21–25. On 20 checks the best are **N328** (**#18 overall**) and N329 (#30).
+- **Round 24** (`N316`–`N325`) was screened blind to Dec 2026 using 10 new external quant/academic and microstructure signals (`m1_cmo`, `m1_frama`, `m1_hurst_trend`, `orb_noise`, `m1_gamma_late`, `m1_rv_break`, `m1_quadpower`, `prev_close_bp`, `m1_persist`, `woodie_break`). All 10 scored `15/18` (`586/586` nudges profitable, WFE `57.7%–77.4%`, `shuffle_days <= 4.3%`); **N324** and **N325** are #34 and #38 on 20 checks, **N321** set a new buy-only Sharpe record (`3.10`), and **N317** hit **`+371.61R`** (`16/20`, it fails the 10-minute hold).
+- **Round 23** (`N306`–`N315`) was screened blind to Dec 2026 and added `m1_tsmom_z`, `m1_tripower`, `yz_break`, `m1_downside_ratio`, `m1_er_multi`, and `prior_range_mid_break`. The best on 20 checks is `N306` (#39).
+- **Round 22** (`N296`–`N305`) reached `+346.86R` / SR `3.08` (`N296`), but all 10 missed Dec 21–25. On 20 checks the best is `N305` (#44).
+- **The catalog** holds 392 strategies across 29 rounds. The deflated Sharpe test counts 4,324 trials.
 - **[The ranking](#how-strategies-are-ranked) puts checks passed before R.** Six checks at three sets of option prices, the two-week check and the 10-minute hold make 20.
 - **Only buying counts.** A ranked strategy buys calls and puts and then sells them, nothing else. The 75 strategies that sell an option to open are out of the ranking.
-- **All 131 fully checked strategies pass every check except this repository's own strictest one, at every price level (`15/18` before the two newest checks).**
-- **Long result lists show their top 10 (44 tie at `17/20`).** The full lists are in [`results/`](results), and every strategy's rules are in [`strategies.py`](strategies.py).
+- **All 143 fully checked strategies pass every check except this repository's own strictest one, at every price level (`15/18` before the two newest checks).**
+- **Long result lists show their top 10 (56 tie at `17/20`).** The full lists are in [`results/`](results), and every strategy's rules are in [`strategies.py`](strategies.py).
 
 ## Contents
 
@@ -45,6 +46,7 @@
 - [Round 14: every slot working every day](#round-14-every-slot-working-every-day)
 - [Round 15: checks passed before R](#round-15-checks-passed-before-r)
 - [Round 16: option buying first](#round-16-option-buying-first)
+- [Round 29: where leveraged funds must trade](#round-29-where-leveraged-funds-must-trade)
 - [Round 28: bets, clocks and filters](#round-28-bets-clocks-and-filters)
 - [Round 27: the option itself and the shape of the path](#round-27-the-option-itself-and-the-shape-of-the-path)
 - [Round 26: signals from public repositories](#round-26-signals-from-public-repositories)
@@ -109,35 +111,35 @@ The **model** uses simulated option prices. Most QQQ minute bars are [scaled NAS
 
 ## The top 10
 
-44 of the 131 fully checked buy-only strategies pass **17/20**: five of six checks at each price level, the two weeks of **Dec 14–25, 2026** and the 10-minute hold. The table shows the ten with the highest R. All ten had positive returns in every year including the partial 2026. Sharpe, walk-forward efficiency, drawdown frequencies and both new checks use the call and put fit; the number in brackets is how many trades the two weeks hold.
+56 of the 143 fully checked buy-only strategies pass **17/20**: five of six checks at each price level, the two weeks of **Dec 14–25, 2026** and the 10-minute hold. The table shows the ten with the highest R. All ten had positive returns in every year including the partial 2026. Sharpe, walk-forward efficiency, drawdown frequencies and both new checks use the call and put fit; the number in brackets is how many trades the two weeks hold.
 
 | Rank | Strategy | Checks | Model | Call fit | Call and put fit | Dec 14–25 | 10-minute hold | Sharpe | Walk-forward | Day shuffles past 15% |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | **N356** Path signature, checklist persistence and afternoon bulk flow (−0.25 ITM, 2 slots) | 17/20 | +359.15R | +383.35R | +384.12R | +1.07R (13) | +5.57R | 2.54 | 72.5% | 4.10% |
 | 2 | **N369** Conformal bets, checklist drift burst and afternoon L1 trend (−0.25 ITM, 2 slots) | 17/20 | +351.38R | +373.91R | +375.08R | +0.40R (12) | +4.90R | 2.49 | 79.2% | 4.17% |
 | 3 | **N370** Conformal bets, checklist intrinsic time and afternoon L1 trend (−0.25 ITM, 2 slots) | 17/20 | +344.79R | +367.44R | +368.52R | +0.65R (13) | +4.89R | 2.48 | 71.2% | 3.30% |
-| 4 | **N357** Bayesian change point, checklist arcsine law and afternoon bulk flow (−0.25 ITM, 2 slots) | 17/20 | +339.41R | +362.94R | +363.41R | +0.64R (14) | +2.94R | 2.46 | 69.3% | 4.29% |
-| 5 | **N371** Conformal bets, checklist fair value gaps and afternoon L1 trend (−0.25 ITM, 2 slots) | 17/20 | +336.97R | +359.47R | +360.25R | +2.30R (12) | +1.45R | 2.44 | 71.4% | 2.78% |
-| 6 | **N359** Persistence, checklist straddle momentum and afternoon bulk flow (−0.25 ITM, 2 slots) | 17/20 | +334.96R | +356.94R | +357.36R | +1.46R (14) | +1.95R | 2.79 | 69.5% | 2.59% |
-| 7 | **N328** Explosive prices, checklist Kendall trend and afternoon change point (−0.25 ITM, 2 slots) | 17/20 | +332.35R | +353.65R | +354.66R | +1.64R (12) | +5.32R | 2.44 | 69.4% | 3.63% |
-| 8 | **N360** Persistence, checklist break-even pace and afternoon bulk flow (−0.25 ITM, 2 slots) | 17/20 | +332.20R | +353.41R | +354.59R | +0.91R (12) | +4.41R | 2.73 | 74.1% | 3.67% |
-| 9 | **N361** Bayesian change point, checklist gamma rent and afternoon Bayesian change point (−0.25 ITM, 2 slots) | 17/20 | +329.92R | +352.98R | +353.13R | +0.69R (11) | +0.12R | 2.40 | 66.6% | 3.16% |
-| 10 | **N372** Conformal bets, checklist functional forecast and afternoon L1 trend (−0.25 ITM, 2 slots) | 17/20 | +330.37R | +351.53R | +352.39R | +1.53R (13) | +6.10R | 2.43 | 81.3% | 2.62% |
+| 4 | **N381** Rebalancing flow, Random Walk Index, gated checklist fluctuation exponent and afternoon gated Gaussian process drift (−0.25 ITM, 2 slots) | 17/20 | +343.10R | +365.82R | +366.71R | +0.78R (14) | +2.67R | 2.79 | 58.8% | 3.01% |
+| 5 | **N382** Rebalancing flow, kernel line, checklist day's body and afternoon gated Gaussian process drift (−0.25 ITM, 2 slots) | 17/20 | +340.77R | +363.57R | +364.68R | +0.12R (14) | +8.92R | 2.73 | 62.6% | 4.25% |
+| 6 | **N383** Rebalancing flow, long memory, gated checklist fluctuation exponent and noon gated Random Walk Index (−0.25 ITM, 2 slots) | 17/20 | +341.59R | +363.25R | +364.16R | +1.39R (15) | +3.11R | 2.77 | 53.9% | 4.16% |
+| 7 | **N384** Rebalancing flow, kernel line, gated checklist fluctuation exponent and afternoon rebalancing flow (−0.25 ITM, 2 slots) | 17/20 | +341.54R | +362.45R | +363.65R | +0.53R (13) | +0.24R | 2.83 | 66.4% | 2.53% |
+| 8 | **N385** Rebalancing flow, variance clock, gated checklist fluctuation exponent and noon gated Random Walk Index (−0.25 ITM, 2 slots) | 17/20 | +342.24R | +362.92R | +363.62R | +1.65R (14) | +0.22R | 2.87 | 57.9% | 3.73% |
+| 9 | **N357** Bayesian change point, checklist arcsine law and afternoon bulk flow (−0.25 ITM, 2 slots) | 17/20 | +339.41R | +362.94R | +363.41R | +0.64R (14) | +2.94R | 2.46 | 69.3% | 4.29% |
+| 10 | **N386** Rebalancing flow, long memory, checklist fluctuation exponent and afternoon gated Gaussian process drift (−0.25 ITM, 2 slots) | 17/20 | +338.31R | +360.55R | +361.32R | +1.43R (15) | +3.98R | 2.77 | 59.0% | 4.11% |
 
 The five with the highest R that fail one or both new checks, then the top five of 29 December, before the 10-minute hold counted (call and put fit). Only N318, N322, N358 and N365 fail the two weeks:
 
 | Full rank | Strategy | Checks | Model | Call fit | Call and put fit | Dec 14–25 | 10-minute hold | Sharpe |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 45 | **N317** M1 Chande momentum, checklist M1 sign persistence, afternoon Hurst and Woodie pivots (−0.25 ITM) | 16/20 | +350.46R | +371.55R | +371.61R | +2.80R (13) | −11.50R | 2.82 |
-| 131 | **N322** M1 Hurst persistence, checklist noise break, afternoon round strikes and noise break (−0.25 ITM) | 15/20 | +350.05R | +368.74R | +368.59R | −0.28R (15) | −1.67R | 2.63 |
-| 46 | **N358** Persistence, checklist singular spectrum and afternoon bulk flow (−0.25 ITM) | 16/20 | +339.78R | +362.51R | +363.18R | −0.25R (13) | +0.18R | 2.72 |
-| 47 | **N316** Prior-close M1 bipower, checklist M1 RV breakout, afternoon Hurst and M1 sign persistence (−0.25 ITM) | 16/20 | +340.46R | +361.13R | +361.62R | +1.28R (13) | −1.03R | 2.97 |
-| 48 | **N327** Overnight break, regime filter, checklist explosive prices, afternoon implied move and change point (−0.25 ITM) | 16/20 | +334.28R | +354.86R | +355.43R | +1.72R (19) | −6.75R | 2.69 |
-| 62 | **N342** Ehlers precision trend, checklist time irreversibility and afternoon Kaufman average (−0.25 ITM) | 16/20 | +315.22R | +336.05R | +336.87R | +2.13R (11) | −7.12R | 2.48 |
-| 63 | **N343** One-minute break, checklist rising channel and afternoon time irreversibility (−0.25 ITM) | 16/20 | +313.67R | +336.06R | +336.21R | +2.95R (12) | −7.68R | 2.46 |
-| 70 | **N332** Overnight break, checklist pain ratio, afternoon change point and records (−0.25 ITM) | 16/20 | +305.79R | +324.47R | +325.05R | +1.38R (10) | −3.83R | 2.69 |
-| 72 | **N323** Four timeframes, checklist M1 sign persistence, afternoon round strikes and noise break (−0.25 ITM) | 16/20 | +306.41R | +323.73R | +323.01R | +2.14R (15) | −4.74R | 2.54 |
-| 81 | **N350** Time irreversibility, checklist low entropy and afternoon Kaufman average (−0.25 ITM) | 16/20 | +292.16R | +312.76R | +313.37R | +2.80R (9) | −4.02R | 2.22 |
+| 57 | **N317** M1 Chande momentum, checklist M1 sign persistence, afternoon Hurst and Woodie pivots (−0.25 ITM) | 16/20 | +350.46R | +371.55R | +371.61R | +2.80R (13) | −11.50R | 2.82 |
+| 143 | **N322** M1 Hurst persistence, checklist noise break, afternoon round strikes and noise break (−0.25 ITM) | 15/20 | +350.05R | +368.74R | +368.59R | −0.28R (15) | −1.67R | 2.63 |
+| 58 | **N358** Persistence, checklist singular spectrum and afternoon bulk flow (−0.25 ITM) | 16/20 | +339.78R | +362.51R | +363.18R | −0.25R (13) | +0.18R | 2.72 |
+| 59 | **N316** Prior-close M1 bipower, checklist M1 RV breakout, afternoon Hurst and M1 sign persistence (−0.25 ITM) | 16/20 | +340.46R | +361.13R | +361.62R | +1.28R (13) | −1.03R | 2.97 |
+| 60 | **N327** Overnight break, regime filter, checklist explosive prices, afternoon implied move and change point (−0.25 ITM) | 16/20 | +334.28R | +354.86R | +355.43R | +1.72R (19) | −6.75R | 2.69 |
+| 74 | **N342** Ehlers precision trend, checklist time irreversibility and afternoon Kaufman average (−0.25 ITM) | 16/20 | +315.22R | +336.05R | +336.87R | +2.13R (11) | −7.12R | 2.48 |
+| 75 | **N343** One-minute break, checklist rising channel and afternoon time irreversibility (−0.25 ITM) | 16/20 | +313.67R | +336.06R | +336.21R | +2.95R (12) | −7.68R | 2.46 |
+| 82 | **N332** Overnight break, checklist pain ratio, afternoon change point and records (−0.25 ITM) | 16/20 | +305.79R | +324.47R | +325.05R | +1.38R (10) | −3.83R | 2.69 |
+| 84 | **N323** Four timeframes, checklist M1 sign persistence, afternoon round strikes and noise break (−0.25 ITM) | 16/20 | +306.41R | +323.73R | +323.01R | +2.14R (15) | −4.74R | 2.54 |
+| 93 | **N350** Time irreversibility, checklist low entropy and afternoon Kaufman average (−0.25 ITM) | 16/20 | +292.16R | +312.76R | +313.37R | +2.80R (9) | −4.02R | 2.22 |
 
 Returns are per slot. A higher return alone cannot displace a strategy that passes more checks, and failing the two weeks excludes a strategy from the top 10. See the [full ranking](results/recheck.json).
 
@@ -148,10 +150,21 @@ Returns are per slot. A higher return alone cannot displace a strategy that pass
 - **Slots are shared in the newest strategies.** Several rules compete for them, first come first served, so no more options are open than there are slots.
 - **"In trends"** means the rule may only buy while the Choppiness Index of the last 14 candles is under 38.2, its usual line for a trending market (round 18).
 - **"On the checklist"** means the rule may only buy while two or three of four things favour the trade (round 19): a trending market as above, an opening gap its way, yesterday's close on its side of the 20-session average, and a session no more volatile so far than VXN priced.
-- **Afternoon versions** of a rule only enter from 13:00. Most breakouts earned 1.3 to 2.8 times as much a trade then as from 10:00 to 11:00.
+- **"Gated"** means the rule may only buy while QQQ's move since yesterday's close already points the trade's way by 0.3 of a daily standard deviation, so that leveraged funds will have to trade the same way before today's close (round 29).
+- **Afternoon versions** of a rule only enter from 13:00, and **noon** ones from 12:00. Most breakouts earned 1.3 to 2.8 times as much a trade then as from 10:00 to 11:00.
 
 | Rule | Buys when | Sells when |
 | --- | --- | --- |
+| Rebalancing flow | The move since yesterday's close is over 0.6 of a daily standard deviation, so leveraged funds must buy (sell, for puts) before today's close, and the price is half a noise area from the open the same way | At the exit time |
+| Random Walk Index | The largest climb of the last 2 to 64 candles is over 1.6 times what a random walk covers in that time, and larger than the largest fall (the mirror for puts), half a noise area from the open the same way | At the exit time |
+| Kernel line | A smooth average of past closes, popular on TradingView, climbs by over 0.15 average candle ranges a candle (falls for puts), half a noise area from the open the same way | At the exit time |
+| Long memory | The price differenced 0.4 times, which lets old minutes fade slowly, is over 1.1 standard deviations up (down for puts), half a noise area from the open the same way | At the exit time |
+| Variance clock | On a clock that runs faster when QQQ moves more, the last 0.15 of a day's variance carried the price over one standard deviation, and it is half a noise area from the open the same way | At the exit time |
+| Gaussian process drift | A smooth drift fitted to the last 90 minutes, with its size and memory chosen by likelihood, is expected to go on for half an hour by over 0.1 of its uncertainty, half a noise area from the open the same way | At the exit time |
+| One-touch odds | At the option's own volatility, the chance of a new high for the day before 15:30 (a low for puts) is over 80%, and the price is half a noise area from the open | At the exit time |
+| DeMark setup | Five or more candles in a row closed above the close four candles earlier (below for puts), half a noise area from the open the same way | At the exit time |
+| Fluctuation exponent | Detrended fluctuation analysis of the last four hours gives an exponent over 0.55, so moves go on for longer than a random walk's, and the price is half a noise area from the open | At the exit time |
+| Day's body | The move since the open is over 70% of the day's range so far (WorldQuant's Alpha #101), half a noise area from the open the same way | At the exit time |
 | Conformal bets | A bettor wagers that one-minute returns have shifted up against the 390 before them, using only their ranks, and another that they have shifted down. One is ahead by 0.25 in logs, and the price is half a noise area from the open the same way | At the exit time |
 | L1 trend | The session's price is fitted with straight lines and as few bends as a penalty allows. The last line climbs by over 0.1 standard deviations a minute (falls for puts), half a noise area from the open the same way | At the exit time |
 | Drift burst | The drift of about the last half hour, over the session's noise, passes 0.75, and the price is half a noise area from the open the same way | At the exit time |
@@ -305,14 +318,14 @@ For each year, select the highest-return setting over the prior three years and 
 - **Contract availability.** The backtest assumes a same-day contract every session. Cboe added [Monday and Wednesday QQQ expirations in 2021](https://cdn.cboe.com/resources/product_update/2021/Cboe-Exchanges-to-List-Monday-and-Wednesday-Expiring-Weekly-Options-on-QQQ.pdf) and announced [Tuesday and Thursday expirations in November 2022](https://cdn.cboe.com/resources/product_update/2022/Update-Cboe-Options-to-List-SPY-and-QQQ-Tuesday-and-Thursday-Expiring-Weekly-Options.pdf). The full-period ranking therefore includes hypothetical trades. The comparison from January 2023 uses the same model over 960 sessions after the rollout. Neither sample verifies individual contract listings or live fills.
 - **Selection bias.** All 1,708 sessions through November 2026 were available during the search. The walk-forward test retunes parameters in historical order, but the choice of strategies still used the whole period.
 - **The model's options are a little cheap.** Buying a call or a put by coin flip every session at 10:00, 11:00 or 13:00 makes +0.05R to +0.08R a trade under the call and put fit (12 seeds, 1,707 sessions), which real option buyers should not expect. At the strategies' own entries a coin flip keeps 42% (N356), 45% (N369) and 42% (N370) of their R. Only the rest comes from picking the direction. With volatility 20% higher, N369 makes +162.6R of its +351.4R on the model.
-- **The signals are not where the money comes from.** Round 26 ran the shared rules with no signal at all: buy once QQQ is half a noise area from the open on a trending tape, hold to 15:30. That made +369.77R at the leaders' strike. The signals make the drawdowns smaller, not the return larger. Rounds 27 and 28 found the same: N356 without its lead signal makes +387.90R, and N369 without its own +375.47R ([round 28](#round-28-bets-clocks-and-filters)).
+- **The signals are not where the money comes from.** Round 26 ran the shared rules with no signal at all: buy once QQQ is half a noise area from the open on a trending tape, hold to 15:30. That made +369.77R at the leaders' strike. The signals make the drawdowns smaller, not the return larger. Rounds 27 and 28 found the same: N356 without its lead signal makes +387.90R, and N369 without its own +375.47R ([round 28](#round-28-bets-clocks-and-filters)). In round 29 one of N381's four signals adds return, and with no signal for the rebalancing flow it would make +387.8R ([round 29](#round-29-where-leveraged-funds-must-trade)).
 - **The order at the top means little.** N356 leads N369 by +9.0R; resampling weeks gives −29R to +47R (95% of cases).
-- **The 19th check hardly filters.** It lets 127 of 131 through, mostly for one day: December 17 made +2.47R for each of the top three, more than the two weeks did. All of December 1–29 comes to +0.15R (N356, 25 trades), +0.62R (N369, 20) and +0.61R (N370, 22), close to nothing.
+- **The 19th check hardly filters.** It lets 139 of 143 through, mostly for one day: December 17 made +2.47R for each of the top three, more than the two weeks did. All of December 1–29 comes to +0.15R (N356, 25 trades), +0.62R (N369, 20) and +0.61R (N370, 22), close to nothing.
 - **One day in 2024 carries weight too.** April 4, 2024 made +33.1R for each of the top three, the same two trades. Without it they stand at +351.1R, +342.0R and +335.5R.
 - **The 20th check is close to a coin toss.** After 10 minutes N356 has made +5.57R per slot in seven years, or +0.005R a trade. Resampling its days gives −12R to +23R (90% of cases), above zero in 70%. For N369 it is 68% and for N370 69%. The money comes from holding for hours.
 - **The shuffle check is close on the model.** With whole days shuffled, N356 falls past 15% in 4.70% of orders and N369 in 4.74%; the limit is 5%.
 - **Slower returns.** From May 2025 through November 2026, the leaders earned +22.73R (N356), +34.81R (N369) and +29.35R (N370) per slot under the call and put fit. N356 once waited 319 days for a new high, N369 and N370 210.
-- **Common exposure.** Daily returns among the top 10 correlate at 0.90 to 0.99 under the call and put fit, so ten names are close to one bet. Removing the best 5% of trades cuts most of the gains.
+- **Common exposure.** Daily returns among the top 10 correlate at 0.79 to 0.99 under the call and put fit, so ten names are close to one bet. Removing the best 5% of trades cuts most of the gains.
 
 ## The put prices
 
@@ -339,8 +352,8 @@ The same six checks run at every price level (18), plus the latest two weeks (**
 | Walk-forward | Next-year annualised returns reach 50% of training returns | 72.5% | 79.2% | 71.2% |
 | Shuffled trades | At most 5% of 20,000 reshuffles exceed 15% drawdown | 0.03% | 0.03% | 0.03% |
 | Shuffled days | Same limit, keeping trades on each day together | 4.10% | 4.17% | 3.30% |
-| Deflated Sharpe against luck | Probability at least 0.95 against the expected best of 3,360 trials under the null | 1.000 | 1.000 | 1.000 |
-| Deflated Sharpe against the catalog | Probability at least 0.95 using the spread of all 380 strategies’ 2024 Sharpe ratios | 0.001 (fail) | 0.001 (fail) | 0.001 (fail) |
+| Deflated Sharpe against luck | Probability at least 0.95 against the expected best of 4,324 trials under the null | 1.000 | 1.000 | 1.000 |
+| Deflated Sharpe against the catalog | Probability at least 0.95 using the spread of all 392 strategies’ 2024 Sharpe ratios | 0.001 (fail) | 0.001 (fail) | 0.001 (fail) |
 | **Latest two weeks (19th check)** | Positive R per slot over Dec 14–25, 2026 (required for top 10) | **+1.07R (pass)** | **+0.40R (pass)** | **+0.65R (pass)** |
 | **10-minute hold (20th check)** | Positive R per slot when every option is sold 10 minutes after it was bought | **+5.57R (pass)** | **+4.90R (pass)** | **+4.89R (pass)** |
 
@@ -348,7 +361,7 @@ The shuffle checks compound each trade’s return. With two slots, each option r
 
 ## Every check on the top 10
 
-All 305 buy-only strategies received four initial checks at each price level. The 131 that passed at least 9 of 12 qualified for the full tests. Of those 131, **127** earned positive R per slot over Dec 14–25, 2026, **47** make money when every option is sold after 10 minutes, and **44** reach `17/20`. For reproducibility, the [results file](results/recheck.json) records every qualifying strategy’s parameter changes, walk-forward years, both shuffle distributions’ 95th percentiles, and the results of both new checks.
+All 317 buy-only strategies received four initial checks at each price level. The 143 that passed at least 9 of 12 qualified for the full tests. Of those 143, **139** earned positive R per slot over Dec 14–25, 2026, **59** make money when every option is sold after 10 minutes, and **56** reach `17/20`. For reproducibility, the [results file](results/recheck.json) records every qualifying strategy’s parameter changes, walk-forward years, both shuffle distributions’ 95th percentiles, and the results of both new checks.
 
 **Model**
 
@@ -357,13 +370,13 @@ All 305 buy-only strategies received four initial checks at each price level. Th
 | **N356** | +359.15R | 52 of 52 | 71.8% | 0.03% | 4.70% | 1.000 / 0.000 | 5/6 |
 | **N369** | +351.38R | 54 of 54 | 78.6% | 0.03% | 4.74% | 1.000 / 0.000 | 5/6 |
 | **N370** | +344.79R | 52 of 52 | 74.5% | 0.03% | 3.84% | 1.000 / 0.000 | 5/6 |
-| **N357** | +339.41R | 52 of 52 | 68.6% | 0.08% | 4.81% | 1.000 / 0.000 | 5/6 |
-| **N371** | +336.97R | 50 of 50 | 70.5% | 0.05% | 3.18% | 1.000 / 0.000 | 5/6 |
-| **N359** | +334.96R | 52 of 52 | 68.6% | 0.03% | 2.99% | 1.000 / 0.003 | 5/6 |
-| **N328** | +332.35R | 56 of 56 | 68.4% | 0.06% | 4.12% | 0.999 / 0.000 | 5/6 |
-| **N360** | +332.20R | 50 of 50 | 73.6% | 0.03% | 4.27% | 1.000 / 0.002 | 5/6 |
-| **N361** | +329.92R | 56 of 56 | 65.5% | 0.09% | 3.69% | 0.999 / 0.000 | 5/6 |
-| **N372** | +330.37R | 54 of 54 | 80.8% | 0.03% | 2.98% | 0.999 / 0.000 | 5/6 |
+| **N381** | +343.10R | 72 of 72 | 57.4% | 0.03% | 3.52% | 1.000 / 0.002 | 5/6 |
+| **N382** | +340.77R | 70 of 70 | 61.5% | 0.05% | 4.96% | 1.000 / 0.001 | 5/6 |
+| **N383** | +341.59R | 72 of 72 | 59.4% | 0.03% | 4.66% | 1.000 / 0.002 | 5/6 |
+| **N384** | +341.54R | 68 of 68 | 65.4% | 0.03% | 2.99% | 1.000 / 0.003 | 5/6 |
+| **N385** | +342.24R | 70 of 70 | 59.0% | 0.03% | 4.19% | 1.000 / 0.006 | 5/6 |
+| **N357** | +339.41R | 52 of 52 | 68.6% | 0.08% | 4.81% | 0.999 / 0.000 | 5/6 |
+| **N386** | +338.31R | 72 of 72 | 57.8% | 0.01% | 4.73% | 1.000 / 0.002 | 5/6 |
 
 **Call fit**
 
@@ -372,13 +385,13 @@ All 305 buy-only strategies received four initial checks at each price level. Th
 | **N356** | +383.35R | 52 of 52 | 72.6% | 0.02% | 3.86% | 1.000 / 0.001 | 5/6 |
 | **N369** | +373.91R | 54 of 54 | 79.2% | 0.02% | 3.96% | 1.000 / 0.001 | 5/6 |
 | **N370** | +367.44R | 52 of 52 | 71.1% | 0.01% | 3.08% | 1.000 / 0.001 | 5/6 |
+| **N381** | +365.82R | 72 of 72 | 58.8% | 0.03% | 2.82% | 1.000 / 0.005 | 5/6 |
+| **N382** | +363.57R | 70 of 70 | 61.2% | 0.03% | 4.05% | 1.000 / 0.003 | 5/6 |
+| **N383** | +363.25R | 72 of 72 | 56.6% | 0.01% | 3.96% | 1.000 / 0.005 | 5/6 |
+| **N384** | +362.45R | 68 of 68 | 66.4% | 0.02% | 2.42% | 1.000 / 0.008 | 5/6 |
+| **N385** | +362.92R | 70 of 70 | 57.9% | 0.02% | 3.54% | 1.000 / 0.014 | 5/6 |
 | **N357** | +362.94R | 52 of 52 | 69.4% | 0.07% | 3.94% | 1.000 / 0.001 | 5/6 |
-| **N371** | +359.47R | 50 of 50 | 71.4% | 0.03% | 2.53% | 1.000 / 0.000 | 5/6 |
-| **N359** | +356.94R | 52 of 52 | 69.5% | 0.02% | 2.38% | 1.000 / 0.008 | 5/6 |
-| **N328** | +353.65R | 56 of 56 | 69.4% | 0.03% | 3.35% | 1.000 / 0.001 | 5/6 |
-| **N360** | +353.41R | 50 of 50 | 74.1% | 0.02% | 3.41% | 1.000 / 0.004 | 5/6 |
-| **N361** | +352.98R | 56 of 56 | 66.5% | 0.07% | 2.86% | 1.000 / 0.000 | 5/6 |
-| **N372** | +351.53R | 54 of 54 | 81.3% | 0.02% | 2.44% | 1.000 / 0.000 | 5/6 |
+| **N386** | +360.55R | 72 of 72 | 59.0% | 0.00% | 3.84% | 1.000 / 0.005 | 5/6 |
 
 **Call and put fit (includes the 19th and 20th checks)**
 
@@ -387,27 +400,27 @@ All 305 buy-only strategies received four initial checks at each price level. Th
 | **N356** | +384.12R | 52 of 52 | 72.5% | 0.03% | 4.10% | 1.000 / 0.001 | +1.07R (13) | +5.57R | 7/8 (17/20) |
 | **N369** | +375.08R | 54 of 54 | 79.2% | 0.03% | 4.17% | 1.000 / 0.001 | +0.40R (12) | +4.90R | 7/8 (17/20) |
 | **N370** | +368.52R | 52 of 52 | 71.2% | 0.03% | 3.30% | 1.000 / 0.001 | +0.65R (13) | +4.89R | 7/8 (17/20) |
-| **N357** | +363.41R | 52 of 52 | 69.3% | 0.07% | 4.29% | 1.000 / 0.001 | +0.64R (14) | +2.94R | 7/8 (17/20) |
-| **N371** | +360.25R | 50 of 50 | 71.4% | 0.04% | 2.78% | 1.000 / 0.000 | +2.30R (12) | +1.45R | 7/8 (17/20) |
-| **N359** | +357.36R | 52 of 52 | 69.5% | 0.03% | 2.59% | 1.000 / 0.007 | +1.46R (14) | +1.95R | 7/8 (17/20) |
-| **N328** | +354.66R | 56 of 56 | 69.4% | 0.03% | 3.63% | 0.999 / 0.000 | +1.64R (12) | +5.32R | 7/8 (17/20) |
-| **N360** | +354.59R | 50 of 50 | 74.1% | 0.02% | 3.67% | 1.000 / 0.004 | +0.91R (12) | +4.41R | 7/8 (17/20) |
-| **N361** | +353.13R | 56 of 56 | 66.6% | 0.07% | 3.16% | 0.999 / 0.000 | +0.69R (11) | +0.12R | 7/8 (17/20) |
-| **N372** | +352.39R | 54 of 54 | 81.3% | 0.03% | 2.62% | 0.999 / 0.000 | +1.53R (13) | +6.10R | 7/8 (17/20) |
+| **N381** | +366.71R | 72 of 72 | 58.8% | 0.03% | 3.01% | 1.000 / 0.005 | +0.78R (14) | +2.67R | 7/8 (17/20) |
+| **N382** | +364.68R | 70 of 70 | 62.6% | 0.03% | 4.25% | 1.000 / 0.003 | +0.12R (14) | +8.92R | 7/8 (17/20) |
+| **N383** | +364.16R | 72 of 72 | 53.9% | 0.02% | 4.16% | 1.000 / 0.004 | +1.39R (15) | +3.11R | 7/8 (17/20) |
+| **N384** | +363.65R | 68 of 68 | 66.4% | 0.02% | 2.53% | 1.000 / 0.007 | +0.53R (13) | +0.24R | 7/8 (17/20) |
+| **N385** | +363.62R | 70 of 70 | 57.9% | 0.03% | 3.73% | 1.000 / 0.013 | +1.65R (14) | +0.22R | 7/8 (17/20) |
+| **N357** | +363.41R | 52 of 52 | 69.3% | 0.07% | 4.29% | 1.000 / 0.000 | +0.64R (14) | +2.94R | 7/8 (17/20) |
+| **N386** | +361.32R | 72 of 72 | 59.0% | 0.00% | 4.11% | 1.000 / 0.004 | +1.43R (15) | +3.98R | 7/8 (17/20) |
 
 - **Six later sessions.** The December 1–8, 2026 data was excluded from selection. Under the call and put fit, 17 of 47 fully checked strategies lost money, with returns ranging from −0.95R to +1.36R per slot. Six days cannot establish an edge.
-- **Counting every grid row as another try** brings the total to 59,007. Under the call and put fit, all 10 of the top 10 still pass the luck threshold.
+- **Counting every grid row as another try** brings the total to 62,887. Under the call and put fit, all 10 of the top 10 still pass the luck threshold.
 
 ## The quant scorecard
 
-[`scorecard.py`](scorecard.py) covers nine earlier entries and all 220 strategies from round 10 onward (229 in all), from January 2020 to November 2026, and writes [`results/scorecard.json`](results/scorecard.json). In detail:
+[`scorecard.py`](scorecard.py) covers nine earlier entries and all 232 strategies from round 10 onward (241 in all), from January 2020 to November 2026, and writes [`results/scorecard.json`](results/scorecard.json). In detail:
 
 | Test | Pass when |
 | --- | --- |
-| 1. Parameter sensitivity | The 8 settings next to the chosen one on its two main parameters: 7 or 8 of them make money. Keltner strategies: channel EMA ×0.8 / ×1 / ×1.2 × band −0.25 / 0 / +0.25 ATR. Strangles: strike −0.25 / 0 / +0.25 expected moves × buy-back stop −0.25 / 0 / +0.25 × the credit. Rounds 12–28 and mixes holding pivot, z-score or Alpha158 breakouts: strike × first entry −15 / 0 / +15 minutes, on every member. |
+| 1. Parameter sensitivity | The 8 settings next to the chosen one on its two main parameters: 7 or 8 of them make money. Keltner strategies: channel EMA ×0.8 / ×1 / ×1.2 × band −0.25 / 0 / +0.25 ATR. Strangles: strike −0.25 / 0 / +0.25 expected moves × buy-back stop −0.25 / 0 / +0.25 × the credit. Rounds 12–29 and mixes holding pivot, z-score or Alpha158 breakouts: strike × first entry −15 / 0 / +15 minutes, on every member. |
 | 2. Walk-forward efficiency | Tune on 3 years (the best of the 243 neighbouring settings), trade the next, unseen year, for 2023–2026. R a year unseen ÷ R a year tuned is 50% or more. |
 | 3. Monte Carlo reshuffle | The same trades in 20,000 random orders, at 1% of the account per option slot (so 1/3% an option when three can be open): at most 1 in 20 orders falls past a 15% drawdown (15R a slot). |
-| 4. Deflated Sharpe ratio | At least 0.95, using the dispersion of all 380 strategies’ 2024 Sharpe ratios. The 3,360 trials include 20 original strategies, 2,987 logged variants and 353 strategies added after Round 2. The seven Round 2 picks are already in the logged variants. |
+| 4. Deflated Sharpe ratio | At least 0.95, using the dispersion of all 392 strategies’ 2024 Sharpe ratios. The 4,324 trials include 20 original strategies, 3,939 logged variants and 365 strategies added after Round 2. The seven Round 2 picks are already in the logged variants. |
 
 <p align="center">
   <img src="docs/assets/scorecard.png" alt="Sharpe ratios under the call fit for the ten highest-ranked buy-only strategies" width="900">
@@ -441,9 +454,9 @@ The ten strategies with the most R per slot on the model outside the ones that p
 
 All ten pass the first two tests and fail the last two, on the model and at real prices alike (at real prices they make slightly more, because the model priced near-the-money calls about 6% dearer than the market):
 - **The reshuffle fails on sizing, not edge.** Their worst 1 in 20 drawdowns are 41.5R to 48.4R a slot, so the 15% limit would hold at about 0.3% of the account a trade.
-- **The deflated Sharpe fails.** Sharpe ratios of 1.85 to 2.00 are what the luckiest of 3,360 tries with no edge would show.
+- **The deflated Sharpe fails.** Sharpe ratios of 1.85 to 2.00 are what the luckiest of 4,324 tries with no edge would show.
 
-The round reports below show historical rankings and trial counts. Rounds 22–26 show the 19 checks of the time, with Dec 21–25 alone as the 19th; the tables above and rounds 27 and 28 show the current 20, with round 27's ranks as they stood then. The [current scorecard](results/scorecard.json) recalculates the deflated Sharpe probabilities with the enlarged catalog.
+The round reports below show historical rankings and trial counts. Rounds 22–26 show the 19 checks of the time, with Dec 21–25 alone as the 19th; the tables above and rounds 27 to 29 show the current 20, with the ranks of rounds 27 and 28 as they stood then. The [current scorecard](results/scorecard.json) recalculates the deflated Sharpe probabilities with the enlarged catalog.
 
 ### Round 10: ten strategies built for the scorecard, on the model
 
@@ -678,6 +691,66 @@ What did not work:
 - **Failed a check:** z-score, Dual Thrust, afternoon Camarilla and the overnight range on three slots made +254R but kept only 45% of its tuned return on unseen years. It was the first N243; the simplest mix of the round, with the best walk-forward of the nine compared, took its place.
 - **Next to nothing:** five-session highs and lows, and the intraday half of the overnight tug of war (Lou, Polk and Skouras).
 - **Stopping for the day after a loss** would have cost R: re-entries are among the better trades.
+
+## Round 29: where leveraged funds must trade
+
+Twelve more strategies, all buying only. **952 variants** (`Q3964`–`Q4915`) were logged, all on January 2020 – November 2026. Fourteen signals this repository had not used each got one threshold, set by how often it fires (on for 25% to 46% of the slots) and never changed after its profit was seen. The list follows a rule: signals of this round only, at most 5% of 20,000 whole-day shuffles past 15% at all three price levels, a profit when sold after 10 minutes, highest R first, a second lead at most three times and no pair of second lead and checklist signal twice. They were committed before any December 2026 result was computed, and December was then run once. Five controls came after (`Q4916`–`Q4920`); they count as tries from the next round on.
+
+Funds such as TQQQ and SQQQ promise a multiple of each day's return, so before the close they must buy after a rise and sell after a fall, in proportion to the move **since yesterday's close**. Every strategy of the round uses that move, as a signal and mostly as a gate too.
+
+| Signal | Where it comes from |
+| --- | --- |
+| Rebalancing flow | Cheng & Madhavan (2009); [the Federal Reserve](https://www.federalreserve.gov/pubs/feds/2013/201348/201348pap.pdf) finds that it moves prices in the last hour |
+| Random Walk Index | Poulos (1991) |
+| Kernel line | [jdehorty's](https://www.tradingview.com/script/AWNvbPRM-Nadaraya-Watson-Rational-Quadratic-Kernel-Non-Repainting/) Nadaraya–Watson line, a popular TradingView trend filter |
+| Long memory | Fractional differencing, Hosking (1981) and López de Prado (2018) |
+| Variance clock | Dubins & Schwarz (1965): on the clock of its own variance, a price is a random walk |
+| Gaussian process drift | Rasmussen & Williams (2006) |
+| One-touch odds | The price of a one-touch option at the day's high or low, by the reflection principle |
+| DeMark setup | DeMark (1994), read as a trend rather than an end |
+| Fluctuation exponent | Detrended fluctuation analysis, Peng et al. (1994) |
+| Day's body | Alpha #101 of [*101 Formulaic Alphas*](https://arxiv.org/abs/1601.00991), Kakushadze (2016) |
+
+| Strategy | Trial | Rank | Checks | Model | Call fit | Call & put fit | Dec 14–25 | 10-minute hold | Sharpe |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **N381** Rebalancing flow, Random Walk Index, gated checklist fluctuation exponent and afternoon gated Gaussian process drift | Q4830 | 4 | 17/20 | +343.10R | +365.82R | +366.71R | +0.78R (14) | +2.67R | 2.79 |
+| **N382** Rebalancing flow, kernel line, checklist day's body and afternoon gated Gaussian process drift | Q4825 | 5 | 17/20 | +340.77R | +363.57R | +364.68R | +0.12R (14) | +8.92R | 2.73 |
+| **N383** Rebalancing flow, long memory, gated checklist fluctuation exponent and noon gated Random Walk Index | Q4898 | 6 | 17/20 | +341.59R | +363.25R | +364.16R | +1.39R (15) | +3.11R | 2.77 |
+| **N384** Rebalancing flow, kernel line, gated checklist fluctuation exponent and afternoon rebalancing flow | Q4819 | 7 | 17/20 | +341.54R | +362.45R | +363.65R | +0.53R (13) | +0.24R | 2.83 |
+| **N385** Rebalancing flow, variance clock, gated checklist fluctuation exponent and noon gated Random Walk Index | Q4883 | 8 | 17/20 | +342.24R | +362.92R | +363.62R | +1.65R (14) | +0.22R | 2.87 |
+| **N386** Rebalancing flow, long memory, checklist fluctuation exponent and afternoon gated Gaussian process drift | Q4901 | 10 | 17/20 | +338.31R | +360.55R | +361.32R | +1.43R (15) | +3.98R | 2.77 |
+| **N387** Rebalancing flow, one-touch odds, gated checklist fluctuation exponent and afternoon gated Gaussian process drift | Q4866 | 13 | 17/20 | +334.01R | +355.99R | +356.58R | +0.78R (14) | +2.78R | 2.83 |
+| **N388** Rebalancing flow, Random Walk Index, checklist day's body and afternoon gated Gaussian process drift | Q4836 | 14 | 17/20 | +332.58R | +354.98R | +356.12R | +0.12R (14) | +10.46R | 2.70 |
+| **N389** Rebalancing flow, Gaussian process drift, gated checklist fluctuation exponent and afternoon rebalancing flow | Q4857 | 15 | 17/20 | +334.62R | +354.82R | +355.97R | +0.77R (12) | +1.13R | 2.79 |
+| **N390** Rebalancing flow, DeMark setup, checklist day's body and afternoon gated Gaussian process drift | Q4849 | 16 | 17/20 | +332.77R | +354.56R | +355.52R | +0.12R (14) | +9.79R | 2.69 |
+| **N391** Rebalancing flow, DeMark setup, gated checklist fluctuation exponent and afternoon rebalancing flow | Q4843 | 17 | 17/20 | +334.35R | +354.44R | +355.47R | +0.53R (13) | +0.16R | 2.79 |
+| **N392** Rebalancing flow, variance clock, checklist fluctuation exponent and afternoon rebalancing flow | Q4890 | 26 | 17/20 | +330.52R | +349.68R | +350.67R | +1.44R (13) | +1.96R | 2.84 |
+
+- **The move since yesterday's close is the steadiest filter found so far.** Alone on trending tapes it makes +270.4R on one slot with 0.8% of whole-day shuffles past 15% on the model. Round 28's best lead made +345.7R with 8.6%.
+- **As a gate it tames the afternoon.** Asking for half that move before an afternoon entry takes 60% to 80% off the shuffles past 15% for most signals, for 4% to 24% of their R. The Random Walk Index goes from 35.0% and +287.8R to 7.1% and +241.6R.
+- **The signals still buy steadiness more than return.** Here each part of N381 in turn gives up its signal and keeps its gate:
+
+| Mix at a quarter move in the money | R per slot, call and put fit | 10-minute hold | Day shuffles past 15%, model (2,000) |
+| --- | ---: | ---: | ---: |
+| No signal at all, gates only (`Q4920`) | +350.1R | −5.9R | 10.5% |
+| N381 with no signal for the rebalancing flow (`Q4916`) | +387.8R | +6.3R | 21.3% |
+| N381 with no signal for its second lead (`Q4915`) | +371.9R | +2.5R | 4.5% |
+| N381 with no signal for its checklist part (`Q4917`) | +352.7R | −2.5R | 6.4% |
+| N381 with no signal for its late part (`Q4918`) | +377.0R | −3.0R | 4.0% |
+| **N381** | +366.7R | +2.7R | 3.7% |
+
+  The rebalancing flow is what gets the mix through the shuffles. The fluctuation exponent on the checklist is the only one of the four that adds return. The late signal gets it through the 10-minute hold.
+- **Four parts fill two slots better than three.** Without one of its parts N381 makes +296R to +347R, because the slots stand empty more often.
+- **What did not work.** At the money the mixes of the first stage made about 8% more R with three to four times the shuffles past 15%, and none passed. One slot shared by three books reached +370.8R at a Sharpe ratio of 2.95, but lost 9.0R on the 10-minute hold.
+- **This was a long search.** Ten stages, each designed after seeing the one before, on the same seven years that score the result. Only December was unseen.
+- **Some are thinner than round 28's.** With volatility 20% higher, N382, N383, N387, N388 and N390 lose money in 2026. The other seven stay positive in every year of every stress test, as all twelve do in every other one. None of 200 random-direction runs reaches any of them.
+- **Less hangs on one day.** April 4, 2024 is the best day of them all: +19.3R for N381, against +33.1R for N356 and N369. N381's daily returns correlate at 0.89 with N356's and 0.91 with N369's. The older leaders are at 0.95 with each other.
+- **The walk-forward is weaker.** It keeps 54% to 69% of the tuned return under the call and put fit, where round 28 kept 62% to 81%. N383 is nearest the 50% limit.
+- **December says little.** N382, N388 and N390 pass the two weeks with +0.12R, which is nothing. Over December 1–29 N381 made +0.23R and five of the twelve lost money.
+- **Rank is weak evidence.** Across the 794 mixes at a quarter move in the money, ranks on 2020–2023 and on 2024 – November 2026 correlate at 0.31. N381 is 99th on the first and 83rd on the second.
+- **They are close relatives.** All twelve share the rebalancing flow.
+- **Some sizes come from the options market:** one-touch odds (N387) reads the option model's volatility, so it may lean on what the model prices wrongly. The rebalancing flow and the variance clock read VXN.
+- **Not kept:** isotonic regression, boosted stumps trained on the option's own payoff (the weakest signal of the fourteen), Williams' Alligator, and the day's move without its best candles.
 
 ## Round 28: bets, clocks and filters
 
@@ -1367,9 +1440,9 @@ flowchart TB
     PREP --> ENG["engine.run(strategy)<br/>signals · strike · option value each minute"]
     SRCH["search.py (round 2)<br/>77 variants → results/search.jsonl"] -->|"picks N21–N27"| STR
     ENG --> SRCH
-    STR["strategies.py<br/>380 strategies"] --> RUN["run.py<br/>Rounds 1–9 use a return cutoff · Rounds 10–28 run in full"]
+    STR["strategies.py<br/>392 strategies"] --> RUN["run.py<br/>Rounds 1–9 use a return cutoff · Rounds 10–29 run in full"]
     ENG --> RUN
-    RUN --> RES["results/results.json<br/>380 entries · 11 Round 9 survivors"]
+    RUN --> RES["results/results.json<br/>392 entries · 11 Round 9 survivors"]
     RES --> VER["verify.py<br/>NasdaqBacktests' suite on survivors and scorecard entries<br/>stress · window · 243 neighbours · walk-forward<br/>coin flips · bootstrap · DSR · fragility"]
     OB -->|"OPRA 0DTE call asks"| RC["realcheck.py<br/>calls at real asks · put wing"]
     VER --> SC["scorecard.py<br/>model and OPRA fit"]
@@ -1654,7 +1727,7 @@ KC1’s +221.6R was a bug: four new families did not apply the 10:00–15:00 ent
 
 ## Dashboard and API
 
-The All 380 tab shows the current buy-only top five above the full catalog and both four-test scores for rounds 10 through 28. The verdict, trades and robustness tabs still focus on the Round 9 leaders by R per slot (N149, N142 and N115). See [the ranking](results/recheck.json) for the complete list of qualifying strategies.
+The All 392 tab shows the current buy-only top five above the full catalog and both four-test scores for rounds 10 through 29. The verdict, trades and robustness tabs still focus on the Round 9 leaders by R per slot (N149, N142 and N115). See [the ranking](results/recheck.json) for the complete list of qualifying strategies.
 
 ```sh
 python app.py
@@ -1669,7 +1742,7 @@ Opens `http://127.0.0.1:8767`. The server binds to localhost only, and answers o
 | Tab | What it shows |
 | --- | --- |
 | Verdict | Headline metrics for the selected strategy, the bottom line, the top 3 side by side by year from 2020, the equity curve with 2024’s kill test shaded, results by period and net R by year. |
-| All 380 | Buy-only top five, results, sources and trade types for the entire catalog. The result column distinguishes the early cutoff from later model and OPRA fit scores. |
+| All 392 | Buy-only top five, results, sources and trade types for the entire catalog. The result column distinguishes the early cutoff from later model and OPRA fit scores. |
 | Robustness | The real-money check, then every stress test by family (costs, the option model, strike, exit, entry window), with each year from 2020 to 2026. |
 | Luck tests | Coin-flip histogram, weekly bootstrap (2020–2026 and 2020–2023 alone), deflated Sharpe, how the strategy trades, and the distribution of R per option. |
 | Trades | Every option, filterable by year, type, result and playbook. Click one to draw that session’s QQQ candles with EMA16, the noise band, the strike, entry and exit. Deep link: `#trades=2024-04-04`. |
@@ -1704,7 +1777,7 @@ All of it is published month by month in [Nasdaq-QQQ-Options-Data](https://githu
 ```text
 OptionsBacktests/
 ├── engine.py            option model, single-option and pair pricing, the trade loop, portfolios, statistics
-├── strategies.py        all 380 strategies, in the order written, with the idea, source and exact rules of each
+├── strategies.py        all 392 strategies, in the order written, with the idea, source and exact rules of each
 ├── search.py            round 2: every searched variant, by batch -> results/search.jsonl
 ├── run.py               the kill rule (+127R a slot in 2024), the survivors from 2020, the ranking -> results/results.json
 ├── verify.py            verification suite for survivors and scorecard strategies -> results/verify.json
@@ -1762,7 +1835,7 @@ Clone [Nasdaq-QQQ-Options-Data](https://github.com/Darthh/Nasdaq-QQQ-Options-Dat
 git clone https://github.com/Darthh/Nasdaq-QQQ-Options-Data.git ../Nasdaq-QQQ-Options-Data
 python ../Nasdaq-QQQ-Options-Data/rebuild.py
 python test_engine.py     # self-checks
-python run.py --all       # run all 380 strategies with their round-specific rules
+python run.py --all       # run all 392 strategies with their round-specific rules
 python verify.py          # the verification suite for the 11 survivors: 5,286 runs
 python verify.py N161 N162 N163 N164 N165 N166 N167 N168 N169 N170 N171 N172 N173 N174 N175   # rounds 10 and 11
 python verify.py N176 N177 N178 N179 N180 N181 N182 N183 N184 N185 N186 N187 N188 N189 N190 N191 N192 N193 N194 N195   # round 12
@@ -1777,6 +1850,7 @@ python verify.py N276 N277 N278 N279 N280 N281 N282 N283 N284 N285   # round 20
 python verify.py N286 N287 N288 N289 N290 N291 N292 N293 N294 N295   # round 21
 python verify.py N296 N297 N298 N299 N300 N301 N302 N303 N304 N305   # round 22
 python verify.py N306 N307 N308 N309 N310 N311 N312 N313 N314 N315   # round 23
+python verify.py N381 N382 N383 N384 N385 N386 N387 N388 N389 N390 N391 N392   # round 29
 python verify.py N369 N370 N371 N372 N373 N374 N375 N376 N377 N378 N379 N380   # round 28
 python verify.py N356 N357 N358 N359 N360 N361 N362 N363 N364 N365 N366 N367 N368   # round 27
 python verify.py N336 N337 N338 N339 N340 N341 N342 N343 N344 N345 N346 N347 N348 N349 N350 N351 N352 N353 N354 N355   # round 26
@@ -1866,6 +1940,16 @@ These are round 9’s limits, on its own top 3. The current top 3’s are under 
 - L. Connors & C. Alvarez (2008), *Short Term Trading Strategies That Work*. RSI(2).
 - C. Brown (1999), *Technical Analysis for the Trading Professional*. RSI ranges.
 - P. J. Kaufman (1995), *Smarter Trading*. The efficiency ratio.
+- M. Cheng & A. Madhavan (2009), *The Dynamics of Leveraged and Inverse Exchange-Traded Funds*, Journal of Investment Management 7(4). T. Tuzun (2013), [*Are Leveraged and Inverse ETFs the New Portfolio Insurers?*](https://www.federalreserve.gov/pubs/feds/2013/201348/201348pap.pdf), Federal Reserve. A. Barbon, H. Beckmeyer, A. Buraschi & M. Moerke (2021), [on gamma and leveraged-fund flows at the end of the day](https://www.alexandria.unisg.ch/server/api/core/bitstreams/5a99db31-0d37-4f86-9502-8cb0f3bff4fe/content). Rebalancing flow (round 29).
+- Z. Kakushadze (2016), [*101 Formulaic Alphas*](https://arxiv.org/abs/1601.00991). Alpha #101, the day's body (round 29).
+- E. M. Poulos (1991), *Of Trends and Random Walks*, Technical Analysis of Stocks & Commodities. The [Random Walk Index](https://www.tradingsim.com/blog/random-walk-index) (round 29).
+- jdehorty, [*Nadaraya-Watson: Rational Quadratic Kernel (Non-Repainting)*](https://www.tradingview.com/script/AWNvbPRM-Nadaraya-Watson-Rational-Quadratic-Kernel-Non-Repainting/), TradingView. The kernel line (round 29).
+- J. R. M. Hosking (1981), *Fractional Differencing*, Biometrika 68(1). M. López de Prado (2018), [*Advances in Financial Machine Learning*](https://www.oreilly.com/library/view/advances-in-financial/9781119482086/c05.xhtml), chapter 5. Long memory (round 29).
+- L. Dubins & G. Schwarz (1965), *On Continuous Martingales*, PNAS 53(5). The variance clock (round 29).
+- C. E. Rasmussen & C. K. I. Williams (2006), *Gaussian Processes for Machine Learning*. Gaussian process drift (round 29).
+- C.-K. Peng et al. (1994), *Mosaic Organization of DNA Nucleotides*, Physical Review E 49(2). The fluctuation exponent (round 29).
+- T. DeMark (1994), *The New Science of Technical Analysis*. The setup count (round 29).
+- J. Friedman (2001), *Greedy Function Approximation: A Gradient Boosting Machine*, Annals of Statistics 29(5). Tried and dropped (round 29).
 - V. Vovk, I. Petej, I. Nouretdinov, E. Ahlberg, L. Carlsson & A. Gammerman (2021), [*Retrain or Not Retrain: Conformal Test Martingales for Change-Point Detection*](https://arxiv.org/abs/2102.10439). Conformal bets (round 28).
 - S.-J. Kim, K. Koh, S. Boyd & D. Gorinevsky (2009), *ℓ1 Trend Filtering*, SIAM Review 51(2). L. Condat (2013), [*A Direct Algorithm for 1D Total Variation Denoising*](https://hal.archives-ouvertes.fr/hal-00675043). The L1 trend (round 28).
 - K. Christensen, R. Oomen & R. Renò (2022), [*The Drift Burst Hypothesis*](https://arxiv.org/abs/2601.08974), Journal of Econometrics 227(2). Drift burst (round 28).

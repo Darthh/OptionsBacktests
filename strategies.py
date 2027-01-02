@@ -5227,8 +5227,9 @@ STRATEGIES += [
 #   2. The same mixes at the money fail: about 8% more R, three to four times the shuffles past 15%.
 #   3. As a gate on the other signals ("flow", at half the threshold) it costs morning entries R, but takes 60% to 80% off the shuffles past
 #      15% of most afternoon ones for 4% to 24% of their R. Gated entries can start at noon.
-#   4. Two slots then hold four books: the flow signal, a second lead, a checklist signal and one gated late signal. Without any one of
-#      the four, N381 makes +296R to +347R instead of +367R. The second lead's own rule adds nothing: with no signal there, +372R.
+#   4. Two slots then hold four books: the flow signal, a second lead, a checklist signal and one gated late signal.
+#   5. Once more most signals buy steadiness, not return (controls Q4915-Q4920). With no signal in place of the flow N381 makes +388R, but
+#      21% of shuffles fall past 15% instead of 4%. Only its checklist signal adds R (+14R); the late one gets it through the ten-minute hold.
 # The twelve are the highest R of a list drawn up by rule: signals of this round only, at most 5% of 20,000 whole-day shuffles past 15% at every
 # price level, a profit after ten minutes, a second lead at most three times, no second lead and checklist pair twice.
 # Not kept: isotonic regression, boosted stumps on the option's own payoff, Williams' Alligator and the move without its best candles.
