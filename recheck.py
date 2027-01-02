@@ -82,7 +82,10 @@ NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Kel
          ST.visibility: "visibility graph",
          ST.straddle_momentum: "straddle momentum", ST.gamma_rent: "gamma rent", ST.breakeven_pace: "break-even pace",
          ST.levy_area: "path signature", ST.persistence: "persistence", ST.bayes_change: "Bayesian change point",
-         ST.spectrum: "singular spectrum", ST.last_zero: "arcsine law", ST.bulk_flow: "bulk flow"}
+         ST.spectrum: "singular spectrum", ST.last_zero: "arcsine law", ST.bulk_flow: "bulk flow",
+         ST.conformal: "conformal bets", ST.l1_trend: "L1 trend", ST.drift_burst: "drift burst", ST.intrinsic_time: "intrinsic time",
+         ST.fair_gaps: "fair value gaps", ST.wavelet: "wavelet trend", ST.digital: "digital odds", ST.reservoir: "echo state network",
+         ST.functional: "functional forecast"}
 # the numbers inside each breakout's rule: (+-20%, or a step in minutes)
 NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=5), ST.keltner: dict(ema=0.2, mult=0.2),
            ST.rolling_model: dict(z_in=0.2, train=0.2, lam=0.2, every=5), ST.initial_balance: dict(ib=5),
@@ -127,7 +130,11 @@ NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=
            ST.breakeven_pace: dict(need=0.2, k=0.2), ST.levy_area: dict(n=0.2, a_in=0.2, k=0.2),
            ST.persistence: dict(ratio=0.2, p=0.2, k=0.2), ST.bayes_change: dict(every=0.2, prior=0.2, m_in=0.2, k=0.2),
            ST.spectrum: dict(n=0.2, L=0.2, comps=1, ahead=0.2, f_in=0.2, k=0.2), ST.last_zero: dict(p_in=0.2, k=0.2),
-           ST.bulk_flow: dict(n=0.2, edge=0.2, k=0.2)}
+           ST.bulk_flow: dict(n=0.2, edge=0.2, k=0.2),
+           ST.conformal: dict(w=0.2, edge=0.2, k=0.2), ST.l1_trend: dict(lam=0.2, m_in=0.2, k=0.2),
+           ST.drift_burst: dict(mean=0.2, var=0.2, t_in=0.2, k=0.2), ST.intrinsic_time: dict(small=0.2, edge=0.2, k=0.2),
+           ST.fair_gaps: dict(edge=0.2, k=0.2), ST.wavelet: dict(n=0.2, ratio=0.2, k=0.2), ST.digital: dict(p_in=0.05, k=0.2),  # 0.9 + 20% is over 1
+           ST.reservoir: dict(size=0.2, leak=0.2, lam=0.2, train=0.2, f_in=0.2, k=0.2), ST.functional: dict(comps=1, train=0.2, f_in=0.2, k=0.2)}
 DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_general: dict(lookback=14),
             ST.rolling_model: dict(z_in=1.0, train=252, lam=0.1, every=30), ST.dual_thrust: dict(n=4),
             ST.r_breaker: dict(setup=0.35, brk=0.25), ST.cusum_events: dict(h=0.5), ST.internal_bar_strength: dict(edge=0.2),
@@ -169,7 +176,11 @@ DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_g
             ST.breakeven_pace: dict(need=3.0, k=0.5), ST.levy_area: dict(n=60, a_in=0.1, k=0.5),
             ST.persistence: dict(ratio=1.0, p=2.0, k=0.5), ST.bayes_change: dict(every=120.0, prior=0.02, m_in=0.06, k=0.5),
             ST.spectrum: dict(n=60, L=20, comps=2, ahead=6, f_in=0.5, k=0.5), ST.last_zero: dict(p_in=0.2, k=0.5),
-            ST.bulk_flow: dict(n=60, edge=0.1, k=0.5)}
+            ST.bulk_flow: dict(n=60, edge=0.1, k=0.5),
+            ST.conformal: dict(w=390, edge=0.25, k=0.5), ST.l1_trend: dict(lam=8.0, m_in=0.1, k=0.5),
+            ST.drift_burst: dict(mean=30, var=150, t_in=0.75, k=0.5), ST.intrinsic_time: dict(small=0.08, edge=0.6, k=0.5),
+            ST.fair_gaps: dict(edge=1.0, k=0.5), ST.wavelet: dict(n=60, ratio=1.0, k=0.5), ST.digital: dict(p_in=0.9, k=0.5),
+            ST.reservoir: dict(size=80, leak=0.3, lam=1.0, train=24, f_in=0.05, k=0.5), ST.functional: dict(comps=3, train=504, f_in=0.02, k=0.5)}
 PRICES = ("model", "real_calls", "real_calls_and_puts")
 CHECKS = ("nudged", "walk_forward", "shuffle_trades", "shuffle_days", "dsr_luck", "dsr_scorecard")
 SHORT = 9  # of the 12 one-run checks (the last four, at three price levels)

@@ -20,6 +20,7 @@ import math
 import warnings
 from dataclasses import replace, dataclass, field
 from functools import lru_cache
+from statistics import NormalDist
 from typing import Callable
 
 import numpy as np
@@ -4888,6 +4889,331 @@ STRATEGIES += [
              ("rent_38", "ssa_ask3", "bocp_pm")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 368
+# ---------------------------------------------------------------- round 28: bets, clocks and filters (2027-01-01)
+# The user: at least ten more that only buy, kinds of signal not tried here yet, until one is in the top 5. 257 variants were logged
+# (Q3707-Q3963), all on January 2020 - November 2026, and N369-N380 were committed before their December 2026 was looked at. Each signal
+# has one threshold, set by how often it fires (on for 16% to 56% of the slots), not by what it earned. Three stages: the
+# signals alone under the three gates; every mix of three from the best four of each gate by Sharpe and by shuffled days; then every
+# lead and checklist pair in front of the afternoon L1 trend filter, the only afternoon signal that kept the ten-minute hold.
+# The twelve are all the mixes with at most 5% of 20,000 whole-day shuffles past 15% at every price level and a profit after ten minutes.
+# What the search found:
+#   1. The conformal bettor is the best lead so far: alone on trending tapes it makes +346R on one slot with 8% of whole-day shuffles past
+#      15%; the same rule with no signal makes +370R with 26%.
+#   2. Again the signals do not add return. N369 without its lead makes +375R too (Q3958), but 11.2% of shuffles fall past 15%, not 4.7%.
+# Not kept: a Mann-Whitney test, MiniRocket's convolutions with a ridge regression, and Lorentzian neighbours of the option's own payoff.
+
+_MINS = SLOT_MIN - 570  # minutes since 09:30 at each slot's close
+
+
+@njit(cache=True)
+def _exchange(z, reset, w):
+    """Two conformal CUSUMs: each minute's rank among the w before it is a p-value, and a bettor mixing all power bets multiplies his stake;
+    the stake never falls under 1 and starts again at each open. Up less down, in logs."""
+    out, up, dn = np.zeros(len(z)), 0.0, 0.0
+    for t in range(w, len(z)):
+        if reset[t]:
+            up = dn = 0.0
+        more = 0.0
+        for j in range(t - w, t):
+            more += 1.0 if z[j] > z[t] else 0.5 if z[j] == z[t] else 0.0
+        p = (more + 0.5) / (w + 1)
+        for q, s in ((p, 1), (1 - p, -1)):
+            l = np.log(q)
+            b = np.log((1 - q + q * l) / (q * l * l)) if q < 0.999 else -0.69
+            if s > 0:
+                up = max(up, 0.0) + b
+            else:
+                dn = max(dn, 0.0) + b
+        out[t] = max(up, 0.0) - max(dn, 0.0)
+    return out
+
+
+def conformal(d, spec, w=390, edge=0.25, k=0.5, hold=True):
+    """A conformal test martingale (Vovk et al. 2021, as a CUSUM): a bettor wagers that one-minute returns have shifted up (or down) against
+    the w before them, using only their ranks. His winnings on one side lead the other by `edge` in logs."""
+    def bets():
+        m = d["t1"] - d["day0"][(np.searchsorted(d["day0"], d["t1"], "right") - 1).clip(min=0)]
+        return _m1_on_slots(d, _exchange(_m1_z(d), m == 570, int(w)))
+    return _past(d, spec, _once(d, bets, "conformal", w), edge, k, hold)
+
+
+@njit(cache=True)
+def _tv_last(y, lam):
+    """Last value of argmin 0.5 |y - x|^2 + lam * sum |x[i+1] - x[i]|: the taut string through the tube of half-width lam around
+    the running sum, followed to its end."""
+    n = len(y)
+    s = np.zeros(n + 1)
+    for i in range(n):
+        s[i + 1] = s[i] + y[i]
+    at, h = 0, 0.0  # the knot the string leaves from
+    while True:
+        lo, hi, jl, jh, done = -np.inf, np.inf, at, at, True
+        for j in range(at + 1, n + 1):
+            w = lam if j < n else 0.0
+            a, b = (s[j] - w - h) / (j - at), (s[j] + w - h) / (j - at)
+            if a > hi:    # the tube has left the string above: it bends up where the upper side held it
+                h, at, done = s[jh] + lam, jh, False
+                break
+            if b < lo:
+                h, at, done = s[jl] - lam, jl, False
+                break
+            if a >= lo:
+                lo, jl = a, j
+            if b <= hi:
+                hi, jh = b, j
+        if done:
+            return (s[n] - h) / (n - at)
+
+
+@njit(cache=True)
+def _tv_grid(z, at, lam):
+    out = np.full((z.shape[0], len(at)), np.nan)
+    for i in range(z.shape[0]):
+        if np.isfinite(z[i, 0]):
+            for q in range(len(at)):
+                out[i, q] = _tv_last(z[i, :at[q] + 1], lam)
+    return out
+
+
+def l1_trend(d, spec, lam=8.0, m_in=0.1, k=0.5, hold=True):
+    """L1 trend filtering (Kim, Koh, Boyd & Gorinevsky 2009): the session's log price fitted with straight lines and as few bends as a
+    penalty of `lam` deviations allows (Condat's total-variation solver on the returns). The last line's drift passes m_in."""
+    def fit():
+        i = np.searchsorted(d["day0"], d["t1"], "right") - 1
+        pos = d["t1"] - d["day0"][i.clip(min=0)] - 570
+        ok = (i >= 0) & (pos >= 0) & (pos < 390)
+        z = np.zeros((len(d["day0"]), 390)); z[i[ok], pos[ok]] = _m1_z(d)[ok]
+        z[~np.isfinite(d["O"])] = np.nan
+        return _tv_grid(z, _AT_SLOT, float(lam))
+    return _past(d, spec, np.where(d["J"] >= 0, _once(d, fit, "tv", lam), np.nan), m_in, k, hold)
+
+
+def drift_burst(d, spec, mean=30, var=150, t_in=0.75, k=0.5, hold=True):
+    """The drift burst statistic (Christensen, Oomen & Reno 2022): the session's one-minute returns averaged with an exponential
+    kernel of `mean` minutes over their deviation under a wider one of `var` minutes. Beyond t_in the drift outruns the noise."""
+    r = pd.DataFrame(np.diff(np.log(_path(d)), axis=1).T)
+    q, m = mean / (1 + mean), np.arange(1, 391)[:, None]
+    n = ((1 - q ** m) / (1 - q)) ** 2 * (1 - q * q) / (1 - q ** (2 * m))  # effective minutes under the mean's kernel
+    with np.errstate(invalid="ignore", divide="ignore"):
+        x = (r.ewm(com=mean).mean() * np.sqrt(n / (r * r).ewm(com=var).mean())).T.values
+    return _past(d, spec, np.where(d["J"] >= 0, x[:, _AT_SLOT], np.nan), t_in, k, hold)
+
+
+@njit(cache=True)
+def _dc(px, at, size, steps):
+    """Mean state of directional-change clocks at len(steps) thresholds (size x step): +1 after an upturn of that size, -1 after a
+    downturn, 0 before the first."""
+    out = np.full((px.shape[0], len(at)), np.nan)
+    for i in range(px.shape[0]):
+        if not (np.isfinite(px[i, 0]) and np.isfinite(size[i])):
+            continue
+        tot = np.zeros(px.shape[1])
+        for g in steps:
+            w, hi, lo, st = size[i] * g, px[i, 0], px[i, 0], 0
+            for t in range(px.shape[1]):
+                p = px[i, t]
+                if st <= 0 and p >= lo + w:
+                    st, hi = 1, p
+                elif st >= 0 and p <= hi - w:
+                    st, lo = -1, p
+                hi, lo = max(hi, p), min(lo, p)
+                tot[t] += st
+        for q in range(len(at)):
+            out[i, q] = tot[at[q]] / len(steps)
+    return out
+
+
+def intrinsic_time(d, spec, small=0.08, edge=0.6, k=0.5, hold=True):
+    """Directional-change intrinsic time (Glattfelder, Dupuis & Olsen 2011; Golub et al. 2018): eight clocks that tick when QQQ turns by
+    `small`, small x 1.41, ... x 11.3 of a daily deviation (VXN). Their average state passes `edge`: turns of nearly every size
+    point one way."""
+    y, steps = np.log(_path(d)), small * 2 ** (np.arange(8) / 2)
+    x = _dc(y, _MINS, d["vol"] / np.sqrt(252), steps)
+    return _past(d, spec, np.where(d["J"] >= 0, x, np.nan), edge, k, hold)
+
+
+@njit(cache=True)
+def _gaps(H, L):
+    """Open fair value gaps so far: the unfilled height of every three-candle gap up, less that of every gap down."""
+    out = np.zeros(H.shape)
+    for i in range(H.shape[0]):
+        up, dn = np.zeros((H.shape[1], 2)), np.zeros((H.shape[1], 2))
+        for t in range(H.shape[1]):
+            h, l = H[i, t], L[i, t]
+            if np.isfinite(h):
+                for s in range(t):
+                    if up[s, 1] > up[s, 0]:
+                        up[s, 1] = min(up[s, 1], max(l, up[s, 0]))
+                    if dn[s, 1] > dn[s, 0]:
+                        dn[s, 0] = max(dn[s, 0], min(h, dn[s, 1]))
+                if t >= 2 and l > H[i, t - 2]:
+                    up[t] = H[i, t - 2], l
+                if t >= 2 and h < L[i, t - 2]:
+                    dn[t] = h, L[i, t - 2]
+            out[i, t] = (up[:, 1] - up[:, 0]).sum() - (dn[:, 1] - dn[:, 0]).sum()
+    return out
+
+
+def fair_gaps(d, spec, edge=1.0, k=0.5, hold=True):
+    """The fair value gaps of smart-money charts: three candles whose first and third do not overlap leave a gap. The session's gaps still
+    unfilled one way, less those the other way, add up to over `edge` average candle ranges."""
+    g = lambda a: E.on_grid(d, a)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return _past(d, spec, _gaps(g(d["h5"]), g(d["l5"])) / g(d["atr5"]), edge, k, hold)
+
+
+def wavelet(d, spec, n=60, ratio=1.0, k=0.5, hold=True):
+    """Haar wavelets without decimation (Percival & Walden 2000): over the last n minutes the 16 and 32-minute details carry over `ratio`
+    times the energy a random walk would give them next to the 2 to 8-minute ones, and the slow details point one way."""
+    y, c, e = pd.Series(np.log(d["c1"].astype(float))), [], []
+    c = [y] + [y.rolling(2 ** j).mean() for j in range(1, 7)]
+    w = [c[j - 1] - c[j] for j in range(1, 7)]
+    for j in range(1, 7):
+        m = 2 ** (j - 1)
+        e.append((w[j - 1] ** 2).rolling(n).mean() / ((2 * m * m + 1) / (12 * m)))  # 1 for every j under a random walk
+    x = (e[4] + e[5]) / 2 / ((e[0] + e[1] + e[2]) / 3 + 1e-16) * np.sign(w[4] + w[5])
+    return _past(d, spec, _m1_on_slots(d, x.values), ratio, k, hold)
+
+
+def digital(d, spec, p_in=0.9, k=0.5, hold=True):
+    """A digital option struck at the 09:30 open: at the option's own volatility, the chance that QQQ closes on the side of the open it is on
+    now is over p_in."""
+    z, px, vol = NormalDist().inv_cdf(p_in), _path(d), _atm_vol(d)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        x = np.log(px[:, _MINS] / px[:, [0]]) / (vol[:, _MINS] * np.sqrt(d["tau"][_MINS]))
+    return _past(d, spec, np.where(d["J"] >= 0, x, np.nan), z, k, hold)
+
+
+def _months(d):
+    m = d["days"].year.values * 12 + d["days"].month.values
+    return m - m[0]
+
+
+def _ahead(d):
+    """(session, slot) the move from the slot to 15:30 over the deviation VXN's clock gives it: what the two learned signals predict."""
+    px, tau = _path(d), d["tau"]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        y = np.log(px[:, [360]] / px[:, _MINS]) / (d["vol"][:, None] * np.sqrt(tau[_MINS] - tau[360]))
+    return np.where(_MINS < 360, y, np.nan)
+
+
+def _ridge_ahead(d, F, lam, train, first=5, last=66):
+    """Each month, a ridge regression of _ahead on F (session, slot, feature) fitted to the `train` months before it predicts that month."""
+    y, mon = _ahead(d)[:, first:last], _months(d)
+    F = F[:, first:last]
+    ok = np.isfinite(y) & np.isfinite(F).all(2) & d["tradable"][:, None]
+    p, n = F.shape[2], mon[-1] + 1
+    S, B, M, V, N = np.zeros((n, p, p)), np.zeros((n, p)), np.zeros((n, p)), np.zeros(n), np.zeros(n)
+    for g in range(n):
+        a = ok & (mon == g)[:, None]
+        X, t = F[a].astype(np.float64), np.clip(y[a], -3, 3)
+        S[g], B[g], M[g], V[g], N[g] = X.T @ X, X.T @ t, X.sum(0), t.sum(), len(t)
+    out = np.full(d["J"].shape, np.nan)
+    for g in range(12, n):
+        w = slice(max(0, g - train), g)
+        c = N[w].sum()
+        mu, my = M[w].sum(0) / c, V[w].sum() / c
+        C = S[w].sum(0) / c - np.outer(mu, mu)
+        sd = np.sqrt(np.diag(C)) + 1e-9
+        beta = np.linalg.solve(C / np.outer(sd, sd) + lam * np.eye(p), (B[w].sum(0) / c - mu * my) / sd) / sd
+        i = np.flatnonzero(mon == g)
+        out[i, first:last] = np.where(ok[i] | np.isfinite(F[i]).all(2), (F[i] - mu) @ beta, np.nan)  # no intercept: no bias to either side
+    return out
+
+
+def reservoir(d, spec, size=80, leak=0.3, lam=1.0, train=24, f_in=0.05, k=0.5, hold=True):
+    """An echo state network (Jaeger 2001): a fixed random recurrent network driven by the session's candles (move, size, distance from the
+    open and the gap), with only its readout fitted: a ridge regression refitted every month. It predicts the move to 15:30."""
+    def states():
+        rng = np.random.default_rng(7)
+        W = rng.normal(size=(size, size)) * (rng.random((size, size)) < 0.1)
+        W *= 0.9 / np.abs(np.linalg.eigvals(W)).max()
+        day = d["vol"] / np.sqrt(252)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            r = np.log(d["C"] / np.column_stack([d["O"], d["C"][:, :-1]])) / day[:, None] * 8
+            u = np.stack([r, np.abs(r) - 0.7, np.log(d["C"] / d["O"][:, None]) / day[:, None], np.broadcast_to((np.log(d["O"] / d["P"]) / day)[:, None], r.shape)], 2)
+        u = np.clip(np.nan_to_num(u), -3, 3)
+        Win, x, out = rng.normal(size=(4, size)) * 0.5, np.zeros((len(u), size)), np.empty((*u.shape[:2], size), np.float32)
+        for t in range(u.shape[1]):
+            x = (1 - leak) * x + leak * np.tanh(x @ W + u[:, t] @ Win)
+            out[:, t] = x
+        return out
+    F = _once(d, states, "esn", size, leak)
+    x = _once(d, lambda: _ridge_ahead(d, F, lam, int(train)), "esn fit", size, leak, lam, train)
+    return _past(d, spec, np.where(d["J"] >= 0, x, np.nan), f_in, k, hold)
+
+
+def functional(d, spec, comps=3, train=504, f_in=0.02, k=0.5, hold=True):
+    """Functional time series (Shang 2017): past sessions as curves, their `comps` main shapes up to this time of day, and a regression of
+    what came after on how much of each shape the session had, refitted every month on `train` sessions. Applied to today's
+    curve it forecasts the move to 15:30 in daily deviations."""
+    def forecast():
+        day = d["vol"] / np.sqrt(252)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            X = np.log(d["C"][:, :72] / d["O"][:, None]) / day[:, None]  # to 15:30
+        ok, mon, out = np.isfinite(X).all(1) & d["tradable"], _months(d), np.full(d["J"].shape, np.nan)
+        for g in range(12, mon[-1] + 1):
+            i = np.flatnonzero((mon == g) & np.isfinite(X).any(1))
+            tr = np.flatnonzero(ok & (mon < g))[-int(train):]
+            for s in range(5, 66):
+                A, y = X[tr, :s + 1], X[tr, 71] - X[tr, s]
+                mu = A.mean(0)
+                V = np.linalg.eigh((A - mu).T @ (A - mu))[1][:, -int(comps):]
+                Z = (A - mu) @ V
+                out[i, s] = (X[i, :s + 1] - mu) @ V @ np.linalg.lstsq(Z, y - y.mean(), rcond=None)[0]
+        return out
+    return _past(d, spec, np.where(d["J"] >= 0, _once(d, forecast, "fts", comps, train), np.nan), f_in, k, hold)
+
+
+_R28_SIGNALS = dict(conf=conformal, l1=l1_trend, burst=drift_burst, intr=intrinsic_time, fvg=fair_gaps, wave=wavelet, digi=digital, esn=reservoir,
+                    fts=functional)
+_R28 = "Round 28: bets, clocks and filters (screened blind to Dec 2026)"
+_RULE.update(
+    conf="a conformal test martingale: a bettor on one-minute returns shifting up, by their rank among the 390 before, leads the bettor on "
+         "down by 0.25 in logs" + _NEAR_OPEN,
+    l1="the last line of an L1 trend filter on the session's one-minute returns climbs over 0.1 deviations a minute" + _NEAR_OPEN,
+    burst="the drift burst statistic, the last half hour's drift over the session's noise, passes 0.75" + _NEAR_OPEN,
+    intr="eight directional-change clocks, ticking at turns of 0.08 to 0.9 daily deviations, point one way on average by over 0.6" + _NEAR_OPEN,
+    fvg="the session's unfilled fair value gaps up, less those down, add up to over one average candle range" + _NEAR_OPEN,
+    wave="over the last hour the 16 and 32-minute Haar wavelet details carry more energy than a random walk would give them next to the 2 to "
+         "8-minute ones, and point the same way" + _NEAR_OPEN,
+    digi="at the option's own volatility, the chance of a close on this side of the open is over 90%" + _NEAR_OPEN,
+    esn="an echo state network fed the session's candles, its readout refitted monthly on the last 24 months, predicts a move to 15:30 of "
+        "over 0.05 deviations" + _NEAR_OPEN,
+    fts="a functional forecast, from the three main shapes of the last 504 sessions' curves, adds over 0.02 daily deviations by 15:30" + _NEAR_OPEN,
+)
+_RULE.update({f"{k}_{how}": _RULE[k] + text for k in _R28_SIGNALS for how, text in (("38", _TR), ("ask3", _LIST.format("three")), ("pm", _PM))})
+_R25_SIGNALS.update(_R28_SIGNALS)  # so that _r25_book finds them
+_round28 = lambda key, trial, *a, **kw: replace(_round25(key, trial, *a, **kw), source=f"{_R28}, {trial}")
+
+STRATEGIES += [
+    _round28("N369", "Q3807", "Conformal bets, checklist drift burst and afternoon L1 trend",
+             "Ranks that have shifted, or a drift that outruns its noise on a good day, and a fitted line for the afternoon.",
+             ("conf_38", "burst_ask3", "l1_pm")),
+    _round28("N370", "Q3802", "Conformal bets, checklist intrinsic time and afternoon L1 trend",
+             "Ranks that have shifted, or turns of every size pointing one way.", ("conf_38", "intr_ask3", "l1_pm")),
+    _round28("N371", "Q3812", "Conformal bets, checklist fair value gaps and afternoon L1 trend",
+             "The chart pattern of smart-money traders, kept to good days.", ("conf_38", "fvg_ask3", "l1_pm")),
+    _round28("N372", "Q3821", "Conformal bets, checklist functional forecast and afternoon L1 trend",
+             "The day's curve so far, continued as past curves of its shape went on.", ("conf_38", "fts_ask3", "l1_pm")),
+    _round28("N373", "Q3943", "Conformal bets, checklist wavelet trend and afternoon L1 trend",
+             "A good day whose slow waves outweigh its fast ones.", ("conf_38", "wave_ask3", "l1_pm")),
+    _round28("N374", "Q3781", "Fair value gaps, checklist conformal bets and afternoon L1 trend",
+             "N371 with its first two signals changing places.", ("fvg_38", "conf_ask3", "l1_pm")),
+    _round28("N375", "Q3816", "Conformal bets, checklist digital odds and afternoon L1 trend",
+             "The checklist signal asks the option's price whether the day is decided.", ("conf_38", "digi_ask3", "l1_pm")),
+    _round28("N376", "Q3946", "Conformal bets, checklist echo state network and afternoon L1 trend",
+             "A small recurrent network on good days.", ("conf_38", "esn_ask3", "l1_pm")),
+    _round28("N377", "Q3829", "Echo state network, checklist conformal bets and afternoon L1 trend",
+             "N376 with its first two signals changing places: less return, a higher Sharpe ratio.", ("esn_38", "conf_ask3", "l1_pm")),
+    _round28("N378", "Q3825", "Echo state network, checklist intrinsic time and afternoon L1 trend",
+             "A forecast first, turns of every size second.", ("esn_38", "intr_ask3", "l1_pm")),
+    _round28("N379", "Q3848", "Echo state network, checklist functional forecast and afternoon L1 trend",
+             "Two forecasts refitted walk-forward and a fitted line.", ("esn_38", "fts_ask3", "l1_pm")),
+    _round28("N380", "Q3940", "Functional forecast, checklist echo state network and afternoon L1 trend",
+             "N379 with its two forecasts changing places: the lowest R of the twelve.", ("fts_38", "esn_ask3", "l1_pm")),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 380
 # The user's rule since 24 December 2026: no strategy may sell a call or a put to open. Those up to N265 that do are history.
 assert all(s.only_buys for s in STRATEGIES[265:]), "a new strategy sells an option to open"

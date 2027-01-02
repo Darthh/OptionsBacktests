@@ -756,6 +756,49 @@ def test_round27():
     assert len(seen) == 13
 
 
+def test_round28():
+    """Round 28's arithmetic does what it says and N369-N380 only buy, never holding more options than their slots. Its signals are in
+    _R25_SIGNALS as well, so test_round25 checks them for reading ahead."""
+    import strategies as ST
+    import recheck as R
+    from run import round_of
+    from verify import BY, slots
+    rng = np.random.default_rng(5)
+    for n, lam in ((5, 1.0), (30, 3.0), (60, 5.0)):  # the taut string against the dual problem, solved by plain projected steps
+        y, u = rng.normal(size=n) + (np.arange(n) > 0.6 * n) * 0.5, np.zeros(n - 1)
+        back = lambda u: np.r_[-u[0], u[:-1] - u[1:], u[-1]]
+        for _ in range(30000):
+            u = np.clip(u + 0.25 * np.diff(y - back(u)), -lam, lam)
+        assert np.isclose(ST._tv_last(y, lam), (y - back(u))[-1], atol=1e-5)
+    p = (np.arange(200000) + 0.5) / 200000
+    l = np.log(p)
+    assert np.isclose(((1 - p + p * l) / (p * l * l)).mean(), 1, atol=0.12), "a bet that is fair when nothing has changed"
+    z = rng.normal(size=3000)
+    z[2000:2060] += 1.5
+    won = ST._exchange(z, np.zeros(3000, bool), 390)
+    assert won[2059] > 5 > np.abs(won[390:2000]).mean() and np.allclose(ST._exchange(-z, np.zeros(3000, bool), 390), -won, atol=1e-9)
+    px = np.array([[0.0, 1.1, 0.0, -1.2, -1.3, 0.5]])  # clocks of 1 and 2: up, down, down, down, up; the second sees only the last two
+    assert np.allclose(ST._dc(px, np.arange(6), np.ones(1), np.array([1.0, 2.0])), [[0, 0.5, -0.5, -1, -1, 0]])
+    H, L = np.array([[10.0, 12, 15, 16, 14, 11]]), np.array([[9.0, 10, 13, 14, 12, 9]])  # gaps up 10-13 and 12-14, both filled from above; then a gap down 14-11
+    assert np.allclose(ST._gaps(H, L), [[0, 0, 3, 5, 2, -3]])
+    d, k = E.load(), 90
+    i = np.flatnonzero(d["tradable"])[-200]
+    O, S, v = d["O"][i], ST._path(d)[i, k], ST._atm_vol(d)[i, k] * np.sqrt(d["tau"][k])
+    step = (E.call(S, O - 0.01, d["tau"][k], ST._atm_vol(d)[i, k]) - E.call(S, O + 0.01, d["tau"][k], ST._atm_vol(d)[i, k])) / 0.02
+    from statistics import NormalDist
+    assert np.isclose(NormalDist().cdf(np.log(S / O) / v), step, atol=0.01), "the chance digital() uses is the price of a digital call"
+    seen = set()
+    for i in range(369, 381):
+        s = BY[f"N{i}"]
+        trades = E.run(s, start="2024-01-01", end="2024-12-31", keep_paths=False)["trades"]
+        assert round_of(s.key) == 28 and s.only_buys and E.max_open(trades) == slots(s) == 2 and {t["side"] for t in trades} == {-1, 1}
+        assert all(not t["sell"] and len(t["legs"]) == 1 and t["legs"][0][0] == t["side"] for t in trades)
+        seen.add(tuple((t["entry_t"], t["exit_t"], t["side"]) for t in trades))
+        moved = R.nudges(s)
+        assert len(moved) == len({label for label, _ in moved}) >= 18
+    assert len(seen) == 12
+
+
 def test_only_buying():
     """Nothing new may sell a call or a put to open: a searched variant that does is refused before it runs."""
     import search
@@ -864,6 +907,8 @@ if __name__ == "__main__":
         print("round 26 signals and slots ok")
         test_round27()
         print("round 27 signals and slots ok")
+        test_round28()
+        print("round 28 signals and slots ok")
         test_only_buying()
         print("only buying ok")
         test_recheck()
