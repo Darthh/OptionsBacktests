@@ -4892,7 +4892,7 @@ STRATEGIES += [
 # ---------------------------------------------------------------- round 28: bets, clocks and filters (2027-01-01)
 # The user: at least ten more that only buy, kinds of signal not tried here yet, until one is in the top 5. 257 variants were logged
 # (Q3707-Q3963), all on January 2020 - November 2026, and N369-N380 were committed before their December 2026 was looked at. Each signal
-# has one threshold, set by how often it fires (on for a sixth to a half of the slots), not by what it earned. Three stages: the
+# has one threshold, set by how often it fires (on for 16% to 56% of the slots), not by what it earned. Three stages: the
 # signals alone under the three gates; every mix of three from the best four of each gate by Sharpe and by shuffled days; then every
 # lead and checklist pair in front of the afternoon L1 trend filter, the only afternoon signal that kept the ten-minute hold.
 # The twelve are all the mixes with at most 5% of 20,000 whole-day shuffles past 15% at every price level and a profit after ten minutes.
