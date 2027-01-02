@@ -141,7 +141,7 @@ The five with the highest R that fail one or both new checks, then the top five 
 | 84 | **N323** Four timeframes, checklist M1 sign persistence, afternoon round strikes and noise break (−0.25 ITM) | 16/20 | +306.41R | +323.73R | +323.01R | +2.14R (15) | −4.74R | 2.54 |
 | 93 | **N350** Time irreversibility, checklist low entropy and afternoon Kaufman average (−0.25 ITM) | 16/20 | +292.16R | +312.76R | +313.37R | +2.80R (9) | −4.02R | 2.22 |
 
-Returns are per slot. A higher return alone cannot displace a strategy that passes more checks, and failing the two weeks excludes a strategy from the top 10. See the [full ranking](results/recheck.json).
+Returns are per slot. A higher return alone cannot displace a strategy that passes more checks, and failing the two weeks excludes a strategy from the top 10. See the [full ranking](results/recheck.json), and the [checks and R of the 174 strategies](results/recheck_rest.json) that pass fewer than 9 of the 12 first checks.
 
 ## How they trade
 
@@ -1880,6 +1880,7 @@ To try a new strategy, append it to `STRATEGIES` in [`strategies.py`](strategies
 | `python verify.py [N115 ...]` | NasdaqBacktests’ verification suite on January 2020 – November 2026 (every survivor by default), in parallel on every core but four; entries in `results/verify.json` are replaced by key. |
 | `python scorecard.py` | The four-test quant scorecard (parameter sensitivity, walk-forward efficiency, Monte Carlo reshuffle, deflated Sharpe) on round 9’s top 3 and rounds 10–21, on the model (from `results/verify.json`) and at real-quote prices (`realcheck.opra_fit`, the 243 settings run again); writes `results/scorecard.json`. With keys (`python scorecard.py N196 ...`) only those are scored in full; the rest keep tests 1–3 and re-run 3–4, so the deflated Sharpe counts every new try. |
 | `python recheck.py [N149 ...]` | The six checks at three price levels on every strategy that only buys and can reach the top 10, and any named; ranks them by checks passed and writes `results/recheck.json`. |
+| `python recheck.py --rest` | The same checks on the strategies left out of that ranking, so that each has a place (about 40 minutes); writes `results/recheck_rest.json`. |
 | `python realcheck.py` | Single calls at real OPRA asks against the model, and the put wing from real one-day puts at the close. |
 | `python snapshot.py [name]` | Write the minute bars, the daily VXN file and the OPRA grid to a local ArcticDB library (`data/arctic`, not committed) as new versions when they changed, pin them in a named snapshot and record versions, row counts and SHA-256 hashes in `results/snapshot.json`. Needs `pip install arcticdb`. |
 | `python report.py` | Rebuild `results/dashboard.json` and the charts in `docs/assets/`. |
