@@ -131,7 +131,7 @@ def real_grids(keys: list[str], fit: dict) -> dict:
         plan += [(k, v) for v in neighbours(BY[k])]
     jobs = [(k, {**v, "xshift": E._minute(v["exit"]) - E._minute(plays(BY[k])[0].spec.exit_time)}, fit, "full")
             for k, v in plan]
-    with Pool(max(1, min(12, (os.cpu_count() or 8) - 4)), initializer=_spread) as pool:
+    with Pool(max(1, min(18, (os.cpu_count() or 8) - 4)), initializer=_spread) as pool:
         out = pool.map(job, jobs, chunksize=4)
     grids = {k: [] for k in keys}
     for (k, v), x in zip(plan, out):
@@ -173,7 +173,7 @@ def main(only: list[str]) -> None:
     old = {r["key"]: r for r in json.loads(OUT.read_text())["strategies"]} if only and OUT.exists() else {}
     fresh = [k for k in keys if k in only or k not in old]
     grids = real_grids(fresh, fit)
-    with Pool(max(1, min(12, (os.cpu_count() or 8) - 4)), initializer=_spread) as pool:
+    with Pool(max(1, min(18, (os.cpu_count() or 8) - 4)), initializer=_spread) as pool:
         lucky = pool.map(_luck, [(k, sr_all, trials, x) for x in (None, fit, put_fit) for k in keys], chunksize=1)
     lucky = {k: lucky[i::len(keys)] for i, k in enumerate(keys)}  # each: on the model, at real quotes, put check
     rows = []
