@@ -799,6 +799,57 @@ def test_round28():
     assert len(seen) == 12
 
 
+def test_round29():
+    """Round 29's arithmetic does what it says and N381-N392 only buy, never holding more options than their slots. Its signals are in
+    _R25_SIGNALS as well, so test_round25 checks them for reading ahead."""
+    import strategies as ST
+    import recheck as R
+    from run import round_of
+    from statistics import NormalDist
+    from verify import BY, slots
+    rng, d = np.random.default_rng(6), E.load()
+    h = rng.normal(size=120).cumsum() + 100
+    l, a = h - rng.random(120), np.full(120, 1.3)
+    up, dn = (max((x[100] - y[100 - n]) / (1.3 * n ** 0.5) * s for n in range(2, 21)) for x, y, s in ((h, l, 1), (l, h, -1)))
+    assert np.isclose(ST._rwi(h, l, a, 20)[100], up if up > dn else -dn), "the Random Walk Index, candle by candle"
+    at = np.arange(2000, 20000, 500)[None]
+    noise = rng.normal(size=20000)
+    flat, walk = (np.nanmean(ST._dfa(x, at, 480)) for x in (noise, noise.cumsum()))
+    assert 0.4 < flat < 0.65 and 1.3 < walk < 1.7, "a fluctuation exponent of a half for noise and three halves for its sum"
+    v = np.cumprod(np.r_[1.0, (np.arange(1, 60) - 0.4) / np.arange(1, 60)])  # long_memory's weights, on returns
+    w = np.cumprod(np.r_[1.0, (np.arange(1, 60) - 1 - 0.4) / np.arange(1, 60)])  # (1 - L)^0.4, on prices
+    assert np.allclose(np.cumsum(w), v), "a price differenced 0.4 times is its returns differenced -0.6 times"
+    cum, y = np.cumsum(np.ones(50)), np.arange(50.0) ** 2
+    assert ST._back_to(cum, y, np.array([[40]]), np.array([10.0]))[0, 0] == 40 ** 2 - 30 ** 2, "ten units of variance are ten minutes here"
+    Y, n, ahead = np.stack([rng.normal(size=90), rng.normal(size=90) + 0.5]), 90, 30
+    got, t, best = ST._expected_drift(Y, ahead), np.arange(120), (-np.inf, 0)
+    for size in (0.05, 0.1, 0.2):
+        for mem in (15, 30, 60):  # the textbook way: condition the joint normal of the past and of the sum to come
+            K = np.array([[size ** 2 * np.exp(-0.5 * ((i - j) / mem) ** 2) + (i == j) for j in t] for i in t])
+            A, B = K[:n, :n], K[:n, n:].sum(1)
+            fit = -n / 2 * np.log(Y[1] @ np.linalg.solve(A, Y[1])) - 0.5 * np.linalg.slogdet(A)[1]
+            best = max(best, (fit, Y[1] @ np.linalg.solve(A, B) / np.sqrt(K[n:, n:].sum() - B @ np.linalg.solve(A, B))))
+    assert np.isclose(got[1], best[1]) and got[1] > 1 and abs(got[0]) < 1
+    i, k = np.flatnonzero(d["tradable"])[-200], ST._slot("12:00")
+    move = np.log(d["C"][i, k] / d["P"][i]) / (d["vol"][i] / np.sqrt(252))
+    for side in (1, -1):
+        assert ST._gate(d, "flow", side * move - 0.01, side)[i, k] and not ST._gate(d, "flow", side * move + 0.01, side)[i, k]
+    px, em = ST._path(d)[i, :ST._MINS[k] + 1], ST._atm_vol(d)[i, ST._MINS[k]] * np.sqrt(d["tau"][ST._MINS[k]] - d["tau"][360])
+    odds = 2 * NormalDist().cdf(-np.log(px.max() / px[-1]) / em)
+    sp = E.Spec(window_start="10:00", window_end="15:00")
+    assert ST.one_touch(d, sp, p_in=odds - 0.01, k=-9)["long"][i, k] == (px[-1] > px[0]) and not ST.one_touch(d, sp, p_in=min(odds + 0.01, 0.999), k=-9)["long"][i, k]
+    seen = set()
+    for i in range(381, 393):
+        s = BY[f"N{i}"]
+        trades = E.run(s, start="2024-01-01", end="2024-12-31", keep_paths=False)["trades"]
+        assert round_of(s.key) == 29 and s.only_buys and E.max_open(trades) == slots(s) == 2 and {t["side"] for t in trades} == {-1, 1}
+        assert all(not t["sell"] and len(t["legs"]) == 1 and t["legs"][0][0] == t["side"] for t in trades)
+        seen.add(tuple((t["entry_t"], t["exit_t"], t["side"]) for t in trades))
+        moved = R.nudges(s)
+        assert len(moved) == len({label for label, _ in moved}) >= 18
+    assert len(seen) == 12
+
+
 def test_only_buying():
     """Nothing new may sell a call or a put to open: a searched variant that does is refused before it runs."""
     import search
@@ -909,6 +960,8 @@ if __name__ == "__main__":
         print("round 27 signals and slots ok")
         test_round28()
         print("round 28 signals and slots ok")
+        test_round29()
+        print("round 29 signals and slots ok")
         test_only_buying()
         print("only buying ok")
         test_recheck()

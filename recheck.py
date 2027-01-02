@@ -85,7 +85,10 @@ NAMES = {ST.pivots: "Camarilla", ST.zscore_momentum: "z-score", ST.keltner: "Kel
          ST.spectrum: "singular spectrum", ST.last_zero: "arcsine law", ST.bulk_flow: "bulk flow",
          ST.conformal: "conformal bets", ST.l1_trend: "L1 trend", ST.drift_burst: "drift burst", ST.intrinsic_time: "intrinsic time",
          ST.fair_gaps: "fair value gaps", ST.wavelet: "wavelet trend", ST.digital: "digital odds", ST.reservoir: "echo state network",
-         ST.functional: "functional forecast"}
+         ST.functional: "functional forecast",
+         ST.rebalance: "rebalancing flow", ST.one_touch: "one-touch odds", ST.long_memory: "long memory", ST.random_walk_index: "Random Walk Index",
+         ST.day_body: "day's body", ST.fluctuation: "fluctuation exponent", ST.td_setup: "DeMark setup", ST.kernel_line: "kernel line",
+         ST.variance_clock: "variance clock", ST.drift_process: "Gaussian process drift"}
 # the numbers inside each breakout's rule: (+-20%, or a step in minutes)
 NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=5), ST.keltner: dict(ema=0.2, mult=0.2),
            ST.rolling_model: dict(z_in=0.2, train=0.2, lam=0.2, every=5), ST.initial_balance: dict(ib=5),
@@ -134,7 +137,12 @@ NUMBERS = {ST.pivots: dict(width=0.2), ST.zscore_momentum: dict(z_in=0.2, every=
            ST.conformal: dict(w=0.2, edge=0.2, k=0.2), ST.l1_trend: dict(lam=0.2, m_in=0.2, k=0.2),
            ST.drift_burst: dict(mean=0.2, var=0.2, t_in=0.2, k=0.2), ST.intrinsic_time: dict(small=0.2, edge=0.2, k=0.2),
            ST.fair_gaps: dict(edge=0.2, k=0.2), ST.wavelet: dict(n=0.2, ratio=0.2, k=0.2), ST.digital: dict(p_in=0.05, k=0.2),  # 0.9 + 20% is over 1
-           ST.reservoir: dict(size=0.2, leak=0.2, lam=0.2, train=0.2, f_in=0.2, k=0.2), ST.functional: dict(comps=1, train=0.2, f_in=0.2, k=0.2)}
+           ST.reservoir: dict(size=0.2, leak=0.2, lam=0.2, train=0.2, f_in=0.2, k=0.2), ST.functional: dict(comps=1, train=0.2, f_in=0.2, k=0.2),
+           ST.rebalance: dict(x_in=0.2, k=0.2), ST.one_touch: dict(p_in=0.2, k=0.2), ST.long_memory: dict(order=0.2, n=0.2, t_in=0.2, k=0.2),
+           ST.random_walk_index: dict(n=0.2, x_in=0.2, k=0.2), ST.day_body: dict(share=0.2, k=0.2),
+           ST.fluctuation: dict(n=0.2, h_in=0.1, k=0.2),  # 0.5 is a random walk's
+           ST.td_setup: dict(back=1, need=1, k=0.2), ST.kernel_line: dict(h=0.2, alpha=0.2, s_in=0.2, k=0.2),
+           ST.variance_clock: dict(share=0.2, t_in=0.2, k=0.2), ST.drift_process: dict(n=0.2, ahead=0.2, t_in=0.2, k=0.2)}
 DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_general: dict(lookback=14),
             ST.rolling_model: dict(z_in=1.0, train=252, lam=0.1, every=30), ST.dual_thrust: dict(n=4),
             ST.r_breaker: dict(setup=0.35, brk=0.25), ST.cusum_events: dict(h=0.5), ST.internal_bar_strength: dict(edge=0.2),
@@ -180,7 +188,11 @@ DEFAULTS = {ST.pivots: dict(width=1.1), ST.keltner: dict(mult=2.0), ST.reverse_g
             ST.conformal: dict(w=390, edge=0.25, k=0.5), ST.l1_trend: dict(lam=8.0, m_in=0.1, k=0.5),
             ST.drift_burst: dict(mean=30, var=150, t_in=0.75, k=0.5), ST.intrinsic_time: dict(small=0.08, edge=0.6, k=0.5),
             ST.fair_gaps: dict(edge=1.0, k=0.5), ST.wavelet: dict(n=60, ratio=1.0, k=0.5), ST.digital: dict(p_in=0.9, k=0.5),
-            ST.reservoir: dict(size=80, leak=0.3, lam=1.0, train=24, f_in=0.05, k=0.5), ST.functional: dict(comps=3, train=504, f_in=0.02, k=0.5)}
+            ST.reservoir: dict(size=80, leak=0.3, lam=1.0, train=24, f_in=0.05, k=0.5), ST.functional: dict(comps=3, train=504, f_in=0.02, k=0.5),
+            ST.rebalance: dict(x_in=0.6, k=0.5), ST.one_touch: dict(p_in=0.8, k=0.5), ST.long_memory: dict(order=0.4, n=390, t_in=1.1, k=0.5),
+            ST.random_walk_index: dict(n=64, x_in=1.6, k=0.5), ST.day_body: dict(share=0.7, k=0.5), ST.fluctuation: dict(n=240, h_in=0.55, k=0.5),
+            ST.td_setup: dict(back=4, need=5, k=0.5), ST.kernel_line: dict(h=8, alpha=8.0, s_in=0.15, k=0.5),
+            ST.variance_clock: dict(share=0.15, t_in=1.0, k=0.5), ST.drift_process: dict(n=90, ahead=30, t_in=0.1, k=0.5)}
 PRICES = ("model", "real_calls", "real_calls_and_puts")
 CHECKS = ("nudged", "walk_forward", "shuffle_trades", "shuffle_days", "dsr_luck", "dsr_scorecard")
 SHORT = 9  # of the 12 one-run checks (the last four, at three price levels)
@@ -253,7 +265,7 @@ def nudges(s) -> list[tuple[str, object]]:
         add(f"{name}: last signal", this, lambda m, x: _clock(m, "end", 15 * x))
         for n, step in NUMBERS.get(base_of(b), {}).items():
             add(f"{name}: {n}", this, lambda m, x, n=n, step=step: _number(m, n, step, x)[0])
-        for g, label in (("day", "calls only on up days"), ("vr", "variance ratio"), ("chop", "Choppiness Index")):
+        for g, label in (("day", "calls only on up days"), ("vr", "variance ratio"), ("chop", "Choppiness Index"), ("flow", "move since the prior close")):
             if any(c[0] == g for c in b.params.get("calls", ())):
                 add(f"{name}: {label}", this, lambda m, x, g=g: replace(m, params=dict(m.params, **{side: tuple(
                     (c, round(a * (1 + 0.2 * x), 3)) if c == g else (c, a) for c, a in m.params.get(side, ()))
@@ -360,7 +372,7 @@ def main(also: list[str] = ()) -> None:
     prices = dict(zip(PRICES, ({}, *(dict(PRICE_FIT=(f["taus"], f["zs"], f["ratios"])) for f in fits))))
     one_year = np.array(json.loads((E.ROOT / "results" / "verify.json").read_text())["sr_all"])
     every_run = trials + 243 * len(card["strategies"])  # every neighbour the scorecard ran, counted as a try too
-    workers = max(1, min(12, (os.cpu_count() or 8) - 4))
+    workers = max(1, min(18, (os.cpu_count() or 8) - 4))
     with Pool(workers, initializer=_spread) as pool:
         rows = {}
         for p, const in prices.items():
@@ -371,8 +383,8 @@ def main(also: list[str] = ()) -> None:
         keys = [k for k in scored if first[k] >= SHORT or k in also]
         print(f"{len(scored)} strategies only buy; {len(keys)} go on to the nudges and the walk-forward:", " ".join(keys), flush=True)
         moved = {k: nudges(BY[k]) for k in keys}
-        plan = [(k, label, s, p) for p in PRICES for k in keys for label, s in moved[k]]
-        nets = pool.map(_net, [(s, prices[p]) for _, _, s, p in plan], chunksize=4)
+        plan = [(k, label, s, p) for k in keys for label, s in moved[k] for p in PRICES]  # a worker keeps a signal for all three prices
+        nets = pool.map(_net, [(s, prices[p]) for _, _, s, p in plan], chunksize=6)
     grids = {p: real_grids(keys, const) for p, const in prices.items()}
     out = {k: dict(name=BY[k].name, slots=slots(BY[k]), prices={}) for k in keys}
     for p in PRICES:

@@ -1751,6 +1751,8 @@ def _gate(d, name, arg, side):
             need, chop, sma, q = arg
             n = [choppiness(d) < chop, _gate(d, "gap", 0, side), _gate(d, "trend", sma, side), d["rv_q"][:, SLOT_MIN - 570] < q]
             return sum(np.broadcast_to(x, d["C"].shape).astype(int) for x in n) >= need
+        if name == "flow":    # round 29: the move since the prior close is with the side, beyond arg daily deviations (VXN)
+            return side * np.log(d["C"] / d["P"][:, None]) / (d["vol"][:, None] / np.sqrt(252)) > arg
         if name == "vote":    # round 13: the Alpha158 vote (_vote) beyond arg with the side
             v = _g(d, _vote())
             return v > arg if side > 0 else v < -arg
@@ -4146,7 +4148,9 @@ _R25_SIGNALS = dict(ken=kendall, reg=regime_filter, chg=change_point, kal=kalman
 def _r25_book(name):
     signal, *how = name.split("_")
     m = _new("x", signal, _R25_SIGNALS[signal])
-    return {"38": _T38, "ask3": lambda m: _ask(m, 3), "pm": lambda m: _late(m, "x")}[how[0]](m)
+    flow = lambda m: _storm(m, "x", -0.5, ("flow", 0.3))
+    return {"38": _T38, "ask3": lambda m: _ask(m, 3), "pm": lambda m: _late(m, "x"), "fask": lambda m: flow(_ask(m, 3)),
+            "fpm": lambda m: flow(_late(m, "x")), "fnoon": lambda m: flow(_as(m, "x", window_start="12:00"))}[how[0]](m)
 
 
 def _round25(key, trial, name, idea, books, slots=2, offset=-0.25):
@@ -5214,6 +5218,237 @@ STRATEGIES += [
              "N379 with its two forecasts changing places: the lowest R of the twelve.", ("fts_38", "esn_ask3", "l1_pm")),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 380
+# ---------------------------------------------------------------- round 29: where leveraged funds must trade (2027-01-02)
+# The user: at least ten more that only buy, kinds of signal not tried here yet, until a new one is in the top 5. 952 variants were
+# logged (Q3964-Q4915), all on January 2020 - November 2026, and N381-N392 were committed before their December 2026 was looked at.
+# Fourteen signals, each at one threshold set by how often it fires (on for a quarter to half of the slots). What the search found, in order:
+#   1. The move since the prior close, in the trade's favour, is the best single filter found here: alone on trending tapes it makes
+#      +270R on one slot with 0.8% of whole-day shuffles past 15% (round 28's best lead: +346R and 8.6%).
+#   2. The same mixes at the money fail: about 8% more R, three to four times the shuffles past 15%.
+#   3. As a gate on the other signals ("flow", at half the threshold) it costs morning entries R, but takes 60% to 80% off the shuffles past
+#      15% of most afternoon ones for 4% to 24% of their R. Gated entries can start at noon.
+#   4. Two slots then hold four books: the flow signal, a second lead, a checklist signal and one gated late signal. Without any one of
+#      the four, N381 makes +296R to +347R instead of +367R. The second lead's own rule adds nothing: with no signal there, +372R.
+# The twelve are the highest R of a list drawn up by rule: signals of this round only, at most 5% of 20,000 whole-day shuffles past 15% at every
+# price level, a profit after ten minutes, a second lead at most three times, no second lead and checklist pair twice.
+# Not kept: isotonic regression, boosted stumps on the option's own payoff, Williams' Alligator and the move without its best candles.
+
+_seen = lambda d, x: np.where(d["J"] >= 0, x, np.nan)  # only where the slot has a candle
+
+
+def rebalance(d, spec, x_in=0.6, k=0.5, hold=True):
+    """Leveraged funds (Cheng & Madhavan 2009): they must trade the day's way before the close, in proportion to the move since the prior
+    close. That move is over x_in of a daily deviation (VXN)."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return _past(d, spec, np.log(d["C"] / d["P"][:, None]) / (d["vol"][:, None] / np.sqrt(252)), x_in, k, hold)
+
+
+def one_touch(d, spec, p_in=0.8, k=0.5, hold=True):
+    """A one-touch option at the session's high (low): by the reflection principle, at the option's own volatility, the chance that QQQ
+    trades through it again before 15:30 is 2 N(-distance). Over p_in on the day's side."""
+    px, vol, tau = _path(d), _atm_vol(d), d["tau"]
+    hi, lo, S = np.fmax.accumulate(px, axis=1)[:, _MINS], np.fmin.accumulate(px, axis=1)[:, _MINS], px[:, _MINS]
+    z = -NormalDist().inv_cdf(p_in / 2)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        em = vol[:, _MINS] * np.sqrt(np.maximum(tau[_MINS] - tau[360], 0))
+        return _with_day(d, spec, _seen(d, np.log(hi / S) / em) < z, _seen(d, np.log(S / lo) / em) < z, k, hold)
+
+
+def long_memory(d, spec, order=0.4, n=390, t_in=1.1, k=0.5, hold=True):
+    """Fractional differentiation (Hosking 1981; Lopez de Prado 2018): the log price differenced `order` times instead of once, so that old
+    minutes fade by a power law, over n minutes of scaled returns. Its size in deviations passes t_in."""
+    v = np.cumprod(np.r_[1.0, (np.arange(1, n) - order) / np.arange(1, n)])  # (1 - L)^order of the price = (1 - L)^(order - 1) of returns
+    x = np.convolve(_m1_z(d), v)[:len(d["c1"])] / np.sqrt((v * v).sum())
+    return _past(d, spec, _m1_on_slots(d, x), t_in, k, hold)
+
+
+@njit(cache=True)
+def _rwi(h, l, a, n_max):
+    out = np.full(len(h), np.nan)
+    for t in range(n_max + 14, len(h)):
+        up = dn = 0.0
+        for n in range(2, n_max + 1):
+            s = a[t] * np.sqrt(n)
+            up, dn = max(up, (h[t] - l[t - n]) / s), max(dn, (h[t - n] - l[t]) / s)
+        out[t] = up if up > dn else -dn
+    return out
+
+
+def random_walk_index(d, spec, n=64, x_in=1.6, k=0.5, hold=True):
+    """Poulos' Random Walk Index (1991): the largest move to this candle's high from the low 2 to n candles back, over what a random walk
+    covers in that time (average range x the square root of the candles), against the same for lows."""
+    x = _rwi(d["h5"].astype(np.float64), d["l5"].astype(np.float64), d["atr5"].astype(np.float64), int(n))
+    return _past(d, spec, _g(d, x), x_in, k, hold)
+
+
+def day_body(d, spec, share=0.7, k=0.5, hold=True):
+    """Alpha #101 of Kakushadze's 101 Formulaic Alphas (2016), (close - open) / (high - low), on the session so far."""
+    (H, L), O = _so_far(d), d["O"][:, None]
+    with np.errstate(invalid="ignore"):
+        return _past(d, spec, (d["C"] - O) / (H - L + 0.001), share, k, hold)
+
+
+@njit(cache=True)
+def _dfa(z, at, n):
+    """Detrended fluctuation exponent of the n values before each place: the slope of log fluctuation on log box size (5, 10, 20, 40, 60)."""
+    sizes = np.array([5, 10, 20, 40, 60])
+    lx = np.log(sizes / sizes[0])
+    out = np.full(at.shape, np.nan)
+    for i in range(at.shape[0]):
+        for q in range(at.shape[1]):
+            e = at[i, q] + 1
+            if e < n:
+                continue
+            y, ly = np.cumsum(z[e - n:e] - z[e - n:e].mean()), np.empty(len(sizes))
+            for g in range(len(sizes)):
+                s = sizes[g]
+                mid, sxx, sse = (s - 1) / 2, s * (s * s - 1) / 12, 0.0
+                for b in range(n // s):
+                    w = y[b * s:(b + 1) * s]
+                    m, c = w.mean(), 0.0
+                    for j in range(s):
+                        c += (j - mid) * w[j]
+                    sse += ((w - m) ** 2).sum() - c * c / sxx
+                ly[g] = 0.5 * np.log(sse / (n // s * s) + 1e-12)
+            out[i, q] = ((lx - lx.mean()) * (ly - ly.mean())).sum() / ((lx - lx.mean()) ** 2).sum()
+    return out
+
+
+def fluctuation(d, spec, n=240, h_in=0.55, k=0.5, hold=True):
+    """Detrended fluctuation analysis (Peng et al. 1994) of the last n one-minute returns: an exponent over h_in means that moves go on for
+    longer than a random walk's. The side is the day's."""
+    x = _once(d, lambda: _dfa(_m1_z(d), _minute_of_slot(d).astype(np.int64), int(n)), "dfa", n)
+    with np.errstate(invalid="ignore"):
+        x = _seen(d, x) > h_in
+        return _with_day(d, spec, x, x, k, hold)
+
+
+def td_setup(d, spec, back=4, need=5, k=0.5, hold=True):
+    """DeMark's setup count, read as a trend: at least `need` candles in a row closed above the close `back` candles earlier."""
+    c = d["c5"].astype(float)
+    s = np.sign(c - np.r_[np.full(int(back), np.nan), c[:-int(back)]])
+    start = np.r_[True, s[1:] != s[:-1]]
+    run = np.arange(len(s)) - np.maximum.accumulate(np.where(start, np.arange(len(s)), 0)) + 1
+    return _past(d, spec, _g(d, np.nan_to_num(s) * run), need - 0.5, k, hold)
+
+
+def kernel_line(d, spec, h=8, alpha=8.0, s_in=0.15, k=0.5, hold=True):
+    """The Nadaraya-Watson line with a rational quadratic kernel, a popular TradingView trend filter (jdehorty): each candle's average of the
+    closes before it, weighted (1 + age^2 / (2 alpha h^2))^-alpha. It climbs by over s_in average ranges a candle."""
+    w = (1 + np.arange(6 * int(h)) ** 2 / (2 * alpha * h * h)) ** -alpha
+    c = d["c5"].astype(float)
+    y = np.convolve(c - c[0], w)[:len(c)] / w.sum()
+    return _past(d, spec, _g(d, np.r_[np.nan, np.diff(y)] / d["atr5"]), s_in, k, hold)
+
+
+@njit(cache=True)
+def _back_to(cum, y, at, size):
+    """The log move over the stretch before each place in which squared returns add up to size[i]."""
+    out = np.full(at.shape, np.nan)
+    for i in range(at.shape[0]):
+        for q in range(at.shape[1]):
+            e = at[i, q]
+            a = np.searchsorted(cum, cum[e] - size[i], "right") - 1
+            if a > 0 and np.isfinite(size[i]):
+                out[i, q] = y[e] - y[a]
+    return out
+
+
+def variance_clock(d, spec, share=0.15, t_in=1.0, k=0.5, hold=True):
+    """Dambis, Dubins & Schwarz (1965): on a clock that runs with realised variance every continuous price is a random walk. The move over the
+    last `share` of a daily variance (VXN), however many minutes that took, is over t_in of its deviation."""
+    r = _m1_rets(d)
+    size = share * d["vol"] ** 2 / 252
+    x = _back_to(np.cumsum(r * r), np.cumsum(r), _minute_of_slot(d).astype(np.int64), size) / np.sqrt(size)[:, None]
+    return _past(d, spec, _seen(d, x), t_in, k, hold)
+
+
+def _expected_drift(Y, ahead):
+    """Each row of Y, scaled one-minute returns: a drift with a Gaussian-process prior (squared exponential, size 0.05 to 0.2, memory 15 to 60
+    minutes) under unit noise, the pair with the highest marginal likelihood taken, or no drift at all if that is likelier. What it
+    expects over the next `ahead` minutes, over the deviation of that forecast."""
+    n = Y.shape[1]
+    t, best, out = np.arange(n + ahead), -n / 2 * np.log((Y * Y).sum(1)), np.zeros(len(Y))
+    for size in (0.05, 0.1, 0.2):
+        for memory in (15.0, 30.0, 60.0):
+            K = size ** 2 * np.exp(-0.5 * ((t[:, None] - t) / memory) ** 2)
+            A, to = K[:n, :n] + np.eye(n), K[:n, n:].sum(1)
+            inv = np.linalg.inv(A)
+            fit = -n / 2 * np.log(np.einsum("ij,ij->i", Y @ inv, Y)) - 0.5 * np.linalg.slogdet(A)[1]
+            sd = np.sqrt(K[n:, n:].sum() - to @ inv @ to + ahead)
+            out, best = np.where(fit > best, Y @ inv @ to / sd, out), np.maximum(fit, best)
+    return out
+
+
+def drift_process(d, spec, n=90, ahead=30, t_in=0.1, k=0.5, hold=True):
+    """Gaussian process regression (Rasmussen & Williams 2006) on the last n scaled one-minute returns: the drift _expected_drift sees over the
+    next `ahead` minutes passes t_in."""
+    def forecast():
+        at = _minute_of_slot(d)
+        return _expected_drift(np.lib.stride_tricks.sliding_window_view(_m1_z(d), n)[(at - n + 1).clip(min=0).ravel()], ahead).reshape(at.shape)
+    return _past(d, spec, _seen(d, _once(d, forecast, "gp", n, ahead)), t_in, k, hold)
+
+
+_R29_SIGNALS = dict(rebal=rebalance, touch=one_touch, frac=long_memory, rwi=random_walk_index, body=day_body, dfa=fluctuation, td=td_setup,
+                    kern=kernel_line, vclk=variance_clock, gp=drift_process)
+_R29 = "Round 29: where leveraged funds must trade (screened blind to Dec 2026)"
+_RULE.update(
+    rebal="the move since the prior close, which leveraged funds must follow before today's close, is over 0.6 daily deviations" + _NEAR_OPEN,
+    touch="at the option's own volatility, the chance of a new session high before 15:30 (a low for puts) is over 80%" + _NEAR_OPEN,
+    frac="the log price differenced 0.4 times, so that old minutes fade slowly, is over 1.1 deviations up" + _NEAR_OPEN,
+    rwi="Poulos' Random Walk Index over 2 to 64 candles is above 1.6 on the upside and higher than on the downside" + _NEAR_OPEN,
+    body="the session's body, close less open over high less low, is over 0.7 (Alpha #101)" + _NEAR_OPEN,
+    dfa="detrended fluctuation analysis of the last four hours gives an exponent over 0.55, taken the day's way" + _NEAR_OPEN,
+    td="five or more candles in a row closed above the close four candles earlier (DeMark's setup count)" + _NEAR_OPEN,
+    kern="a rational quadratic kernel's average of past closes climbs over 0.15 average ranges a candle" + _NEAR_OPEN,
+    vclk="the move over the last 0.15 of a daily variance, however long that took, is over its own deviation" + _NEAR_OPEN,
+    gp="Gaussian process regression on the last 90 minutes expects a drift over 0.1 of its uncertainty in the next 30" + _NEAR_OPEN,
+)
+_FUNDS = ", only while the move since the prior close is already over 0.3 daily deviations the trade's way"
+_RULE.update({f"{k}_{how}": _RULE[k] + text for k in _R29_SIGNALS for how, text in (("38", _TR), ("ask3", _LIST.format("three")), ("pm", _PM),
+              ("fask", _LIST.format("three") + _FUNDS), ("fpm", _PM + _FUNDS), ("fnoon", ", entries from 12:00 only" + _FUNDS))})
+_R25_SIGNALS.update(_R29_SIGNALS)  # so that _r25_book finds them
+_round29 = lambda key, trial, *a, **kw: replace(_round25(key, trial, *a, **kw), source=f"{_R29}, {trial}")
+
+STRATEGIES += [
+    _round29("N381", "Q4830", "Rebalancing flow, Random Walk Index, gated checklist fluctuation exponent and afternoon gated Gaussian process drift",
+             "Poulos' index finds the trend, the flow says who must follow it.",
+             ("rebal_38", "rwi_38", "dfa_fask", "gp_fpm")),
+    _round29("N382", "Q4825", "Rebalancing flow, kernel line, checklist day's body and afternoon gated Gaussian process drift",
+             "A popular chart line beside the flow.",
+             ("rebal_38", "kern_38", "body_ask3", "gp_fpm")),
+    _round29("N383", "Q4898", "Rebalancing flow, long memory, gated checklist fluctuation exponent and noon gated Random Walk Index",
+             "Old minutes count a little, and the flow a lot.",
+             ("rebal_38", "frac_38", "dfa_fask", "rwi_fnoon")),
+    _round29("N384", "Q4819", "Rebalancing flow, kernel line, gated checklist fluctuation exponent and afternoon rebalancing flow",
+             "A popular chart line beside the flow.",
+             ("rebal_38", "kern_38", "dfa_fask", "rebal_pm")),
+    _round29("N385", "Q4883", "Rebalancing flow, variance clock, gated checklist fluctuation exponent and noon gated Random Walk Index",
+             "Trends measured on a clock that runs with volatility.",
+             ("rebal_38", "vclk_38", "dfa_fask", "rwi_fnoon")),
+    _round29("N386", "Q4901", "Rebalancing flow, long memory, checklist fluctuation exponent and afternoon gated Gaussian process drift",
+             "Old minutes count a little, and the flow a lot.",
+             ("rebal_38", "frac_38", "dfa_ask3", "gp_fpm")),
+    _round29("N387", "Q4866", "Rebalancing flow, one-touch odds, gated checklist fluctuation exponent and afternoon gated Gaussian process drift",
+             "The option's own odds of a new extreme, beside the flow.",
+             ("rebal_38", "touch_38", "dfa_fask", "gp_fpm")),
+    _round29("N388", "Q4836", "Rebalancing flow, Random Walk Index, checklist day's body and afternoon gated Gaussian process drift",
+             "Poulos' index finds the trend, the flow says who must follow it.",
+             ("rebal_38", "rwi_38", "body_ask3", "gp_fpm")),
+    _round29("N389", "Q4857", "Rebalancing flow, Gaussian process drift, gated checklist fluctuation exponent and afternoon rebalancing flow",
+             "A drift estimated with its own doubt, beside the flow.",
+             ("rebal_38", "gp_38", "dfa_fask", "rebal_pm")),
+    _round29("N390", "Q4849", "Rebalancing flow, DeMark setup, checklist day's body and afternoon gated Gaussian process drift",
+             "A count traders use to call an end, read as a sign that the move goes on.",
+             ("rebal_38", "td_38", "body_ask3", "gp_fpm")),
+    _round29("N391", "Q4843", "Rebalancing flow, DeMark setup, gated checklist fluctuation exponent and afternoon rebalancing flow",
+             "A count traders use to call an end, read as a sign that the move goes on.",
+             ("rebal_38", "td_38", "dfa_fask", "rebal_pm")),
+    _round29("N392", "Q4890", "Rebalancing flow, variance clock, checklist fluctuation exponent and afternoon rebalancing flow",
+             "Trends measured on a clock that runs with volatility.",
+             ("rebal_38", "vclk_38", "dfa_ask3", "rebal_pm")),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 392
 # The user's rule since 24 December 2026: no strategy may sell a call or a put to open. Those up to N265 that do are history.
 assert all(s.only_buys for s in STRATEGIES[265:]), "a new strategy sells an option to open"
