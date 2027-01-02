@@ -16,6 +16,7 @@ The signal families come from OptionsBacktests (github.com/Darthh/OptionsBacktes
 """
 from __future__ import annotations
 
+import math
 import warnings
 from dataclasses import replace, dataclass, field
 from functools import lru_cache
@@ -4614,6 +4615,279 @@ STRATEGIES += [
              ("vis_38", "gapm_38", "kama_ask3", "cacc_pm"), slots=3),
 ]
 
-assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 355
+# ---------------------------------------------------------------- round 27: the option itself, and the shape of the path
+# The user: at least ten more, new kinds of quant and options signals first, until one is in the top 5 at 17 of 20. 559 variants were
+# logged (Q3148-Q3706): 16 signals under three gates, then 503 mixes in two fixed stages, then controls. All on January 2020 - November 2026,
+# and N356-N368 were committed before their December 2026 was looked at. Thresholds were set by how often a signal fires, not by what it
+# earned. The thirteen are the whole list a rule drew up: under 4.4% of whole-day shuffles past 15% at every price level, a profit when
+# sold after ten minutes, over +324R a slot, highest R first, a lead signal at most three times, no lead and checklist pair twice.
+# What the search found:
+#   1. Once more the shared rules earn the money and the signals calm it. N356 without its lead signal made +388R against +384R, but 7.6%
+#      of whole-day shuffles fell past 15% instead of 4.0%; with no signal at all, +378R and 25.7%.
+#   2. Afternoon entries are what loses the ten-minute hold: every afternoon signal alone is down after ten minutes. The change point and
+#      bulk flow lose least, and a lead signal that catches a move speeding up makes up for them.
+# Not kept: an hour-old option's own gain, canonical valuation, optimal transport, Wald's sequential test, multiplicative weights, the
+# overnight / day-session tug of war and the Asia - Europe - New York relay. None was in a mix on the list.
+
+_KEPT: dict = {}
+
+
+def _once(d, make, *key):
+    """make(), once a process for the loaded bars: seconds of work that a nudged strike or clock does not change."""
+    if d is not E.load():
+        return make()
+    if key not in _KEPT:
+        _KEPT[key] = make()
+    return _KEPT[key]
+
+
+def _path(d):
+    """(session, minute after 09:30) prices 0 to 390: the 09:30 open, then each minute's close."""
+    return np.column_stack([d["O"], _session_m1(d)])
+
+
+def _atm_vol(d):
+    """(session, minute after 09:30) -> the at-the-money volatility the engine prices an entry with."""
+    k = np.arange(391)
+    return d["vol"][:, None] * E.atm_m(570 + k) * E.rv_factor(d["rv_q"], k)
+
+
+def _model_value(cp, S, K, tau, vol, ref):
+    """The model's value before any fit to quotes, so that a signal is the same at all three price levels."""
+    x = np.broadcast_arrays(*(np.asarray(a, float) for a in (S, K, tau, vol, ref)))
+    S, K, tau, vol, ref = (a.ravel().copy() for a in x)
+    ok = np.isfinite(S) & np.isfinite(vol) & np.isfinite(ref) & (S > 0) & (vol > 0)
+    S, K, vol, ref = (np.where(ok, a, 1.0) for a in (S, K, vol, ref))
+    v = E._prices(cp, S, K, tau, vol, 1.0, ref, E._constants()[0], np.zeros(0), np.zeros(0), np.zeros((1, 0)))
+    return np.where(ok, v, np.nan).reshape(x[0].shape)
+
+
+def straddle_momentum(d, spec, n=10, x_in=0.1, k=0.5, hold=True):
+    """Option momentum (Heston, Jones, Khorram, Li & Mo 2023) by the clock (Da, Goyenko & Zhang): at-the-money straddles bought at this
+    time of day and sold at 15:30 made over x_in on average over the last n sessions, so owning options is being paid. The side is
+    the day's."""
+    px, vol, m, end = _path(d), _atm_vol(d), SLOT_MIN - 570, 360
+    K, ref = np.round(px[:, m]), d["O"][:, None]
+    paid, got = (sum(_model_value(c, px[:, t], K, d["tau"][t], vol[:, t], ref) for c in (1, -1)) for t in (m, [end]))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r = np.where(m < end, got / paid - 1, np.nan)
+        x = pd.DataFrame(r).rolling(n, min_periods=n // 2).mean().shift(1).values
+        return _with_day(d, spec, x > x_in, x > x_in, k, hold)
+
+
+def gamma_rent(d, spec, n=60, pays=1.5, k=0.5, hold=True):
+    """Gamma against theta: the variance QQQ realised over the last n minutes (or since the open) is over `pays` times what the option's
+    own volatility charges for those minutes. The side is the day's."""
+    y, vol, m1 = np.log(_path(d)), _atm_vol(d), SLOT_MIN - 570
+    m0 = np.maximum(m1 - n, 0)
+    rv = np.column_stack([np.zeros(len(y)), np.nancumsum(np.diff(y, axis=1) ** 2, axis=1)])
+    with np.errstate(invalid="ignore", divide="ignore"):
+        x = (rv[:, m1] - rv[:, m0]) / (vol[:, m1] ** 2 * (d["tau"][m0] - d["tau"][m1]))
+        return _with_day(d, spec, x > pays, x > pays, k, hold)
+
+
+def breakeven_pace(d, spec, need=3.0, k=0.5, hold=True):
+    """The day's move so far, carried on at the same pace on the option's own clock until 15:30, is over `need` times the time value that
+    the option a quarter move in the money costs now."""
+    px, vol, m, tau = _path(d), _atm_vol(d), SLOT_MIN - 570, d["tau"]
+    S, ref = px[:, m], d["O"][:, None]
+    em = vol[:, m] * np.sqrt(tau[m])
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ahead = (S - px[:, [0]]) * np.maximum(tau[m] - tau[360], 0) / (tau[0] - tau[m])
+        call, put = np.round(S * (1 - 0.25 * em)), np.round(S * (1 + 0.25 * em))
+        up = ahead > need * (_model_value(1, S, call, tau[m], vol[:, m], ref) - np.maximum(S - call, 0))
+        down = -ahead > need * (_model_value(-1, S, put, tau[m], vol[:, m], ref) - np.maximum(put - S, 0))
+        return _with_day(d, spec, up, down, k, hold)
+
+
+def levy_area(d, spec, n=60, a_in=0.1, k=0.5, hold=True):
+    """The second level of the path signature (Lyons; Chevyrev & Kormilitsin 2016): the area between the last n minutes of scaled returns
+    and their chord, in standard deviations. Above a_in the gain came late: the move is speeding up."""
+    y = pd.Series(np.cumsum(_m1_z(d)))
+    x = ((y + y.shift(n)) / 2 - y.rolling(n).mean()) / np.sqrt(n)
+    return _past(d, spec, _m1_on_slots(d, x.values), a_in, k, hold)
+
+
+@njit(cache=True)
+def _pairs_norm(y, at, p):
+    """Per row and position in `at`: the p-norm of all swings so far but the largest, each turning point paired by persistence (a
+    smaller swing inside a larger one closes first)."""
+    out, st = np.full((y.shape[0], len(at)), np.nan), np.empty(y.shape[1] + 2)
+    for i in range(y.shape[0]):
+        if not np.isfinite(y[i, 0]):
+            continue
+        st[0], top, closed, q = y[i, 0], 1, 0.0, 0
+        for t in range(1, y.shape[1]):
+            x = y[i, t]
+            if np.isfinite(x) and x != st[top - 1]:
+                if top >= 2 and (st[top - 1] - st[top - 2]) * (x - st[top - 1]) > 0:
+                    st[top - 1] = x
+                else:
+                    st[top] = x
+                    top += 1
+                while top >= 4:
+                    a, b, c = abs(st[top - 3] - st[top - 4]), abs(st[top - 2] - st[top - 3]), abs(st[top - 1] - st[top - 2])
+                    if b > a or b > c:
+                        break
+                    closed += b ** p
+                    st[top - 3] = st[top - 1]
+                    top -= 2
+            while q < len(at) and at[q] == t:
+                big, rest = 0.0, 0.0
+                for j in range(1, top):
+                    big = max(big, abs(st[j] - st[j - 1]))
+                    rest += abs(st[j] - st[j - 1]) ** p
+                out[i, q] = max(closed + rest - big ** p, 0.0) ** (1 / p)
+                q += 1
+    return out
+
+
+def persistence(d, spec, ratio=1.0, p=2.0, k=0.5, hold=True):
+    """Persistent homology (after Gidea & Katz 2018): the move since the open is over `ratio` times the p-norm of every smaller swing since
+    the open, turning points paired by persistence."""
+    y, m = np.log(_path(d)), SLOT_MIN - 570
+    with np.errstate(invalid="ignore", divide="ignore"):
+        x = (y[:, m] - y[:, [0]]) / _pairs_norm(y, m, p)
+    return _past(d, spec, np.where(d["J"] >= 0, x, np.nan), ratio, k, hold)
+
+
+@njit(cache=True)
+def _bocpd(z, hazard, prior, size):
+    """Adams & MacKay's recursion for a drift with a N(0, prior) start and unit noise: the drift expected now, averaged over every run
+    length up to `size` minutes since the last change."""
+    p, s, out = np.zeros(size), np.zeros(size), np.empty(len(z))
+    var = 1 / (1 / prior + np.arange(size))
+    p[0] = 1.0
+    for t in range(len(z)):
+        new, sums, change = np.zeros(size), np.zeros(size), 0.0
+        for r in range(size):
+            if p[r] > 1e-12:
+                v, e = 1 + var[r], z[t] - var[r] * s[r]
+                w = p[r] * np.exp(-0.5 * e * e / v) / np.sqrt(v)
+                change += w * hazard
+                new[min(r + 1, size - 1)] += w * (1 - hazard)
+        new[0] = change
+        sums[1:] = s[:-1] + z[t]
+        p, s = new / new.sum(), sums
+        out[t] = (p * var * s).sum()
+    return out
+
+
+def bayes_change(d, spec, every=120.0, prior=0.02, m_in=0.06, k=0.5, hold=True):
+    """Bayesian online change-point detection (Adams & MacKay 2007) on scaled one-minute returns, changes expected once in `every` minutes:
+    the drift expected now, over all the places the last change could have been, passes m_in deviations a minute."""
+    x = _once(d, lambda: _m1_on_slots(d, _bocpd(_m1_z(d), 1 / every, prior, 301)), "bocpd", every, prior)
+    return _past(d, spec, x, m_in, k, hold)
+
+
+def _ssa(y, L, comps, ahead):
+    """Each row of y embedded in L lags: its `comps` strongest components carried on `ahead` steps by their linear recurrence."""
+    X = np.lib.stride_tricks.sliding_window_view(y, L, axis=1)
+    U = np.linalg.eigh(np.einsum("mij,mik->mjk", X, X))[1][:, :, -comps:]
+    last = np.einsum("mjc,mkc,mk->mj", U, U, X[:, -1])
+    now, step = last[:, -1], np.einsum("mjc,mc->mj", U[:, :-1], U[:, -1]) / (1 - (U[:, -1] ** 2).sum(1))[:, None]
+    for _ in range(ahead):
+        last = np.column_stack([last[:, 1:], (step * last[:, 1:]).sum(1)])
+    return last[:, -1] - now
+
+
+def spectrum(d, spec, n=60, L=20, comps=2, ahead=6, f_in=0.5, k=0.5, hold=True):
+    """Singular spectrum analysis (Golyandina, Nekrutkin & Zhigljavsky 2001): the strongest `comps` components of the last n candles, carried
+    on `ahead` candles by their own recurrence, rise over f_in average candle ranges."""
+    def forecast():
+        c, f = np.log(d["c5"].astype(np.float64)), np.full(d["J"].shape, np.nan)
+        at = d["J"][d["J"] >= n].astype(np.int64)
+        w = c[at[:, None] + np.arange(-n + 1, 1)]
+        parts = [_ssa(x - x[:, :1], L, comps, ahead) for x in np.array_split(w, len(w) // 4096 + 1)]
+        f[d["J"] >= n] = np.concatenate(parts) / (d["atr5"][at] / d["c5"][at])
+        return f
+    return _past(d, spec, _once(d, forecast, "ssa", n, L, comps, ahead), f_in, k, hold)
+
+
+def last_zero(d, spec, p_in=0.2, k=0.5, hold=True):
+    """Levy's arcsine law: QQQ last crossed its open so early that a random walk would have done so with a chance under p_in."""
+    px, m = _path(d), SLOT_MIN - 570
+    with np.errstate(invalid="ignore"):
+        side = np.sign(px - px[:, [0]])
+        up, down = (2 / np.pi * np.arcsin(np.sqrt(np.maximum.accumulate(np.where(side != s, np.arange(391), 0), axis=1)[:, m] / m)) for s in (1, -1))
+    return _with_day(d, spec, up < p_in, down < p_in, k, hold)
+
+
+def bulk_flow(d, spec, n=60, edge=0.1, k=0.5, hold=True):
+    """Bulk volume classification (Easley, Lopez de Prado & O'Hara 2012), each minute's range standing in for its volume: the share bought
+    less the share sold over the last n minutes passes `edge`."""
+    share = np.array([math.erf(x / math.sqrt(2)) for x in np.linspace(-4, 4, 8001)])[np.round((_m1_z(d) + 4) * 1000).astype(int)]
+    w = (d["h1"] - d["l1"]) / d["c1"]
+    a, b = (pd.Series(x).rolling(n).sum().values for x in (share * w, w))
+    return _past(d, spec, _m1_on_slots(d, a / (b + 1e-12)), edge, k, hold)
+
+
+_R27_SIGNALS = dict(smom=straddle_momentum, rent=gamma_rent, pace=breakeven_pace, levy=levy_area, homo=persistence, bocp=bayes_change,
+                    ssa=spectrum, zero=last_zero, bvc=bulk_flow)
+_R27 = "Round 27: the option itself and the shape of the path (screened blind to Dec 2026)"
+_RULE.update(
+    smom="at-the-money straddles bought at this time of day and sold at 15:30 made over 10% on average over the last 10 sessions, taken the "
+         "day's way" + _NEAR_OPEN,
+    rent="QQQ's realised variance over the last 60 minutes is over 1.5 times what the option's volatility charges for them, taken the day's "
+         "way" + _NEAR_OPEN,
+    pace="the day's move, carried on at its pace until 15:30 on the option's clock, is over 3 times the option's time value" + _NEAR_OPEN,
+    levy="the path signature's area between the last 60 minutes and their chord passes 0.1 standard deviations, so the move is speeding "
+         "up" + _NEAR_OPEN,
+    homo="the move since the open is larger than the root sum of squares of every smaller swing since the open, turning points paired by "
+         "persistence" + _NEAR_OPEN,
+    bocp="Bayesian online change-point detection expects a drift over 0.06 deviations a minute" + _NEAR_OPEN,
+    ssa="the two strongest spectral components of the last 60 candles, carried on half an hour, rise over half an average candle "
+        "range" + _NEAR_OPEN,
+    zero="QQQ last crossed its open so early that a random walk would have with a chance under 20% (the arcsine law)" + _NEAR_OPEN,
+    bvc="bulk volume classification, a minute's range standing in for volume, puts the last hour's buying 10% ahead of its "
+        "selling" + _NEAR_OPEN,
+)
+_RULE.update({f"{k}_{how}": _RULE[k] + text for k in _R27_SIGNALS for how, text in (("38", _TR), ("ask3", _LIST.format("three")), ("pm", _PM))})
+_R25_SIGNALS.update(_R27_SIGNALS)  # so that _r25_book finds them
+_round27 = lambda key, trial, *a, **kw: replace(_round25(key, trial, *a, **kw), source=f"{_R27}, {trial}")
+
+STRATEGIES += [
+    _round27("N356", "Q3448", "Path signature, checklist persistence and afternoon bulk flow",
+             "A move that is speeding up, a day without deep swings, and an afternoon with buyers ahead of sellers.",
+             ("levy_38", "homo_ask3", "bvc_pm")),
+    _round27("N357", "Q3489", "Bayesian change point, checklist arcsine law and afternoon bulk flow",
+             "A drift weighed over every place it could have begun, on days that left their open early.",
+             ("bocp_38", "zero_ask3", "bvc_pm")),
+    _round27("N358", "Q3475", "Persistence, checklist singular spectrum and afternoon bulk flow",
+             "The swings say the path is clean, the spectrum says where it is heading.",
+             ("homo_38", "ssa_ask3", "bvc_pm")),
+    _round27("N359", "Q3528", "Persistence, checklist straddle momentum and afternoon bulk flow",
+             "A clean path, or a good day in a fortnight that has paid option buyers.",
+             ("homo_38", "smom_ask3", "bvc_pm")),
+    _round27("N360", "Q3541", "Persistence, checklist break-even pace and afternoon bulk flow",
+             "A clean path, or a move fast enough to pay for the option's time value three times.",
+             ("homo_38", "pace_ask3", "bvc_pm")),
+    _round27("N361", "Q3307", "Bayesian change point, checklist gamma rent and afternoon Bayesian change point",
+             "One drift test morning and afternoon, and a second slot when QQQ moves more than the option charges for.",
+             ("bocp_38", "rent_ask3", "bocp_pm")),
+    _round27("N362", "Q3580", "Straddle momentum, checklist persistence and afternoon bulk flow",
+             "Option momentum leads; the path and the flow confirm.",
+             ("smom_38", "homo_ask3", "bvc_pm")),
+    _round27("N363", "Q3567", "Path signature, checklist arcsine law and afternoon bulk flow",
+             "N356 with the arcsine law on the checklist.",
+             ("levy_38", "zero_ask3", "bvc_pm")),
+    _round27("N364", "Q3554", "Straddle momentum, checklist break-even pace and afternoon bulk flow",
+             "Two rules that read the option's price, and one for the afternoon.",
+             ("smom_38", "pace_ask3", "bvc_pm")),
+    _round27("N365", "Q3322", "Singular spectrum, checklist gamma rent and afternoon Bayesian change point",
+             "A forecast from the path's own cycles, and a gamma check on good days.",
+             ("ssa_38", "rent_ask3", "bocp_pm")),
+    _round27("N366", "Q3511", "Break-even pace, checklist persistence and afternoon singular spectrum",
+             "The option's break-even leads; the spectrum takes the afternoon.",
+             ("pace_38", "homo_ask3", "ssa_pm")),
+    _round27("N367", "Q3589", "Gamma rent, checklist persistence and afternoon singular spectrum",
+             "Buys only while QQQ is moving more than the option charges for.",
+             ("rent_38", "homo_ask3", "ssa_pm")),
+    _round27("N368", "Q3251", "Gamma rent, checklist singular spectrum and afternoon Bayesian change point",
+             "N367 with the spectrum and the change point trading places.",
+             ("rent_38", "ssa_ask3", "bocp_pm")),
+]
+
+assert len({s.key for s in STRATEGIES}) == len(STRATEGIES) == 368
 # The user's rule since 24 December 2026: no strategy may sell a call or a put to open. Those up to N265 that do are history.
 assert all(s.only_buys for s in STRATEGIES[265:]), "a new strategy sells an option to open"

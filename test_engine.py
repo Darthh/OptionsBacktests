@@ -712,6 +712,50 @@ def test_round26():
     assert len(seen) == 20
 
 
+def test_round27():
+    """Round 27's arithmetic does what it says and N356-N368 only buy, never holding more options than their slots. Its signals are in
+    _R25_SIGNALS as well, so test_round25 checks them for reading ahead."""
+    import strategies as ST
+    import recheck as R
+    from run import round_of
+    from verify import BY, slots
+    rng = np.random.default_rng(4)
+
+    def merged(y):  # persistence by joining neighbours from the lowest value up: each basin dies where it meets a deeper one
+        root, out = {}, []
+        find = lambda i: i if root[i] == i else find(root[i])
+        for i in np.argsort(y, kind="stable"):
+            root[i] = i
+            for j in (i - 1, i + 1):
+                if j in root and find(i) != find(j):
+                    a, b = sorted((find(i), find(j)), key=lambda q: y[q])
+                    out.append(y[i] - y[b])
+                    root[b] = a
+        return np.array(out)
+    for _ in range(20):  # from the lowest to the highest point nothing is left unpaired
+        y = rng.normal(size=60).cumsum()
+        y = np.r_[y.min() - 1, y, y.max() + 1]
+        assert np.isclose(ST._pairs_norm(y[None], np.array([61]), 2.0)[0, 0], np.sqrt((merged(y) ** 2).sum()))
+    drift = ST._bocpd(np.r_[rng.normal(0.3, 1, 600), rng.normal(-0.3, 1, 600)], 1 / 120, 0.02, 301)
+    assert drift[500:600].mean() > 0.1 and drift[1100:].mean() < -0.1, "the expected drift follows a change"
+    line = np.arange(60) * 0.1 + rng.normal(0, 0.01, (3, 60))
+    assert np.allclose(ST._ssa(line, 20, 2, 6), 0.6, atol=0.15), "a noisy line is carried on"
+    d, k = E.load(), 90
+    assert np.isclose(ST._model_value(1, 500.0, 498.0, d["tau"][k], 0.2, 499.0), E.option(1, 500.0, 498.0, d["tau"][k], 0.2, 1.0, 499.0))
+    i = np.flatnonzero(d["tradable"])[-200]
+    assert np.isclose(ST._atm_vol(d)[i, k], d["vol"][i] * E.atm_m(570 + k) * E.rv_factor(d["rv_q"][i, k], k)), "the engine's own volatility"
+    seen = set()
+    for i in range(356, 369):
+        s = BY[f"N{i}"]
+        trades = E.run(s, start="2024-01-01", end="2024-12-31", keep_paths=False)["trades"]
+        assert round_of(s.key) == 27 and s.only_buys and E.max_open(trades) == slots(s) == 2 and {t["side"] for t in trades} == {-1, 1}
+        assert all(not t["sell"] and len(t["legs"]) == 1 and t["legs"][0][0] == t["side"] for t in trades)
+        seen.add(tuple((t["entry_t"], t["exit_t"], t["side"]) for t in trades))
+        moved = R.nudges(s)
+        assert len(moved) == len({label for label, _ in moved}) >= 18
+    assert len(seen) == 13
+
+
 def test_only_buying():
     """Nothing new may sell a call or a put to open: a searched variant that does is refused before it runs."""
     import search
@@ -818,6 +862,8 @@ if __name__ == "__main__":
         print("round 25 signals and slots ok")
         test_round26()
         print("round 26 signals and slots ok")
+        test_round27()
+        print("round 27 signals and slots ok")
         test_only_buying()
         print("only buying ok")
         test_recheck()
