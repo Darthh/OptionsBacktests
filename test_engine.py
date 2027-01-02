@@ -888,6 +888,9 @@ def test_recheck():
         assert o["passes"] == sum(sum(o["prices"][p]["checks"].values()) for p in R.PRICES) + weeks + hold
     assert ranking == sorted(rows, key=lambda k: (-rows[k]["passes"], -rows[k]["prices"]["real_calls_and_puts"]["net_r_slot"]))
     assert top10 == [k for k in ranking if rows[k]["unseen_weeks_passed"]][:10]
+    rest = json.loads(R.REST.read_text())
+    assert not rest.keys() & rows.keys() and list(rest) == sorted(rest, key=lambda k: (-rest[k][0], -rest[k][1]))
+    assert all(R.nudges(BY[k]) for k in rest), "the rules of the early rounds can be nudged too"
     held = [t for t in E.run(BY["N342"], start="2026-01-01", end="2026-06-30", keep_paths=False)["trades"]
             if t["reason"] in ("time", "signal") and t["exit_t"] % 1440 < E.CLOSE]
     assert len(held) > 50 and np.allclose(R.resold(held, lambda t: t["exit_t"]), [t["r"] for t in held], atol=1e-12), \

@@ -1,6 +1,7 @@
 """The quant scorecard video's four tests as the video words them, on every strategy that only buys options, and the ranking
 the README uses. Writes results/recheck.json.
-Run after scorecard.py:  python recheck.py , or  python recheck.py N149 ...  (these in full whatever their first checks say)
+Run after scorecard.py:  python recheck.py , or  python recheck.py N149 ...  (these in full whatever their first checks say),
+then  python recheck.py --rest  to place the strategies too weak for the ranking below it (results/recheck_rest.json).
 
 Only buying (the user's rule, 24 December 2026): a strategy may buy calls and puts and then sell them, and nothing else. One
 with any playbook that sells an option to open is not checked or ranked.
@@ -32,6 +33,7 @@ Also the sessions after 30 November 2026 in the price file: no strategy was chos
 """
 from __future__ import annotations
 
+import inspect
 import json
 import os
 import sys
@@ -48,6 +50,7 @@ from scorecard import LIMIT_PCT, OUT as CARD, RISK_PCT, SHUFFLES, real_grids, wa
 from verify import BY, YEARS, _hhmm, _spread, deflated_sharpe, model, session_r, slots, variant
 
 OUT = E.ROOT / "results" / "recheck.json"
+REST = E.ROOT / "results" / "recheck_rest.json"  # the buy-only strategies left out of it: key -> [checks passed, R a slot], best first
 UNSEEN_WEEKS = ("2026-12-14", "2026-12-25")  # 19th check: must earn positive R/slot over the latest two full weeks
 HOLD = 10  # 20th check: minutes each option is held before it is sold
 TOTAL_CHECKS = 20
@@ -215,6 +218,8 @@ def _look_back(m, f: float):
 
 def _number(m, name: str, step, sign: int):
     old = m.params.get(name, DEFAULTS.get(base_of(m), {}).get(name))
+    if old is None:
+        old = inspect.signature(base_of(m)).parameters[name].default
     if isinstance(old, str):
         new = _hhmm(old, sign * step)
     else:
@@ -235,7 +240,7 @@ def _clock(m, end: str, minutes: int):
     elif b is ST.zscore_momentum:
         name, old = ("first", "10:00") if end == "start" else ("last", "15:00")
     elif b is ST.reverse_general:
-        name, old, minutes = ("morning", "10:00", minutes) if end == "start" else ("last", m.params["last"], minutes * 4)
+        name, old, minutes = ("morning", "10:00", minutes) if end == "start" else ("last", m.params.get("last", "15:00"), minutes * 4)
     else:
         return variant(m, {end: minutes})
     return replace(m, params=dict(m.params, **{name: _hhmm(m.params.get(name, old), minutes)}))
@@ -258,7 +263,7 @@ def nudges(s) -> list[tuple[str, object]]:
     for b in (m for m in plays if not m.spec.sell):
         this, name = (lambda m, b=b: m is b), NAMES.get(base_of(b), base_of(b).__name__)
         if sum(base_of(m) is base_of(b) for m in plays if not m.spec.sell) > 1:  # the same rule twice: say which one moved
-            name += f" from {b.spec.window_start}" + (" on the checklist" if any(c == "checks" for c, _ in b.params.get("calls", ())) else "")
+            name += f" from {b.spec.window_start}" + (" on the checklist" if any(c == "checks" for c, _ in (b.params.get("calls") or ())) else "")
         add(f"{name}: strike 0.25 moves", this, lambda m, x: variant(m, dict(off=0.25 * x)))
         add(f"{name}: exit 25 minutes", this, lambda m, x: variant(m, dict(xshift=25 * x)))
         add(f"{name}: first entry", this, lambda m, x: _clock(m, "start", 15 * x))
@@ -266,11 +271,11 @@ def nudges(s) -> list[tuple[str, object]]:
         for n, step in NUMBERS.get(base_of(b), {}).items():
             add(f"{name}: {n}", this, lambda m, x, n=n, step=step: _number(m, n, step, x)[0])
         for g, label in (("day", "calls only on up days"), ("vr", "variance ratio"), ("chop", "Choppiness Index"), ("flow", "move since the prior close")):
-            if any(c[0] == g for c in b.params.get("calls", ())):
+            if any(c[0] == g for c in (b.params.get("calls") or ())):
                 add(f"{name}: {label}", this, lambda m, x, g=g: replace(m, params=dict(m.params, **{side: tuple(
                     (c, round(a * (1 + 0.2 * x), 3)) if c == g else (c, a) for c, a in m.params.get(side, ()))
                     for side in ("calls", "puts")})))
-        if any(c == "checks" for c, _ in b.params.get("calls", ())):  # its four numbers, one at a time
+        if any(c == "checks" for c, _ in (b.params.get("calls") or ())):  # its four numbers, one at a time
             for j, label in enumerate(("how many", "Choppiness Index", "trend sessions", "realised variance")):
                 step = lambda a, x, j=j: tuple((v + x if j == 0 else round(v * (1 + 0.2 * x), 3) if j != 2 else round(v * (1 + 0.2 * x)))
                                                if i == j else v for i, v in enumerate(a))
@@ -364,7 +369,7 @@ def one_run_checks(row: dict) -> list[bool]:
             row["dsr_scorecard"] >= 0.95]
 
 
-def main(also: list[str] = ()) -> None:
+def main(also: list[str] = (), rest: bool = False) -> None:
     _spread()
     card, trials = json.loads(CARD.read_text()), json.loads(RESULTS.read_text())["meta"]["trials"]
     scored = [s.key for s in ST.STRATEGIES if s.only_buys]
@@ -380,7 +385,7 @@ def main(also: list[str] = ()) -> None:
             sr_all = dict(one_year=one_year, same_window=same)
             rows[p] = dict(zip(scored, pool.map(_base, [(k, const, sr_all, trials, every_run) for k in scored], chunksize=1)))
         first = {k: sum(sum(one_run_checks(rows[p][k])) for p in PRICES) for k in scored}
-        keys = [k for k in scored if first[k] >= SHORT or k in also]
+        keys = [k for k in scored if (first[k] >= SHORT) != rest or k in also]
         print(f"{len(scored)} strategies only buy; {len(keys)} go on to the nudges and the walk-forward:", " ".join(keys), flush=True)
         moved = {k: nudges(BY[k]) for k in keys}
         plan = [(k, label, s, p) for k in keys for label, s in moved[k] for p in PRICES]  # a worker keeps a signal for all three prices
@@ -406,6 +411,9 @@ def main(also: list[str] = ()) -> None:
         o["unseen_weeks_passed"], o["hold_passed"] = quotes["unseen_weeks"]["r_slot"] > 0, quotes["hold"]["r_slot"] > 0
         o["passes"] = sum(sum(o["prices"][p]["checks"].values()) for p in PRICES) + o["unseen_weeks_passed"] + o["hold_passed"]
     ranking = sorted(keys, key=lambda k: (-out[k]["passes"], -out[k]["prices"]["real_calls_and_puts"]["net_r_slot"]))
+    if rest:
+        REST.write_text(json.dumps({k: [int(out[k]["passes"]), float(out[k]["prices"]["real_calls_and_puts"]["net_r_slot"])] for k in ranking}, indent=1))
+        return
     top10 = [k for k in ranking if out[k]["unseen_weeks_passed"]][:10]
     print("ranking:", ", ".join(f"{k} {out[k]['passes']}/{TOTAL_CHECKS}" for k in ranking))
     print(f"top10 ({' to '.join(UNSEEN_WEEKS)} > 0):", ", ".join(f"{k} {out[k]['passes']}/{TOTAL_CHECKS}" for k in top10))
@@ -417,4 +425,4 @@ def main(also: list[str] = ()) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main([k for k in sys.argv[1:] if k != "--rest"], "--rest" in sys.argv)
